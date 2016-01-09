@@ -12,7 +12,7 @@ main= do
              print n
 ```
 
-This program print  your name then times. It uses the IO monad. That means that the do block executes IO computations. Haskell has no loop keywords so `forM` is a normal routine. it takes ten integers in sucession and call a function with each one of the values.
+This program print  your name ten times. It uses the IO monad. That means that the do block executes IO computations. Haskell has no loop keywords so `forM` is a normal routine. it takes ten integers in succession and call a function with each one of the values.
 
 Neither `[1..10]` is a language construction. it is a list of 1 to then.
 
@@ -41,7 +41,7 @@ Since `getLine` and all the rest of the computations run in the IO monad, I have
 
 So the above code is absurd: I had no advantage using  TransIO here. 
 
-What if I want to run in parallel the then lines?
+What if I want to run in parallel the ten lines?
 
 ```haskell
 import Transient.Base
