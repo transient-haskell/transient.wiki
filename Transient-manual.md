@@ -91,7 +91,7 @@ In this applicative expression, both `async` operations are executed in parallel
 
 ```haskell
 async :: IO a -> TransIO a
-``
+```
 
 This is an example of how transient can express concurrency in a composable way.
 
