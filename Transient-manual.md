@@ -151,7 +151,7 @@ Output:
 
 Now the "world" thread is the original thread that initiated the computation.
 
-Thus, the operator <|> can express parallelism with `async`.
+Thus, the operator <|> can express parallelism with `async`. If you manage haskell folds, now you can imagine how to define `choose` with `async` and `<|>`
 
 Note that since the operaton <|> if the first term does not fail, the second never executed. `async` forces the failure of the current computation so it gives the opportunity to execute the second.
 
@@ -175,7 +175,10 @@ main= keep $
   do
     liftIO $ print "another world"
 ```
+
 will print 
 
    "hello"
    "another world"
+
+
