@@ -14,7 +14,7 @@ main= do
 
 This program print  your name ten times. It uses the IO monad. That means that the do block executes IO computations. Haskell has no loop keywords so `forM` is a normal routine. it takes ten integers in succession and call a function with each one of the values.
 
-Neither `[1..10]` is a language construction. it is a list of 1 to then.
+Neither `[1..10]` is a language construction. it is a list of 1 to then Integers.
 
 Let's look at how this program should be with the Transient monad: 
 
@@ -39,7 +39,7 @@ keep :: TransIO a -> IO a
 
 Since `getLine` and all the rest of the computations run in the IO monad, I have to use `liftIO`to lift them to the Transient monad.
 
-So the above code is absurd: I had no advantage using  TransIO here. 
+So the above code is absurd: I had no advantage using  TransIO here. It is a chain of liftting and unliftings between TransIO and IO to do things that IO can do alone. 
 
 What if I want to run in parallel the ten lines?
 
@@ -182,10 +182,48 @@ will print
     "another world"
 
 
+`async` is a form of asyncronous execution but there are more. `waitEvents` perform async repeatedly.
+
+```haskell
+import Transient.Base
+main= keep $ do
+  r <- waitEvents $ do threadDelay 1000000 ; print "hi"
+  liftIO $ print r
+```
+will print "hi" once each second
+
+The general form of parallelism is `parallel`. All the asynchronous primitives use `parallel`. Let's see for example an implementation of `choose` is implemented in terms of `parallel`:
+
+```haskell
+import Transient.Base
+choose  ::  [a] -> TransientIO a
+choose []= empty
+choose   xs = do
+    evs <- liftIO $ newIORef xs
+    r <- parallel $ do
+           es <- atomicModifyIORef' evs $ \es -> let !tes= tail es in (tes,es)
+           case es of
+            [x]  -> return $ SLast x
+            x:_  -> return $ SMore x
+    return $ toData r
+    where
+    toData r= case r of
+      SMore x -> x
+      SLast x -> x
+```
+
+`parallel` creates threads that continue the monadic sequence, like `waitEvents` but it tell the computation if the current thread is the last or there are more. It also may signal errors or the done condition. In the above example, only more and last are used. The types are:
+
+```haskell
+parallel  ::    IO (StreamData b) -> TransientIO (StreamData b)
+
+data StreamData a=  SMore a | SLast a | SDone | SError String deriving (Typeable, Show,Read)
+```
+
 State
 -----
 
-You can define your own data types store them  using `setSData` and read them later using `getSData`
+You can define your own data types, store them  using `setSData` and read them later using `getSData`
 
 ```haskell
 
