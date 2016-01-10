@@ -182,3 +182,65 @@ will print
     "another world"
 
 
+State
+-----
+
+You can define your own data types store them  using `setSData` and read them later using `getSData`
+
+```haskell
+
+import Transient.Base
+import Data.Typeable
+
+data Person = Person{name :: String, age :: Int} deriving Typeable
+
+main= keep $ do
+     setSData $ Person "Alberto"  55
+     processPerson
+
+processPerson= do
+     Person name age <- getSData
+     liftIO $ print (name, age)
+```
+
+I like how  `getSData` return the data out of thin air apparently. It uses the type of the result to locate the data in the global state of the Transient monad. For this reason it needs to be `Typeable`.
+
+getSData :: Typeable a => TransIO a
+
+What happens if there is no such data? Simply, the computation stop. if `doSomething` find no Person data it will stop all the computation.  
+
+This may be good specially when there are alternative computations:
+
+```haskell
+processPerson <|> processOther
+```
+
+That will execute processOther if there is no Person data.
+
+If the type system can not deduce the type of the data that you want to recover, then you can annotate the type of the data that you want to return:
+
+```haskell
+getSData :: TransIO Person
+```
+
+But sometimes you like to be sure that there is data available. This return p if there is not data stored for the type of p:
+
+```haskell
+getSData <|>  return p
+```
+This other does the same than above but set the session data for that type:
+
+```haskell
+getSData <|> (setSData p >> return p)
+```
+This other produces an error if the data is not available:
+
+```haskell
+getSData <|> error "Person data not avilable"  :: TransIO Person
+```
+This other poduces a message, but continue execution if an alternative branch is available:
+
+```haskell
+getSData <|> (liftIO (putStrLn "Person data not avilable") >> stop) :: TransIO Person
+```
+
