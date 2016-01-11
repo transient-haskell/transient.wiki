@@ -354,6 +354,10 @@ It displays five integer options.
 
 `input` when invoked, ask for an expression once and validates it, but does not ask again.
 
+```haskell
+input :: (Typeable a, Read a) => (a -> Bool) -> TransIO a
+```
+
 State
 -----
 
