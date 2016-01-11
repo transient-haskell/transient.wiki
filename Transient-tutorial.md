@@ -1,3 +1,7 @@
+
+Introduction
+------------
+
 Consider this program, written in Haskell:
 
 
@@ -59,6 +63,10 @@ main= keep $ do
 ```
 
 Now this is another story: this time `choose'` is a Transient primitive that stop the current thread and launch a new thread for each one of the elements in the list. Since the  main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. And this is why the name of `keep`. it prevent the program from exiting when the main thread dies. `exit` will escape the `keep` block.
+
+Asynchronous primitives
+-----------------------
+Asynchronicity is the earth of Transient. It was explicitly done to allow full composability in presence of asynchronous input-output. That means that you don´t have to break your program in pieces because it receives asynchronous inputs like events, network requests, hardware interrups or console input.
 
 How is `choose` defined?  it uses `async`.  To get an idea of what `async` does look at this program:
 
@@ -244,9 +252,9 @@ main= keep $ do
              print n
 ```
 
-you can see how the number of threads change the way the results are printed. with no thread limit, all the threads will be spawned at the same time, and after a second, all the result will be presented. with `threads 1` you will be one output each second and so on. 
+you can see how the number of threads change the way the results are printed: with no thread limit, all the threads will be spawned at the same time, and after a second, all the result will be presented simultaneously. with `threads 1` you will have one result each second and so on. 
 
-A different thread control primitive is `oneThread`: if a new thread is spawned, it kill all the others that were spawned previously for that statement and are not yet finished. It has a reasonable use with `parallel` and `waitEvents` rather than `choose` since the latter produces bursts of threads that would try to kill between themselves, while the formers produce them in sequences.
+A different thread control primitive is `oneThread`: if a new thread is spawned, it kill all the others alive threads that were spawned previously by the computation taken as parameter. It has a reasonable use with `parallel` and `waitEvents` rather than with `choose` since the latter produces bursts of threads that would try to kill between themselves, while the former ones produce them in sequence.
 
 console input output
 --------------------
