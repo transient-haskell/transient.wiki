@@ -1,0 +1,1 @@
+Surprising good performance of github.com/agocorona/tran… in the free monad benchmark github.com/agocorona/free… #haskell pic.twitter.com/Cbmo80PTGe
