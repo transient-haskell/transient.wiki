@@ -233,6 +233,7 @@ Thread control
 
 `choose` spawn a thread for each entry. That may be not optimal specially if the work to be done is light, like in the above examples. To limit the number of threads, use  `threads`:
 
+```haskell
 main= keep $ do
     liftIO $ putStrLn "What is your name?"
     name <- input (const True) :: TransIO String
