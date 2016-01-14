@@ -429,3 +429,29 @@ This other poduces a message, but continue execution if an alternative branch is
 getSData <|> (liftIO (putStrLn "Person data not avilable") >> stop) :: TransIO Person
 ```
 
+Backtracking
+------------
+
+Non determinism
+---------------
+
+Event variables: publish/suscribe
+---------------------------------
+
+Remote execution
+----------------
+
+Remote streaming
+----------------
+
+Remote installation of services
+-------------------------------
+
+Distributed Computing: Map-Reduce
+---------------------------------
+
+Transient in the Web Browser
+----------------------------
+
+Web Programming: HPlayground
+----------------------------
