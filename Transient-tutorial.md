@@ -66,9 +66,9 @@ Now this is another story: this time `choose'` is a Transient primitive that sto
 
 Asynchronous primitives
 -----------------------
-Asynchronicity is the earth of Transient. It was explicitly done to allow full composability in presence of asynchronous input-output. That means that you don´t have to break your program in pieces because it receives asynchronous inputs like events, network requests, hardware interrups or console input.
+Asynchronicity is at the hearth of Transient. It was explicitly done to allow full composability in presence of asynchronous input-output. That means that you don´t have to break your program in pieces because it receives asynchronous inputs like events, network requests, hardware interrupts or console input.
 
-How is `choose` defined?  it uses `async`.  To get an idea of what `async` does look at this program:
+How is `choose` defined?  it uses `async`.  To get an idea of what `async` does, look at this program:
 
 ```haskell
 import Transient.Base
@@ -117,7 +117,7 @@ main= keep $ do
    liftIO $ print r
 ```
 
-it will produce the same result, but this time, without async, is the original thread the one that execute the IO computation instead of dying. 
+it will produce the same result, but this time, the original thread is the one that execute the IO computation of the second term, instead of dying. 
 
 Let's see what is the difference with this other expression:
 
@@ -165,9 +165,10 @@ Thus, the operator <|> can express parallelism with `async`.
 
 If you know how to manage folds, now you can imagine how to define `choose` with foldl `async` and `<|>`
 
-Note that in the alternative operator `<|>` by definition, if the first term does not fail, the second never is executed. `async` forces the failure of the current executing thread so it gives the opportunity to execute the second.
+Note that in the alternative operator `<|>` by definition, if the first term does not fail, the second never is executed. `async` forces the failure of the current executing thread so it gives the opportunity to execute the second. This allows `<|>` to compose an arbitrary number of `async` computations
 
 Failure in the alternative computation is expressed with `empty`.  `stop` is a synonym. It interrupts the current execution sequence. It is  performed by an internal Maybe monad.
+
 ```haskell
 main= keep $ do
     liftIO $ print "hello"
@@ -204,7 +205,7 @@ main= keep $ do
 ```
 will print "hi" once each second. 
 
-Imagine `waitEvents` used to spawn a blocking call that waits for input coming from a communication channel, for example.
+Imagine `waitEvents` used to spawn a blocking IO call that waits for input coming from a communication channel, for example.
 
 The general form of parallelism is `parallel`. All the asynchronous primitives use `parallel`. Let's see for example an implementation of `choose` is implemented in terms of `parallel`:
 
@@ -234,7 +235,16 @@ parallel  ::    IO (StreamData b) -> TransientIO (StreamData b)
 data StreamData a=  SMore a | SLast a | SDone | SError String deriving (Typeable, Show,Read)
 ```
 
-`SLast` `SDone` and `SError` prevent `parallel` from spawning again the IO computation. On the contrary `waitEvents` spawn endlessly the IO computation.
+`SLast` `SDone` and `SError` prevent `parallel` from spawning again the IO computation. An `SMore` result will force the respawn of the IO computation again. The latter can be used for streaming asynchronous inputs (events) in the computation. Now you can understand the definition of `choose` above. 
+
+On the contrary `waitEvents` spawn endlessly the IO computation:
+
+```haskell
+waitEvents ::   IO b -> TransientIO b
+waitEvents io= do
+   SMore r <- parallel (SMore <$> io)
+   return r
+```
 
 Thread control
 --------------
@@ -254,12 +264,12 @@ main= keep $ do
 
 you can see how the number of threads change the way the results are printed: with no thread limit, all the threads will be spawned at the same time, and after a second, all the result will be presented simultaneously. with `threads 1` you will have one result each second and so on. 
 
-A different thread control primitive is `oneThread`: if a new thread is spawned, it kill all the others alive threads that were spawned previously by the computation taken as parameter. It has a reasonable use with `parallel` and `waitEvents` rather than with `choose` since the latter produces bursts of threads that would try to kill between themselves, while the former ones produce them in sequence.
+A different thread control primitive is `oneThread`: if a new thread is spawned, it kill all the alive threads that were spawned previously by the current computation and all their children. It has a reasonable use with `parallel` and `waitEvents` rather than with `choose` since the latter produces bursts of threads that would try to kill between themselves, while the former ones produce them in sequence.
 
 console input output
 --------------------
 
-To allow composability and multithreading, input must be non blocking, and this is a characteristic of the transient input primitives. You saw `input` that wait for one string. `option` is another input primitive:
+To allow composability and multithreading, console input must be non blocking, and this is a characteristic of the transient input primitives. You saw `input`, that wait for one string. `option` is another input primitive:
 
 ```haskell
 main= keep $ do
@@ -298,22 +308,22 @@ will show the two options only if you enter "ops"
 
     Press end to exit
     Enter  "ops"    to: see the two options
-    ops
+    >ops
     "ops" chosen
     Enter  "op1"    to: op1
     Enter  "op2"    to: op2
-    op1
+    >op1
     "op1" chosen
     "op1"
-    op2
+    >op2
     "op2" chosen
     "op2"
-    ops
+    >ops
     "ops" chosen
     Enter  "op1"    to: op1
     Enter  "op2"    to: op2
 
-But also note that whenever you enter "ops" the two options are displayed again. And note that all the options are active simultaneously. If you have complex trees and you want to make active a single branch, use `oneThread` associated with the alternative expression:
+But also note that whenever you enter "ops" the two options are displayed again. And note that all the options are active simultaneously. If you have complex trees and you want to make active a single branch, use `oneThread` associated with the alternative expression. It will disable (kill) the options that do not correspond with the current branch.
 
 ```haskell
 oneThread  $ option1 <|> option2 <|> option3....
@@ -328,19 +338,19 @@ main = keep $ do
   liftIO $ print r
 ```
 
-Yes, the three options are displayed at the first shoot, since the return makes the computation progress beyond the first option:
+Yes, the three options are displayed at the first shoot, since `return ""` makes the computation progress beyond the first option:
 
     Press end to exit
     Enter  "ops"    to: see the two options
     Enter  "op1"    to: op1
     Enter  "op2"    to: op2
-    op1
+    >op1
     "op1" chosen
     "op1"
-    op2
+    >op2
     "op2" chosen
     "op2"
-    ops
+    >ops
     "ops" chosen
     Enter  "op1"    to: op1
     Enter  "op2"    to: op2
@@ -351,7 +361,7 @@ option does not only return strings. It can return anything that has Read/Show i
 option :: (Typeable b, Show b, Read b, Eq b) => b -> String -> TransientIO b
 ```
 
-This is a haskell boutade:
+This is a haskell "boutade":
 
 ```haskell
  keep $ do
@@ -359,16 +369,17 @@ This is a haskell boutade:
    liftIO $ print r
 ```
 
-It displays five integer options.
+It displays five integer options to choose from.
 
-`input` when invoked, ask for an expression once and validates it, but does not ask again.
+when `input` is invoked, it ask for an expression until it validates, but oncce it is validated, it does not ask again.
 
 ```haskell
 input :: (Typeable a, Read a) => (a -> Bool) -> TransIO a
 ```
+As any transient primitive, it is not blocking. While input is running the  `option`s are active and watching, so you can interrupt the current branch by activating an `option`.
 
-State
------
+Programmer defined State
+------------------------
 
 You can define your own data types, store them  using `setSData` and read them later using `getSData`
 
@@ -388,11 +399,11 @@ processPerson= do
      liftIO $ print (name, age)
 ```
 
-I like how  `getSData` return the data out of thin air apparently. It uses the type of the result to locate the data in the global state of the Transient monad. For this reason it needs to be `Typeable`.
+I like how `getSData` return the data, apparently out of thin air!. It uses the type of the result to locate the data in the global state of the Transient monad. For this reason it needs to be `Typeable`.
 
 getSData :: Typeable a => TransIO a
 
-What happens if there is no such data? Simply, the computation stop. if `doSomething` find no Person data it will stop all the computation.  
+What happens if there is no such data? Simply, the computation stop. if `doSomething` find no Person data it will stop the current branch.  
 
 This may be good specially when there are alternative computations:
 
@@ -402,13 +413,15 @@ processPerson <|> processOther
 
 That will execute processOther if there is no Person data.
 
-If the type system can not deduce the type of the data that you want to recover, then you can annotate the type of the data that you want to return:
+If the type system can not deduce the type of the data that you want to recover, then you can annotate the type:
 
 ```haskell
 getSData :: TransIO Person
 ```
 
-But sometimes you like to be sure that there is data available. This return p if there is not data stored for the type of p:
+Sometimes you like to be sure that there is data available. 
+
+The line below return `p` if there is not data stored for the type of `p`:
 
 ```haskell
 getSData <|>  return p
@@ -423,7 +436,7 @@ This other produces an error if the data is not available:
 ```haskell
 getSData <|> error "Person data not avilable"  :: TransIO Person
 ```
-This other poduces a message, but continue execution if an alternative branch is available:
+This other produces a message, but continue execution if an alternative branch is available:
 
 ```haskell
 getSData <|> (liftIO (putStrLn "Person data not avilable") >> stop) :: TransIO Person
@@ -432,8 +445,39 @@ getSData <|> (liftIO (putStrLn "Person data not avilable") >> stop) :: TransIO P
 Backtracking
 ------------
 
-Non determinism
----------------
+Multithreaded non determinism
+-----------------------------
+I told you about `choose`. It is the basic multi-threaded non deterministic primitive. Any combination of `async` and `<|>` can perform multithreaded non-determinism either. You can see some examples above in the introduction.
+
+Any example of non-determinism that works for the list monad can be executed in the Transient monad.
+
+```haskell
+import Transient.Base
+import Transient.Nondeterminism
+import Control.Concurrent
+
+main=  do
+      x <- choose  [1,2,3]
+      y <- choose  [4,5,6]
+      th <- myThreadId
+      return (x,y,ThreadId)
+```
+
+Will print all the combinations of `x` and `y` and the thread that produced the output.
+ 
+Unlke in the case of the list monad, each result is printed in a different line. 
+
+If you want the results in a list, `collect` will do it:
+
+```haskell
+collect :: Int -> TransIO a -> TransIO [a]
+```
+
+It will gather the number of results indicated by the first parameter. Then it will finish the rest of the active threads. if the number is 0, it will wait until there is no thread active.
+
+Since, unlike the list monad, the transient monad is multi-threaded and can perform IO, non determinism can be used to perform complex divide-and-conquer computations by slightly modifying single threaded programs. 
+
+A more detailed description of the non-deterministic effects of transient is [here](https://www.schoolofhaskell.com/user/agocorona/beautiful-parallel-non-determinism-transient-effects-iii?show=tutorials#) where you can see how a multi-threaded file search can be performed slightly modifying a single-threaded program, so that the transient program has *less* lines of code. 
 
 Event variables: publish/suscribe
 ---------------------------------
