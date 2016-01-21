@@ -88,10 +88,10 @@ import Transient.Base
 import Control.Concurrent
 
 main= keep $ do
-   th <- liftIO $ myThreadId
+   th <- liftIO  myThreadId
    print th
    r <- async $ do threadDelay 1000000; return "hello"
-   th' <- liftIO $ myThreadId
+   th' <- liftIO  myThreadId
    print th'
    print r
 ```
@@ -472,7 +472,7 @@ import Control.Concurrent
 main=  do
       x <- choose  [1,2,3]
       y <- choose  [4,5,6]
-      th <- myThreadId
+      th <- liftIO myThreadId
       return (x,y,ThreadId)
 ```
 
