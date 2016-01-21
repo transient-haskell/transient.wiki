@@ -1,11 +1,13 @@
-
+![](http://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Orca_pod_southern_residents.jpg/300px-Orca_pod_southern_residents.jpg)
 Introduction
 ------------
-Transient gives the heavy-lifting  effects necessary for making the programmer, even the beginner Haskell programmer to concentrate in solving the problem at hand instead of dealing with the haskell language. 
+This is a quick guide for programmers who want to use Trasient. For a description of the internals for haskellers, see the [README](https://github.com/agocorona/transient/blob/master/README.md)
+
+Transient gives the heavy-lifting  effects necessary for making the programmer, even the beginner Haskell programmer, to concentrate in solving the problem at hand instead of dealing with the haskell language. 
 
 All effects can be combined freely: multi-threading, distributed computing, event handling, early termination, state management, Web interfaces, console IO, backtracking and anyone that you may need.
 
-It is not a domain specific language that encapsulate effects in order to restrict the programmer to a single domain. It is general purpose and it is probably the most higher level way of programming ever, but the code has very little overhead and everything is composable. 
+It is not a domain specific language. That means that it does not encapsulate effects in order to restrict the programmer to a single domain. It is general purpose and it is probably the most higher level way of programming ever, but the code has very little overhead and everything is composable. 
 
 What *composable* means is something that you will understand and appreciate as soon as you read this tutorial. 
 
