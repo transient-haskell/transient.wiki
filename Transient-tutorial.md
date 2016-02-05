@@ -307,7 +307,7 @@ main = keep $ do
 ```
 you can enter either of the two options. If you do not enter one of them, the computation will not progress.
 
-`option`uses `waitEvents` and it is feed by a  background thread spawned by `keep`. each option inspect the input until it matches, then waitEvents executes the continuation. 
+`option`uses `waitEvents` and it is feed by a  background thread spawned by `keep`.
 
 So this code:
 
