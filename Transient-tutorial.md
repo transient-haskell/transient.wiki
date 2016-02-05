@@ -495,8 +495,46 @@ A more detailed description of the non-deterministic effects of transient is [he
 Event variables: publish/suscribe
 ---------------------------------
 
+Look at this:
+
+```haskell
+import Transient.EVars
+
+main= keep $ do
+  var <- newEVar
+  comp1 <|>  comp3
+  liftIO $ putStrLn "world"
+
+comp1= do
+   r <- readEVar var
+   liftIO $ putStrLn r
+
+comp2= writeEVar var "hello"
+
+```
+
+Will print
+
+```
+   hello
+   world
+```
+`EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all branches which are reading that EVar with `readEVar` will be executed in order. 
+
+When all of then are executed, the code that is after `writeEVar` is executed.
+
+To release a branch from executing each time a EVar is updated, `unsuscribe` would do it:
+
+```Haskell
+r <- readEVar var
+unsuscribe var
+```
+
+will de-register this branch , so the next time the var is updated, it will not be executed. 
+
 Remote execution
 ----------------
+
 
 Remote streaming
 ----------------
