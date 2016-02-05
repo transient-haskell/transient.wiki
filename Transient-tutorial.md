@@ -458,7 +458,7 @@ getSData <|> (liftIO (putStrLn "Person data not avilable") >> stop) :: TransIO P
 Backtracking
 ------------
 
-Multithreaded non determinism
+Multithreaded non-determinism
 -----------------------------
 I told you about `choose`. It is the basic multi-threaded non deterministic primitive. Any combination of `async` and `<|>` can perform multithreaded non-determinism either. You can see some examples above in the introduction.
 
@@ -478,7 +478,7 @@ main=  do
 
 Will print all the combinations of `x` and `y` and the thread that produced the output.
  
-Unlke in the case of the list monad, each result is printed in a different line. 
+Unlike in the case of the list monad, each result is printed in a different line. 
 
 If you want the results in a list, `collect` will do it:
 
