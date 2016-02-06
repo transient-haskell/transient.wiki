@@ -64,7 +64,7 @@ What if I want to run in parallel the ten lines?
 
 ```haskell
 import Transient.Base
-import Transient.Nondetermism
+import Transient.Indetermism
 
 main= keep $ do
     liftIO $ putStrLn "What is your name?"
