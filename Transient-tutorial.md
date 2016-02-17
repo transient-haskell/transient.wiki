@@ -394,7 +394,7 @@ As any transient primitive, it is not blocking. While input is running the  `opt
 Programmer defined State
 ------------------------
 
-You can define your own data types, store them  using `setSData` and read them later using `getSData`
+You can define your own data types, store them  using `setSData` and read them later using `getSData`. Session state is handled like the state in a state monad, but you can store and retrieve as much different kinds of data as you like. The session data management uses the type of the data to discriminate among them. But the semantic is the same. This means that if you add or update some session data, the change is available for the next sentences in the execution, but not in the previous ones.
 
 ```haskell
 
@@ -432,7 +432,7 @@ If the type system can not deduce the type of the data that you want to recover,
 getSData :: TransIO Person
 ```
 
-Sometimes you like to be sure that there is data available. 
+Sometimes you need to be sure that there is data available. 
 
 The line below return `p` if there is not data stored for the type of `p`:
 
