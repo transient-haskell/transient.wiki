@@ -523,7 +523,7 @@ Will print
 
 When all of then are executed, the code that is after `writeEVar` is executed.
 
-To release a branch from executing each time a EVar is updated, `unsuscribe` would do it:
+To release a branch from executing each time a EVar is updated, `unsubscribe` would do it:
 
 ```Haskell
 r <- readEVar var
@@ -534,6 +534,63 @@ will de-register this branch , so the next time the var is updated, it will not 
 
 Remote execution
 ----------------
+
+The new basic primitives of Transient are `wormhole`  and `teleport` (now only available in the ghcjs branch).  The first open a connection with a remote node. the second uses this opened connection to translate the computation back and forth between the two nodes.
+
+For example, to run something in a node:
+
+```haskell
+runAt :: Loggable a => Node -> Cloud a -> Cloud a
+runAt node something= 
+      wormhole node $ do
+           teleport
+           r <- something
+           teleport
+           return r
+```
+In that example  `teleport` is invoked two times one translates the computation to the remote node, the other translates the result to the initial node again. The result is what we intended: the execution of `something` in the remote node and get the result back. 
+
+`Cloud` is a monad on top of `TransIO` that I added just to force the programmer to log the results of the computations.
+`local` does this logging. 
+
+```haskell
+local :: Loggable a => TransIO a -> Cloud a
+
+sommething= local <any TransIO expression>
+```
+
+The name evokes the fact that once the computation is logged, `teleport` will not execute this computation in the remote node. More on that later. 
+
+The nice and unique thing about these two primitives is that they produce composable components, as allways in transient. It means that `runAt` can be combined with monadic, applicative and alternative combinators. `runAt` (also called callTo) [is in fact a composable primitive of transient](https://www.schoolofhaskell.com/user/agocorona/moving-haskell-processes-between-nodes-transient-effects-iv#forwarding-events-across-the-network).
+
+For examaple, monadic composition can be used to orchestrate a process using different nodes:
+
+```haskell
+do
+   x <- runAt node1 calc
+   y <- runAt node2 calc2
+```
+In the first example, there may be further teleport sentences, so the computation goes back and forth as many times as you like. Also, the body of a `wormhole` can invoke further wormholes to other nodes, so a process executing on the cloud can get as complex and use as many nodes as you may need. That means that `calc` and `calc2` in the above example could invoke computations in other nodes and so on. Isn't nice?
+
+How a Cloud computation is executed? with `runCloud`:
+
+```haskell
+runCloud :: Cloud a => IO a
+```
+
+A process that only watch for remote request uses `listen`:
+
+```haskell
+listen ::  Node ->  Cloud ()
+```
+The `Node` data has information about the host and the port. `listen` open the port and wait for requests. It spawn asynchronously a thread for each request using `parallel`. 
+
+Unlike in cloud Haskell and other distributed frameworks that use static closures, Transient distributed programs shouldn't have to be identical in all the nodes, neither the nodes have to share the same architecture. It is enough to share the same code that is called. 
+
+To be continued
+
+
+
 
 
 Remote streaming
