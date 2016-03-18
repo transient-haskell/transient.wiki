@@ -178,7 +178,7 @@ Thus, the operator <|> can express parallelism with `async`.
 
 Some recapitulation: To present a synchronous interface to something inherently asynchronous is a great abstraction in computing. That is what the OS does with files: When your program read a file, he pretend that your program wait for the output of the file system, but really your program is stopped. is the OS (or the GHC runtime) the one that stop your thread and resume it when the data is available. That is what `async` does, but since he has not ownership of thread management, he restart it as another thread. The OS, or the GHC runtime does a monadic friendly composition for IO operations, but it does not allow the same for applicative and alternative operations. IO operations block, so they can not be composed, so your program can not compose and at he same time, perform parallelism and concurrency.
 
-usually, when doing concurrency by means of forkIO or with some higher level libraries like `async`, a controlling thread wait for other spawned threads, so the resulting component is inherently single threaded. Transient is inherently multithreaded and can generate multithreaded components that can me composed with others.
+usually, when doing concurrency by means of forkIO or with some higher level libraries like `async`, a controlling thread wait for other spawned threads, so the resulting component is inherently single threaded. Transient is inherently multithreaded and can generate multithreaded components that are composable.
 
 If you know how to manage folds, now you can imagine how to define `choose` with `foldl` `async` and `<|>`
 
