@@ -1,7 +1,7 @@
 ![](http://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Orca_pod_southern_residents.jpg/300px-Orca_pod_southern_residents.jpg)
 Introduction
 ------------
-This is a quick guide for programmers who want to use Trasient. For a description of the internals for haskellers, see the [README](https://github.com/agocorona/transient/blob/master/README.md)
+This is a quick guide for programmers who want to use Transient. For a description of the internals for haskellers, see the [README](https://github.com/agocorona/transient/blob/master/README.md)
 
 Transient gives the heavy-lifting  effects necessary for making the programmer, even the beginner Haskell programmer, to concentrate in solving the problem at hand instead of dealing with the haskell language. 
 
@@ -527,21 +527,14 @@ Will print
 
 When all of then are executed, the code that is after `writeEVar` is executed.
 
-To release a branch from executing each time a EVar is updated, `unsubscribe` would do it:
+`delEVar` will delete the EVar and all its subscriptors calling `readEVar`
 
-```Haskell
-r <- readEVar var
-unsuscribe var
-```
+Remote execution : The Cloud monad
+----------------------------------
 
-will de-register this branch , so the next time the var is updated, it will not be executed. 
+The new basic primitives of Transient are `wormhole`  and `teleport` (now available in the HEAD branch).  The first open a connection with a remote node. the second uses this opened connection to translate the computation back and forth between the local and remote nodes. Each time that `teleport` is called, the computation changes from a node to the other.
 
-Remote execution
-----------------
-
-The new basic primitives of Transient are `wormhole`  and `teleport` (now only available in the ghcjs branch).  The first open a connection with a remote node. the second uses this opened connection to translate the computation back and forth between the two nodes.
-
-For example, to run something in a node:
+For example, to run something in a remote there is a primitive `runAt` defied as:
 
 ```haskell
 runAt :: Loggable a => Node -> Cloud a -> Cloud a
@@ -552,7 +545,10 @@ runAt node something=
            teleport
            return r
 ```
+
 In that example  `teleport` is invoked two times one translates the computation to the remote node, the other translates the result to the initial node again. The result is what we intended: the execution of `something` in the remote node and get the result back. 
+
+These two primitives `wormhole` and `teleport` allow to use a single connection to migrate code back and forth at different places using a single connection without breaking composability. this means that the code that uses these two primitives is fully composable for the first time in cloud computing!  But there is more, it is possible to perform streaming in both directions. More on that later.
 
 `Cloud` is a monad on top of `TransIO` that I added just to force the programmer to log the results of the computations.
 `local` does this logging. 
@@ -560,10 +556,19 @@ In that example  `teleport` is invoked two times one translates the computation 
 ```haskell
 local :: Loggable a => TransIO a -> Cloud a
 
-sommething= local <any TransIO expression>
+-- the something of the previous example:
+something= local <any TransIO expression>
 ```
 
-The name evokes the fact that once the computation is logged, `teleport` will not execute this computation in the remote node. More on that later. 
+The name evokes the fact that once the computation is logged, `teleport` will recover the value of this computation in the remote node. More on that later. 
+
+In the other side, for values that are not serializable, the Cloud monad can execute it in the remote node too:
+
+```haskell
+onAll :: TransIO a -> Cloud a
+```
+
+a computation with `onAll` is executed in both nodes, the local and the remote one when the computation pass trough `teleport`. 
 
 The nice and unique thing about these two primitives is that they produce composable components, as allways in transient. It means that `runAt` can be combined with monadic, applicative and alternative combinators. `runAt` (also called callTo) [is in fact a composable primitive of transient](https://www.schoolofhaskell.com/user/agocorona/moving-haskell-processes-between-nodes-transient-effects-iv#forwarding-events-across-the-network).
 
@@ -576,10 +581,50 @@ do
 ```
 In the first example, there may be further teleport sentences, so the computation goes back and forth as many times as you like. Also, the body of a `wormhole` can invoke further wormholes to other nodes, so a process executing on the cloud can get as complex and use as many nodes as you may need. That means that `calc` and `calc2` in the above example could invoke computations in other nodes and so on. Isn't nice?
 
-How a Cloud computation is executed? with `runCloud`:
+The applicative, monadic and alternative operators, used with `runAt` since permit parallel and concurrent executions amond different nodes, can be combined to create complex cloud operations:
 
 ```haskell
-runCloud :: Cloud a => IO a
+    r <- runAt (node1) (return "hello ") <> runAt (nodes2) (return "world")
+    lliftIO $ putStrLn r
+```
+This program will return "hello" from the first node and "world" from the second one. Then will compose both using the monoid instance, that in the case of strings is the composition of the strings, and will print
+
+     > hello world
+
+This program return two results
+
+```haskell
+helloWorld= do
+   runAt node1 (return "hello ") <>  (runAt node2 (return "world1")<|> runAt node3 (return "world2")
+   lliftIO $ putStrLn r
+```
+With return two results:
+
+    > hello world1
+    > hello world2
+
+In whatever order. 
+
+It can be used to implement resilience: we can stack alternative computations and get the first response:
+
+```haskell
+resilientWorld= collect 1 $ runCloud helloWorld
+```
+Will take the first response whatever node it comes from, and will discard the second .
+
+To make resilient also the first call, simply add another alternative node that return "hello".
+
+```haskell`
+runCloud :: Cloud a -> TransIO a
+```
+
+Is the opposite of `local` . Really, a Cloud computation is a transient one with a very thin layer in order to assure that the type system make the programmer aware of the need to log the and recover intermediate result in order to re-create the closures at the remote node.
+
+How a Cloud computation is executed? with `runCloudIO`:
+
+
+```haskell
+runCloudIO :: Cloud a => IO a
 ```
 
 A process that only watch for remote request uses `listen`:
@@ -589,16 +634,138 @@ listen ::  Node ->  Cloud ()
 ```
 The `Node` data has information about the host and the port. `listen` open the port and wait for requests. It spawn asynchronously a thread for each request using `parallel`. 
 
-Unlike in cloud Haskell and other distributed frameworks that use static closures, Transient distributed programs shouldn't have to be identical in all the nodes, neither the nodes have to share the same architecture. It is enough to share the same code that is called. 
+Unlike in cloud Haskell and other distributed frameworks that use static closures, Transient distributed programs shouldn't have to be identical in all the nodes, neither the nodes have to share the same architecture. It is enough to share the same snippet of code that is called. 
 
-To be continued
+Connecting
+==========
+
+The above snippets of code can not work if we do not connect the nodes in the first place. there are different ways to do it. 
+
+For debugging purposes, we can simulate two or more nodes in the same program:
+
+```
+runNodes nodes= do
+    onAll $ addNodes nodes
+    foldl (<|>) empty (map listen nodes) <|> return()
 
 
+main= do
+     let numNodes = 2
+         ports = [2000 .. 2000 + numNodes - 1]
+         createLocalNode = createNode "localhost"
+         nodes = map createLocalNode ports
+     
+     runCloudIO $ do
+        x <- runAt (nodes !! 0) calc
+        y <- runAt (nodes !! 1) calc2
+        ....
+```
+
+Note the strange combination using (<|>) is as we saw above, a composition to execute parallel threads in Transient. 
+If you know what foldl is you can deduce that, for two nodes:
+
+
+```haskell
+foldl (<|>) empty (map listen nodes) <|> return()  ===  listen (nodes !! 0) <|> listen (nodes !! 1) <|> return ()
+```
+
+That means that there are three nodes: two are `listen`'ing and a third is, according with what we talked about parallel composition, the original thread, that is the one that execute the `runAt` sentences. these sentences will wakeup the `listen`'ing threads, will execute the calculations and will return the results and will execute the continuations.
+
+Seriously, the way to connect with real remote nodes is either manually, if you know the hostnames and the ports of the remote nodes, or with `connect`.
+
+```haskell
+connect ::  Node ->  Node -> Cloud ()
+```
+
+the first node is the local one, and the other is the remote. The local node is necessary since it start the `listen`'ing of the local node
+
+Simple, but is not as simple as it seems, since connect return the list of nodes connected to the remote node, that is, all the nodes in the cloud, and stores it with `addNodes`. 
+
+After `connect`, to get the list of nodes, use `getNodes`. It will include at least the local node and the remote node that we connected if everithing went OK.
+
+```haskell
+main= runCloudIO $ do
+    connect  (createNode "myhost.organization.com" 8000)  
+             (createNode "cloudMaster.organization.com" 8000)
+    nodes <- onAll getNodes
+    
+    r <- runAt (nodes !! 0) (return "hello ") <> runAt (nodes !! 1) (return "world")
+    lliftIO $ putStrLn r
+```
+This program will return "hello" from the local node and "world" from the remote one. Then will compose both using the monoid instance, that in the case of strings is the composition of the strings, and will print
+
+     > hello world
+
+`connect` is more useful to create programs that execute in flexible clouds where the nodes are not know in advance. There is a generalization of the line that uses <> to compose two nodes.
+
+If we ask for the nodes, execute the same operation in all of them and sum up the results then we have `mclustered`:
+
+```haskell
+mclustered :: (Monoid a, Loggable a)  => Cloud a -> Cloud a
+mclustered proc=  do
+     nodes <-  onAll getNodes
+     foldr (<>) mempty $ map (\node -> runAt node proc) nodes  
+```
+
+it is like the composition that generates "hello world" but with an arbitrary number of nodes
+
+All the executions in the different nodes are performed in parallel.
+
+An alternative to returning all the results together is to get them as soon as they arrive without waiting for the rest. using the alternative `<|>` operator:
+
+```
+clustered :: Loggable a  => Cloud a -> Cloud a
+clustered proc= loggedc $ do
+     nodes <-  onAll getNodes
+     foldr (<|>) empty $ map (\node -> runAt node proc) nodes 
+```
+`clustered` like is ever the case whenever whe use the `<|>` operator in transient, return each result in a different thread and each one of them execute in parallel the rest of the computation.
+
+clustered primitives can be used for many kinds of distributed computing without knowing the real topology of the cloud.
 
 
 
 Remote streaming
 ----------------
+
+Looking at the above definition of  `runAt`, it can execute a remote Transient program and return the result back. But a Transient computation  can produce many results in different threads right? If you  looked at the parallelism section you would know that `waiEvents` `choose` etc can produce many results. What if the remote process return many results? They are forwarded by `teleport` one by one to the other nodes and continue execution in the new node.
+
+If you run this program in different nodes, This program forward what you enter in the remote console to the display of the local console:
+
+```Haskell
+callTo remoteNode ( local $ waitEvents getLine) >>= lliftIO . print
+```
+
+This is equivalent to:
+
+``` haskell
+wormhole remoteNode $ do
+    teleport
+    r <- local $ waitEvents getLine
+    teleport
+    lliftIO $ print r
+```
+`lliftIO` executes an IO computation in the local node.
+
+```haskell
+lliftIO = local . liftIO
+```
+
+What if I want the other way around, to forward from my *local* console to a remote console?
+
+```haskell
+wormhole remoteNode $ do
+   r <- waitEvents getLine
+   teleport
+   lliftIO $ print r
+```
+
+Since `waitEvents...` is before `teleport` this time, it is executed locally, and the results are streamed to the remote node, where they are printed. A second `teleport` is not necessary since this time we do not need anything back.
+
+```
+
+Connectionless primitives:
+-------------------------
 
 Remote installation of services
 -------------------------------
@@ -606,8 +773,169 @@ Remote installation of services
 Distributed Computing: Map-Reduce
 ---------------------------------
 
+To make the best use of of cloud resources not only the program must be distributed, but also the data, so that the processing is done locally in each node. To allow that it is necessary a kind of structure for distributed data. In transient the DDS (Distributed Data Sets) are similar to the Resilient Data Sets  RDS used in spark. Map-reduce primitives in transient are very similar in phylosophy to [the ones of spark](http://spark.apache.org/docs/latest/programming-guide.html#rdd-operations), the Java VM frameworks for disitributed computing, but while spark is a framework, transient is a pure library where the primitives are first class in the language, and map-reduce is a particular architecture of transient, but it is not hardcoded in a rigid framework.
+
+In the other side, Map-reduce with Distributed Data Sets in in the infancy in transient. Although it implement boxed and unboxed vector operations. Operations are done in memory, can swapped to disk, and can be cached, but the interface for this latter is not yet ready.
+
+Like in the case of spark, reduce is the operation that executes everithing, while map is declarative. Let's see an example:
+
+```haskell
+   runCloud $ do
+        connect localnode remoteNode
+        r <- reduce  (+) . mapKeyB (\w -> (w, 1 :: Int))  $ getText  words text
+        lliftIO $ putStrLn r
+```
+
+This program will get a text, distribute it among all the nodes connected to `remotenode` and will return to the `localnode`  a list of words and the number of times that the word appear in the text, in a map.
+
+For example if text is "hello world hello", the program will print:
+
+> fromList [("hello",2),("world",1)]
+
+`getText` convert a text in a DDS:
+
+```haskell
+getText  :: (Loggable a, Distributable vector a) => (String -> [a]) -> String -> DDS (vector a)
+```
+`Distributable vector a` is a class constraint that restrict `vector` to either Data.Vector or Data.Vector.Boxed.
+
+The first parameter is the parser, that convert the text into a list of elements that we want to manage.
+
+There are similar primitives to get content form URls, files etc to convert them into Distributed Data Sets: `getFile` and  `getUrl`. All these primitives assume that each node can access to the content, the file and the URL respectively. for files, the nodes must have mounted the file in the same path (That also the way spark works).
+
+``` haskell
+mapKeyB :: (Loggable a, Loggable b,  Loggable k,Ord k)
+     => (a -> (k,b))
+     -> DDS  (Data.Vector.Vector a)
+     -> DDS (M.Map k(Data.Vector.Vector b))
+```
+
+mapKeyB works with unboxed vectors. Variable length data like text need unboxed vectors.
+
+```haskell
+mapKeyU :: (Loggable a, DVU.Unbox a, Loggable b, DVU.Unbox b,  Loggable k,Ord k)
+     => (a -> (k,b))
+     -> DDS  (Data.Vector.Unboxed.Vector a)
+     -> DDS (M.Map k(Data.Vector.Unboxed.Vector b))
+```
+
+Is the boxed version, for `Unbox`-able data types, for example, numbers.  Both are pure, delcarative operations that partition a DDS vectores according with different keys and transform the values according with a indexed map operation.
+
+``` haskell
+reduce ::  (Hashable k,Ord k, Distributable vector a, Loggable k,Loggable a)
+             => (a -> a -> a) -> DDS (M.Map k (vector a)) ->Cloud (M.Map k a)
+```
+
+`reduce` is the primitive that execute the expression and produce a normal result in the calling node, within the `Cloud` monad.  It accept a result of `mapKeyX` .
+
+There are still many things to do. Optimizations, test with really  big data, more primitives, implement resilience, caching, DataFrames, and some standard data analysis and machine learning algorithms. 
+
+But data analysis and machine learning in the style of spark is not the only application, since transient map-reduce can be used for implementing NoSQL queries in distributed systems more in the line fo Haddop. A DDS or a DataFrame can be the database of a distributed system in a web application, since transient also may run in a web brorser and can also a create a web Interface.
+
+Additionally a web node can present the data analysis results of map-reduce requests. I want to create an standard web notebook for the execution of interactive map-reduce queries.
+
+However, the execution of map-reduce wit a full [shuffle](http://spark.apache.org/docs/latest/programming-guide.html#shuffle-operations) stage is a complex choreography that test almost all the transient primitives and I´m quite satisfied with the results. Since map and reduce primitives are first class, that is, simple haskell primitives in a monadic computation, it is easy to port algorithms already made for single haskell nodes for other monads in other packages.
+
 Transient in the Web Browser
 ----------------------------
+transient nodes running in a Web browser are fully functional they can execute the same primitives, thanks to the completeness of the GHCJS compiler. 
+
+How to set up the application to run in in a Web Browser? You have to compile it too with the GHCJS compiler with the option `-o ./static/out` . the static folder must be in the same folder where the program is executed.
+
+By default `listen port`, when invoked with the HTTP protocol, tries to find the javascript sources in the folder "./static.out.jsexe"  . If they are, the browser load them and execute a new transient node, that may connect with the server using normal transent connection primitives like `connect` `wormhole` etc.
+
+
+
+One way to initialize a server node that accept deliver browser nodes and allows transient server/client distributed primitives is  
+
+```haskell
+  simpleWebApp port app
+```
+`app` is the  Could expression with `wormholes`, `teleports` etc.
+
+simpleWebApp relies on cloud primitives:
+
+```haskel
+simpleWebApp :: Integer -> Cloud x -> IO ()
+simpleWebApp port app=  do
+    serverNode  <- getWebServerNode port
+
+    let  mynode    = if isBrowserInstance
+                       then createWebNode
+                       else serverNode
+
+    runCloudIO $ do
+          listen mynode
+          setData serverNode
+          app
+    return ()
+```
+getWebServerNode use javascript tricks to obtain the server node. Then detect if it is running as server or as browser (since both the server and each node run the same code). Then, in the Cloud monad, listen is called, the server node is stored in the state and the application `app` is executed.
+
+after simpleWebApp, how to invoke the server? getting the server node with `getSData` and using `runAt`for example:
+but there are a primitive `atServer` for it:
+
+```haskell
+atServer :: Loggable a => Cloud a -> Cloud a
+atServer proc= do
+     server <- onAll getSData <|> error "server not set, previously, set serverNode"
+     wormhole server $ atRemote proc
+
+-- | if invoked from the server or browwser, run the computation in the other node  (need to be in a wormhole)
+atRemote proc= do
+     teleport
+     r <- proc
+     teleport
+     return r
+```
+
+`atRemote` can be used either from the browser to call the server or the other way around. In `atServer`, it is used to invoque the server, but this is an example where the server invokes the browser, so it is possible to create applications controlled by the server:
+
+```haskell
+do
+  server <- onAll getSData <|> error "server not set, previously, set serverNode"
+  wormhole server
+  teleport -- now we are on the server
+  ....
+  r <- atRemote  displayAndInputSomething   -- do something in the browser
+  doOtherThings r   --- we follow in the server
+  ....
+``` 
+
+The computation start in the browser, that act initially as master, but `teleport` can change this at any moment.
+
+In the browser, `listen === return()`  so listen in the browser do nothing and continue the execution, that is why it is the master. The communication Browser/server is via WebSockets, that have no `listen`. But the server do can invoke the browser with `atRemote` *once* the connection has been initiated by the browser and control has been given with `teleport`.
 
 Web Programming: HPlayground
 ----------------------------
+Transient computations can create reactive widgets in the browser using HPlayground. the package is called [ghcjs-hplay](http://github.com/agocorona/ghcjs-hplay).
+
+HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this onlide IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can execute full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications. 
+
+It is more, A widget can have browser and Server code, and being fully composable at the same time. A full stack "widget" than may be a complete application including distributed computing and map-reduce operations to manage NoSQL queries can be composable with any other, if both are made with transient. This is a game changer. I'm absolutely sure.
+
+This is a simple example of a web application that input your name, send it to the server, where it is displayed and return a message:
+
+```haskell
+main= simpleWebApp 8080 app
+
+app= do
+   name <- local . render $ do
+       rawHtml $ do
+               hr
+               br;br
+               p "In this example you enter your name and the server will salute you"
+               br
+
+       inputString (Just "enter your name") `fire` OnKeyUp
+             <++ br                                        -- new line
+
+   r <- atServer $ lliftIO $ print (name ++ " calling") >> return ("Hi " ++ name)
+
+   local . render . rawHtml $ do
+                      p " returned"
+                      h2 r
+```
+
+here there are a input box, that send the content to the server each time that you release one key, so each time that you change the input, the server print your name in the server console and return a new message to the browser that is printed with H2 formatting.
+
