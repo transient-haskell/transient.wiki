@@ -643,7 +643,7 @@ The above snippets of code can not work if we do not connect the nodes in the fi
 
 For debugging purposes, we can simulate two or more nodes in the same program:
 
-```
+``` haskell
 runNodes nodes= do
     onAll $ addNodes nodes
     foldl (<|>) empty (map listen nodes) <|> return()
@@ -656,16 +656,18 @@ main= do
          nodes = map createLocalNode ports
      
      runCloudIO $ do
+        runNodes nodes
         x <- runAt (nodes !! 0) calc
         y <- runAt (nodes !! 1) calc2
         ....
 ```
 
-Note the strange combination using (<|>) is as we saw above, a composition to execute parallel threads in Transient. 
-If you know what foldl is you can deduce that, for two nodes:
+Note the strange combination: the alternative operator (<|>) is used, as we saw above, to compose parallel threads in Transient. 
+
+If you know how  foldl works, you can deduce that, for two nodes:
 
 
-```haskell
+``` haskell
 foldl (<|>) empty (map listen nodes) <|> return()  ===  listen (nodes !! 0) <|> listen (nodes !! 1) <|> return ()
 ```
 
@@ -677,16 +679,17 @@ Seriously, the way to connect with real remote nodes is either manually, if you 
 connect ::  Node ->  Node -> Cloud ()
 ```
 
-the first node is the local one, and the other is the remote. The local node is necessary since it start the `listen`'ing of the local node
+The first node is the local one, and the other is the remote. The local node information is necessary, since it start the `listen`'ing of the local node
 
-Simple, but is not as simple as it seems, since connect return the list of nodes connected to the remote node, that is, all the nodes in the cloud, and stores it with `addNodes`. 
+Simple, but is not as simple as it seems, since `connect` return the list of nodes connected to the remote node, that is, all the known nodes in the cloud, and the local node stores this response, with `addNodes` in the state of the computation. 
 
-After `connect`, to get the list of nodes, use `getNodes`. It will include at least the local node and the remote node that we connected if everithing went OK.
+After `connect` is executed, to get the list of nodes, use `getNodes`. It will include at least the local node and the remote node that we connected, if everithing went OK.
 
 ```haskell
 main= runCloudIO $ do
     connect  (createNode "myhost.organization.com" 8000)  
              (createNode "cloudMaster.organization.com" 8000)
+    
     nodes <- onAll getNodes
     
     r <- runAt (nodes !! 0) (return "hello ") <> runAt (nodes !! 1) (return "world")
@@ -715,20 +718,21 @@ An alternative to returning all the results together is to get them as soon as t
 
 ```
 clustered :: Loggable a  => Cloud a -> Cloud a
-clustered proc= loggedc $ do
+clustered proc= do
      nodes <-  onAll getNodes
      foldr (<|>) empty $ map (\node -> runAt node proc) nodes 
 ```
-`clustered` like is ever the case whenever whe use the `<|>` operator in transient, return each result in a different thread and each one of them execute in parallel the rest of the computation.
+`clustered` use the `<|>` operator. In Transient, this return the result coming from each ndoe in a different thread, that executes in parallel the rest of the computation.
 
-clustered primitives can be used for many kinds of distributed computing without knowing the real topology of the cloud.
-
+Clustered primitives can be used for many kinds of distributed computing without knowing the real topology of the cloud.
 
 
 Remote streaming
 ----------------
 
-Looking at the above definition of  `runAt`, it can execute a remote Transient program and return the result back. But a Transient computation  can produce many results in different threads right? If you  looked at the parallelism section you would know that `waiEvents` `choose` etc can produce many results. What if the remote process return many results? They are forwarded by `teleport` one by one to the other nodes and continue execution in the new node.
+Looking at the above definition of  `runAt`, it can execute a remote Transient program and return the result back. But a Transient computation  can produce many results in different threads right? 
+
+If you  looked at the parallelism section you would know that `waiEvents` `choose` etc can produce many results. What if the remote process return many results? They are forwarded by `teleport` one by one to the other nodes and continue execution in the new node.
 
 If you run this program in different nodes, This program forward what you enter in the remote console to the display of the local console:
 
@@ -762,20 +766,32 @@ wormhole remoteNode $ do
 
 Since `waitEvents...` is before `teleport` this time, it is executed locally, and the results are streamed to the remote node, where they are printed. A second `teleport` is not necessary since this time we do not need anything back.
 
-```
+
+
 
 Connectionless primitives:
 -------------------------
 
+
+
 Remote installation of services
 -------------------------------
+
+
+
 
 Distributed Computing: Map-Reduce
 ---------------------------------
 
-To make the best use of of cloud resources not only the program must be distributed, but also the data, so that the processing is done locally in each node. To allow that it is necessary a kind of structure for distributed data. In transient the DDS (Distributed Data Sets) are similar to the Resilient Data Sets  RDS used in spark. Map-reduce primitives in transient are very similar in phylosophy to [the ones of spark](http://spark.apache.org/docs/latest/programming-guide.html#rdd-operations), the Java VM frameworks for disitributed computing, but while spark is a framework, transient is a pure library where the primitives are first class in the language, and map-reduce is a particular architecture of transient, but it is not hardcoded in a rigid framework.
+To make the best use of of cloud resources not only the program must be distributed, but also the data, so that the processing is done in each mode with each portion of data. To allow it it is necessary a kind of structure for distributed data that can be seen in the Cloud monad as a single entity. 
 
-In the other side, Map-reduce with Distributed Data Sets in in the infancy in transient. Although it implement boxed and unboxed vector operations. Operations are done in memory, can swapped to disk, and can be cached, but the interface for this latter is not yet ready.
+In transient the DDS (Distributed Data Sets) are data partitoned among the nodes, similar to the RDS (Resilient Data Sets) used in spark. Map-reduce primitives in transient are very similar in phylosophy to [the ones of spark](http://spark.apache.org/docs/latest/programming-guide.html#rdd-operations), the Java VM frameworks for distributed computing.
+
+However, while spark is a framework, transient is a pure library where the primitives are first class in the language, and map-reduce is a particular operation int transient, but it is not hard-coded in a rigid framework.
+
+In the other side, Map-reduce with Distributed Data Sets in in the infancy in transient. Although it implement boxed and unboxed vector operations. 
+
+transformations of the data are done in memory. They can swapped to disk and can be cached, but the interface for this latter is not yet ready.
 
 Like in the case of spark, reduce is the operation that executes everithing, while map is declarative. Let's see an example:
 
@@ -788,20 +804,22 @@ Like in the case of spark, reduce is the operation that executes everithing, whi
 
 This program will get a text, distribute it among all the nodes connected to `remotenode` and will return to the `localnode`  a list of words and the number of times that the word appear in the text, in a map.
 
-For example if text is "hello world hello", the program will print:
+For example, if text is `"hello world hello"`, the program will print:
 
 > fromList [("hello",2),("world",1)]
 
-`getText` convert a text in a DDS:
+`getText` convert a text into a DDS:
 
 ```haskell
 getText  :: (Loggable a, Distributable vector a) => (String -> [a]) -> String -> DDS (vector a)
 ```
-`Distributable vector a` is a class constraint that restrict `vector` to either Data.Vector or Data.Vector.Boxed.
+`Distributable vector a` is a class constraint that restrict `vector` to either [Data.Vector](https://hackage.haskell.org/package/vector/docs/Data-Vector.html) or [Data.Vector.Unboxed](https://hackage.haskell.org/package/vector-0.11.0.0/docs/Data-Vector-Unboxed.html).
 
-The first parameter is the parser, that convert the text into a list of elements that we want to manage.
+The first parameter is the parser, that convert the text into a list of elements that we want to manage. In the case of the example, I used `words` that split the text in a list of words.
 
-There are similar primitives to get content form URls, files etc to convert them into Distributed Data Sets: `getFile` and  `getUrl`. All these primitives assume that each node can access to the content, the file and the URL respectively. for files, the nodes must have mounted the file in the same path (That also the way spark works).
+There are similar primitives to get content form URls, or files and convert them into Distributed Data Sets: `getUrl` and  `getFile` respectively. 
+
+All these `get*` primitives assume that each node can access to the content, the file and the URL respectively. for files, all the nodes must have mounted the file in the same path (That is also the way spark works).
 
 ``` haskell
 mapKeyB :: (Loggable a, Loggable b,  Loggable k,Ord k)
@@ -810,7 +828,9 @@ mapKeyB :: (Loggable a, Loggable b,  Loggable k,Ord k)
      -> DDS (M.Map k(Data.Vector.Vector b))
 ```
 
-mapKeyB works with unboxed vectors. Variable length data like text need unboxed vectors.
+mapKeyB works with unboxed vectors. Variable length data like text need unboxed vectors. A boxed vector manage pointers while unboxed vectors store the the data of each element directly.
+
+A vector in Haskell is also called array in other languages. It is a blob of memory with several elements of the same type, unlike lists, that are linked by means of pointers, vectors occupy contiguous memory and can be potentially processed by a single core in the L2 cache with less page faults.
 
 ```haskell
 mapKeyU :: (Loggable a, DVU.Unbox a, Loggable b, DVU.Unbox b,  Loggable k,Ord k)
@@ -819,18 +839,18 @@ mapKeyU :: (Loggable a, DVU.Unbox a, Loggable b, DVU.Unbox b,  Loggable k,Ord k)
      -> DDS (M.Map k(Data.Vector.Unboxed.Vector b))
 ```
 
-Is the boxed version, for `Unbox`-able data types, for example, numbers.  Both are pure, delcarative operations that partition a DDS vectores according with different keys and transform the values according with a indexed map operation.
+`mapKeyU` Is the boxed version, for `Unbox`-able data types, for example, numbers.  Both are pure, declarative operations that transform DDSs according with different keys and transform the values according with a indexed map operation. The result in each node is a set of vectors associated with different keys in structure called Map, with which is is possible to query for the key and obtain the corresponding vector very fast.
 
 ``` haskell
 reduce ::  (Hashable k,Ord k, Distributable vector a, Loggable k,Loggable a)
              => (a -> a -> a) -> DDS (M.Map k (vector a)) ->Cloud (M.Map k a)
 ```
 
-`reduce` is the primitive that execute the expression and produce a normal result in the calling node, within the `Cloud` monad.  It accept a result of `mapKeyX` .
+`reduce` is the primitive that execute the expression and produce a normal result in the calling node, within the `Cloud` monad.  It accept a result of `mapKeyX` . It uses the first parameter to, well, reduce each vector to a single value, by repeatedly applying the operation. In the case of the example, by summing all the values of the vector.
 
-There are still many things to do. Optimizations, test with really  big data, more primitives, implement resilience, caching, DataFrames, and some standard data analysis and machine learning algorithms. 
+There are still many things to do. Optimizations, test with really  big data, more primitives, implement resilience, caching, [DataFrames](http://spark.apache.org/docs/latest/sql-programming-guide.html), and some standard data analysis and machine learning algorithms. 
 
-But data analysis and machine learning in the style of spark is not the only application, since transient map-reduce can be used for implementing NoSQL queries in distributed systems more in the line fo Haddop. A DDS or a DataFrame can be the database of a distributed system in a web application, since transient also may run in a web brorser and can also a create a web Interface.
+But data analysis and machine learning in the style of spark is not the only application, since map-reduce can be used for implementing NoSQL queries in distributed systems more in the line fo Haddop. A DDS or a DataFrame can be the database of a distributed system in a web application, since transient also may run in a web brorser and can also a create a web Interface.
 
 Additionally a web node can present the data analysis results of map-reduce requests. I want to create an standard web notebook for the execution of interactive map-reduce queries.
 
@@ -920,14 +940,9 @@ This is a simple example of a web application that input your name, send it to t
 main= simpleWebApp 8080 app
 
 app= do
-   name <- local . render $ do
-       rawHtml $ do
-               hr
-               br;br
-               p "In this example you enter your name and the server will salute you"
-               br
-
-       inputString (Just "enter your name") `fire` OnKeyUp
+   local . render $ rawHtml $  p "In this example you enter your name and the server will salute you"
+               
+   name <- local . render $ inputString (Just "enter your name") `fire` OnKeyUp
              <++ br                                        -- new line
 
    r <- atServer $ lliftIO $ print (name ++ " calling") >> return ("Hi " ++ name)
@@ -936,6 +951,13 @@ app= do
                       p " returned"
                       h2 r
 ```
+First, a message explaining the program is displayed in a paragrah.
 
-here there are a input box, that send the content to the server each time that you release one key, so each time that you change the input, the server print your name in the server console and return a new message to the browser that is printed with H2 formatting.
+Then, there are a input box, that send the content to the server each time that you release one key, so each time that you change the input, the server print your name in the server console and return a new message to the browser that is printed with H2 formatting.
+
+It is a Cloud computation in the Cloud monad as always, but this time something is rendered in the browser. `render` is the primitive that display HTML DOM elements. The computation deletes the result of previous outputs and display the new ones automatically.
+
+As ever, the good news is that this snippet, that executes code in the browser and the server, can be combined with any other. To see this and other two examples together,  look at the [webapp example](https://github.com/agocorona/transient-universe/blob/master/examples/webapp.hs).
+
+To be continued.
 
