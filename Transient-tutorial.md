@@ -828,7 +828,7 @@ Distributed Computing: Map-Reduce
 
 To make the best use of of cloud resources not only the program must be distributed, but also the data, so that the processing is done in each mode with each portion of data. To allow it it is necessary a kind of structure for distributed data that can be seen in the Cloud monad as a single entity. 
 
-In transient the DDS (Distributed Data Sets) are data partitoned among the nodes, similar to the RDS (Resilient Data Sets) used in spark. Map-reduce primitives in transient are very similar in phylosophy to [the ones of spark](http://spark.apache.org/docs/latest/programming-guide.html#rdd-operations), the Java VM frameworks for distributed computing.
+In transient the DDS (Distributed Data Sets) are data partitoned among the nodes, similar to the RDS (Resilient Data Sets) used in [spark](http://spark.apache.org/docs/latest/programming-guide.html#rdd-operations). Map-reduce primitives in transient are very similar in phylosophy to the ones of spark, the Java VM frameworks for distributed computing.
 
 However, while spark is a framework, transient is a pure library where the primitives are first class in the language, and map-reduce is a particular operation in transient, but it is not hard-coded in a rigid framework.
 
