@@ -787,13 +787,13 @@ To make the best use of of cloud resources not only the program must be distribu
 
 In transient the DDS (Distributed Data Sets) are data partitoned among the nodes, similar to the RDS (Resilient Data Sets) used in spark. Map-reduce primitives in transient are very similar in phylosophy to [the ones of spark](http://spark.apache.org/docs/latest/programming-guide.html#rdd-operations), the Java VM frameworks for distributed computing.
 
-However, while spark is a framework, transient is a pure library where the primitives are first class in the language, and map-reduce is a particular operation int transient, but it is not hard-coded in a rigid framework.
+However, while spark is a framework, transient is a pure library where the primitives are first class in the language, and map-reduce is a particular operation in transient, but it is not hard-coded in a rigid framework.
 
 In the other side, Map-reduce with Distributed Data Sets in in the infancy in transient. Although it implement boxed and unboxed vector operations. 
 
 transformations of the data are done in memory. They can swapped to disk and can be cached, but the interface for this latter is not yet ready.
 
-Like in the case of spark, reduce is the operation that executes everithing, while map is declarative. Let's see an example:
+Like in the case of spark, reduce is the operation that executes everything, while map is declarative. Let's see an example:
 
 ```haskell
    runCloud $ do
@@ -960,4 +960,3 @@ It is a Cloud computation in the Cloud monad as always, but this time something 
 As ever, the good news is that this snippet, that executes code in the browser and the server, can be combined with any other. To see this and other two examples together,  look at the [webapp example](https://github.com/agocorona/transient-universe/blob/master/examples/webapp.hs).
 
 To be continued.
-
