@@ -804,13 +804,31 @@ startOrCancel= local  $   (option "start"  "start")
                              
 ```
 
-This program will start and stop a remote stream; When start is pressed,  `waitEvents someSource` is initiated. This will forward results to the calling node trough the seconc teleport, and they are printed.
+This program will start and stop a remote stream; When start is pressed,  `waitEvents someSource` is initiated. This will forward results to the calling node trough the second teleport, and they are printed.
 
-When cancel is called, `killChilds` kill all the sibiling threads initiated by the asyncronous primitive that spawned the cancel thread. This is wormhole (that uses `paralell` to spawn thread), that includes everiting that "start" initialized, so the streaming stop.
+When cancel is called, `killChilds` kill all the sibling threads initiated by the asynchronous primitive that spawned the cancel thread. This is wormhole (that uses `paralell` to spawn thread), that includes everything that "start" initialized, so the streaming stop.
 
 Note that `killChilds` is also necessary in the start thread since each new start spawn a different `waitEvents` so the streaming would duplicate. 
 
 This same mechanism can be used to reduce or augment the frequency of the streaming. Transient is push based, so it need a way to send feedback to the sender and this is the way to do it.
+
+Mailboxes
+---------
+Threads in a node can communicate trough EVars, but there is a well know EVar initialized by `listen` that is used for communication among all the threads spawned by it.
+
+```haskell
+sendNodeEvent :: Typeable a => a -> TransIO ()
+
+waitNodeEvents :: Typeable a => TransIO a
+
+newMailBox :: MonadIO m => m String
+
+putMailBox name dat= sendNodeEvent (name, dat)
+
+getMailBox :: Typeable a => String -> TransIO a
+```
+
+The mailbox primitives can be used when there are different groups of data to be interchanged. The semantics are the one of EVars (since it use EVars in the background). This means that the `get*` primitives will be executed immediately when the `set*` primitives are executed and the type of data/ mailbox identifier match.
 
 Connectionless primitives:
 -------------------------
