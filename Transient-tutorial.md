@@ -290,17 +290,18 @@ To allow composability and multithreading, console input must be non blocking, a
 
 ```haskell
 main= keep $ do
-   r <- option "op" "to go to the options below"
+   r <- option "op" "choose this option"
    print r
 ```
 
 will output
 
+    press "op"  to: choose this option"
     >op
     op chosen
     op
 
-The first line is the input, the second, tell that "op" has been detected and the third is the result.
+The second line is the input, the second, tell that "op" has been detected and the third is the result.
 
 `option can be composed:
 
@@ -523,9 +524,9 @@ Will print
    hello
    world
 ```
-`EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all branches which are reading that EVar with `readEVar` will be executed in order. 
+`EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all branches which are reading that EVar with `readEVar` will be executed. 
 
-When all of then are executed, the code that is after `writeEVar` is executed.
+In previous releases, When all of then are executed, the code that is after `writeEVar` is executed. Now everything executes in parallel follwing more the philosophy of Transient.
 
 `delEVar` will delete the EVar and all its subscriptors calling `readEVar`
 
@@ -534,7 +535,7 @@ Remote execution : The Cloud monad
 
 The new basic primitives of Transient are `wormhole`  and `teleport` (now available in the HEAD branch).  The first open a connection with a remote node. the second uses this opened connection to translate the computation back and forth between the local and remote nodes. Each time that `teleport` is called, the computation changes from a node to the other.
 
-For example, to run something in a remote there is a primitive `runAt` defied as:
+For example, to run something in a remote, there is a primitive `runAt` defined as:
 
 ```haskell
 runAt :: Loggable a => Node -> Cloud a -> Cloud a
@@ -546,9 +547,11 @@ runAt node something=
            return r
 ```
 
-In that example  `teleport` is invoked two times one translates the computation to the remote node, the other translates the result to the initial node again. The result is what we intended: the execution of `something` in the remote node and get the result back. 
+In that example  `teleport` is invoked two times; one translates the computation to the remote node, the other translates the result to the initial node again. The result is what we intended: the execution of `something` in the remote node and get the result back. 
 
-These two primitives `wormhole` and `teleport` allow to use a single connection to migrate code back and forth at different places using a single connection without breaking composability. this means that the code that uses these two primitives is fully composable for the first time in cloud computing!  But there is more, it is possible to perform streaming in both directions. More on that later.
+These two primitives `wormhole` and `teleport` allow to use a single connection to migrate code back and forth at different places without breaking composability. this means that the code that uses these two primitives is fully composable for the first time in cloud computing!  
+
+But there is more, it is possible to perform streaming in both directions. More on that later.
 
 `Cloud` is a monad on top of `TransIO` that I added just to force the programmer to log the results of the computations.
 `local` does this logging. 
@@ -568,9 +571,9 @@ In the other side, for values that are not serializable, the Cloud monad can exe
 onAll :: TransIO a -> Cloud a
 ```
 
-a computation with `onAll` is executed in both nodes, the local and the remote one when the computation pass trough `teleport`. 
+A computation with `onAll` is executed in both nodes, the local and the remote one, when the computation pass trough `teleport`. 
 
-The nice and unique thing about these two primitives is that they produce composable components, as allways in transient. It means that `runAt` can be combined with monadic, applicative and alternative combinators. `runAt` (also called callTo) [is in fact a composable primitive of transient](https://www.schoolofhaskell.com/user/agocorona/moving-haskell-processes-between-nodes-transient-effects-iv#forwarding-events-across-the-network).
+The nice and unique thing about these two primitives is that they produce composable components, as allways in transient. It means that `runAt` can be combined with monadic, applicative and alternative combinators. `runAt` (also called `callTo`) [is in fact a composable primitive of transient](https://www.schoolofhaskell.com/user/agocorona/moving-haskell-processes-between-nodes-transient-effects-iv#forwarding-events-across-the-network).
 
 For examaple, monadic composition can be used to orchestrate a process using different nodes:
 
@@ -579,6 +582,7 @@ do
    x <- runAt node1 calc
    y <- runAt node2 calc2
 ```
+
 In the first example, there may be further teleport sentences, so the computation goes back and forth as many times as you like. Also, the body of a `wormhole` can invoke further wormholes to other nodes, so a process executing on the cloud can get as complex and use as many nodes as you may need. That means that `calc` and `calc2` in the above example could invoke computations in other nodes and so on. Isn't nice?
 
 The applicative, monadic and alternative operators, used with `runAt` since permit parallel and concurrent executions amond different nodes, can be combined to create complex cloud operations:
@@ -595,7 +599,7 @@ This program return two results
 
 ```haskell
 helloWorld= do
-   runAt node1 (return "hello ") <>  (runAt node2 (return "world1")<|> runAt node3 (return "world2")
+   runAt node1 (return "hello ") <>  (runAt node2 (return "world1") <|> runAt node3 (return "world2")
    lliftIO $ putStrLn r
 ```
 With return two results:
@@ -618,7 +622,7 @@ To make resilient also the first call, simply add another alternative node that 
 runCloud :: Cloud a -> TransIO a
 ```
 
-Is the opposite of `local` . Really, a Cloud computation is a transient one with a very thin layer in order to assure that the type system make the programmer aware of the need to log the and recover intermediate result in order to re-create the closures at the remote node.
+Is the opposite of `local` . Really, a Cloud computation is a transient one with a very thin layer in order to assure that the type system make the program aware of the need to log the and recover intermediate result in order to re-create the closures at the remote node.
 
 How a Cloud computation is executed? with `runCloudIO`:
 
@@ -668,10 +672,16 @@ If you know how  foldl works, you can deduce that, for two nodes:
 
 
 ``` haskell
-foldl (<|>) empty (map listen nodes) <|> return()  ===  listen (nodes !! 0) <|> listen (nodes !! 1) <|> return ()
+foldl (<|>) empty (map listen nodes) <|> return() 
 ```
 
-That means that there are three nodes: two are `listen`'ing and a third is, according with what we talked about parallel composition, the original thread, that is the one that execute the `runAt` sentences. these sentences will wakeup the `listen`'ing threads, will execute the calculations and will return the results and will execute the continuations.
+is the same than:
+
+``` haskell
+  listen (nodes !! 0) <|> listen (nodes !! 1) <|> return ()
+```
+
+That means that there are three threads: two are `listen`'ing and a third is the original thread, according with what we talked about parallel composition. That last one  executes the `runAt` sentences. These sentences will wake up the `listen`'ing threads, they will execute the calculations "remotely" , will return the results  and will execute the continuations. All run in the same program but the communications, serialization, deserialization and socket operations takes place as if they were distributed.
 
 Seriously, the way to connect with real remote nodes is either manually, if you know the hostnames and the ports of the remote nodes, or with `connect`.
 
@@ -679,11 +689,11 @@ Seriously, the way to connect with real remote nodes is either manually, if you 
 connect ::  Node ->  Node -> Cloud ()
 ```
 
-The first node is the local one, and the other is the remote. The local node information is necessary, since it start the `listen`'ing of the local node
+The first node is the local one, and the second is the remote. The local node information is necessary, since `connect` also start the `listen`'ing of the local node.
 
 Simple, but is not as simple as it seems, since `connect` return the list of nodes connected to the remote node, that is, all the known nodes in the cloud, and the local node stores this response, with `addNodes` in the state of the computation. 
 
-After `connect` is executed, to get the list of nodes, use `getNodes`. It will include at least the local node and the remote node that we connected, if everithing went OK.
+After `connect` is executed the list of node are received, to get the list of nodes, use `getNodes`. It will include at least the local node and the remote node that we connected.
 
 ```haskell
 main= runCloudIO $ do
@@ -699,7 +709,12 @@ This program will return "hello" from the local node and "world" from the remote
 
      > hello world
 
-`connect` is more useful to create programs that execute in flexible clouds where the nodes are not know in advance. There is a generalization of the line that uses <> to compose two nodes.
+`connect` is more useful for creating programs that execute in flexible clouds where the nodes are not know in advance. 
+
+Clustered operations
+--------------------
+
+There is a generalization of the line that uses <> to compose two nodes.
 
 If we ask for the nodes, execute the same operation in all of them and sum up the results then we have `mclustered`:
 
@@ -710,7 +725,7 @@ mclustered proc=  do
      foldr (<>) mempty $ map (\node -> runAt node proc) nodes  
 ```
 
-it is like the composition that generates "hello world" but with an arbitrary number of nodes
+it is like the composition that generates "hello world" but with an arbitrary number of nodes.
 
 All the executions in the different nodes are performed in parallel.
 
@@ -722,7 +737,7 @@ clustered proc= do
      nodes <-  onAll getNodes
      foldr (<|>) empty $ map (\node -> runAt node proc) nodes 
 ```
-`clustered` use the `<|>` operator. In Transient, this return the result coming from each ndoe in a different thread, that executes in parallel the rest of the computation.
+`clustered` use the `<|>` operator. In Transient, this return the result coming from each node in a different thread, that executes in parallel the rest of the computation.
 
 Clustered primitives can be used for many kinds of distributed computing without knowing the real topology of the cloud.
 
@@ -730,9 +745,9 @@ Clustered primitives can be used for many kinds of distributed computing without
 Remote streaming
 ----------------
 
-Looking at the above definition of  `runAt`, it can execute a remote Transient program and return the result back. But a Transient computation  can produce many results in different threads right? 
+Looking at the above definition of  `runAt`, it can execute a remote Cloud program and return the result back. But a Cloud program includes Transient computations, that can produce many results in different threads right? 
 
-If you  looked at the parallelism section you would know that `waiEvents` `choose` etc can produce many results. What if the remote process return many results? They are forwarded by `teleport` one by one to the other nodes and continue execution in the new node.
+If you  looked at the parallelism section you would know that `waiEvents` `choose` etc can produce many results. What if the remote process return many results? They are forwarded by `teleport` one by one to the other node and continue execution in the new node, in a different thread.
 
 If you run this program in different nodes, This program forward what you enter in the remote console to the display of the local console:
 
@@ -764,10 +779,38 @@ wormhole remoteNode $ do
    lliftIO $ print r
 ```
 
-Since `waitEvents...` is before `teleport` this time, it is executed locally, and the results are streamed to the remote node, where they are printed. A second `teleport` is not necessary since this time we do not need anything back.
+Since this time `waitEvents...` is before `teleport`, it is executed locally, and the results are streamed to the remote node, where they are printed. A second `teleport` is not necessary since this time we do not need anything back.
+
+Straming Contention
+-------------------
+
+This ability to stream back and forth can be used by the receiver to control the sender.
+
+```haskell
+do
+         op <-  startOrCancel
+         teleport          -- translates the computation to the server
+         r <- local $ case op of
+                   "start"  ->  killChilds >> waitEvents someSource
+                   "cancel" ->  killChilds >> stop
+
+         teleport          -- back to the browser again
+         lliftIO $ print r
 
 
+startOrCancel :: Cloud String
+startOrCancel= local  $   (option "start"  "start")
+                      <|> (option "cancel" "start")
+                             
+```
 
+This program will start and stop a remote stream; When start is pressed,  `waitEvents someSource` is initiated. This will forward results to the calling node trough the seconc teleport, and they are printed.
+
+When cancel is called, `killChilds` kill all the sibiling threads initiated by the asyncronous primitive that spawned the cancel thread. This is wormhole (that uses `paralell` to spawn thread), that includes everiting that "start" initialized, so the streaming stop.
+
+Note that `killChilds` is also necessary in the start thread since each new start spawn a different `waitEvents` so the streaming would duplicate. 
+
+This same mechanism can be used to reduce or augment the frequency of the streaming. Transient is push based, so it need a way to send feedback to the sender and this is the way to do it.
 
 Connectionless primitives:
 -------------------------
