@@ -75,7 +75,7 @@ main= keep $ do
              print n
 ```
 
-Now this is another story: this time `choose'` is a Transient primitive. It stops the current thread and launches a new thread for each of the elements in the list. Since the main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. And this is why the name of `keep`. It prevent the program from exiting when the main thread dies. `exit` will escape the `keep` block.
+Now this is another story: this time `choose'` is a Transient primitive. It stops the current thread and launches a new thread for each of the elements in the list. Since the main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. And this is why the name of `keep`. It prevents the program from exiting when the main thread dies. `exit` escapes the `keep` block.
 
 Asynchronous primitives
 -----------------------
@@ -108,11 +108,11 @@ main= keep $ do
    liftIO $ print r
 ```
 
-will print `("hello","world")` .
+prints `("hello","world")` .
 
 This is an example of how transient can express concurrency in a composable way.
 
-In this applicative expression, both `async` operations execute in parallel, within different threads. when the first finish, it inspect the result of the other. If it has not yet a result, the inspecting thread stores his result and dies. When the other thread finishes, it will see the result of the previous one. Then, it will complete the applicative expression and will print the result. The computation brought to `async` run the IO monad:
+In this applicative expression, both `async` operations execute in parallel, within different threads. when the first finish, it inspect the result of the other. If it has not yet a result, the inspecting thread stores his result and dies. When the other thread finishes, it sees the result of the previous one. Then, it completes the applicative expression and prints the result. The computation brought to `async` runs in the IO monad:
 
 ```haskell
 async :: IO a -> TransIO a
@@ -130,7 +130,7 @@ main= keep $ do
    liftIO $ print r
 ```
 
-It will produce the same result, but this time, the original thread is the one that executes the IO computation of the second term, instead of dying.
+It produces the same result, but this time, the original thread is the one that executes the IO computation of the second term, instead of dying.
 
 Let's see what is the difference with this other expression:
 
@@ -193,7 +193,7 @@ main= keep $ do
     liftIO $ print "world"
 ```
 
-will never print "world"
+never prints "world"
 
 ```haskell
 main= keep $ 
@@ -206,7 +206,7 @@ main= keep $
     liftIO $ print "another world"
 ```
 
-will print 
+prints 
 
     "hello"
     "another world"
@@ -220,7 +220,7 @@ main= keep $ do
   r <- waitEvents $ do threadDelay 1000000 ; print "hi"
   liftIO $ print r
 ```
-will print "hi" once each second. 
+prints "hi" once each second. 
 
 Imagine `waitEvents` used to spawn a blocking IO call that waits for input coming from a communication channel, for example.
 
@@ -252,7 +252,7 @@ parallel  ::    IO (StreamData b) -> TransientIO (StreamData b)
 data StreamData a=  SMore a | SLast a | SDone | SError String deriving (Typeable, Show,Read)
 ```
 
-`SLast` `SDone` and `SError` prevent `parallel` from spawning again the IO computation. An `SMore` result will force the respawn of the IO computation again. The latter can be used for streaming asynchronous inputs (events) in the computation. Now you can understand the definition of `choose` above. 
+`SLast` `SDone` and `SError` prevent `parallel` from spawning again the IO computation. An `SMore` result forces the respawning of the IO computation. The latter can be used for streaming asynchronous inputs (events) in the computation. Now you can understand the definition of `choose` above. 
 
 On the contrary `waitEvents` spawn endlessly the IO computation:
 
@@ -279,7 +279,7 @@ main= keep $ do
              print n
 ```
 
-You can see how the number of threads change the way the results are printed: With no thread limit, all threads spawn at the same time. After a second, all the results will are presented simultaneously. With `threads 1` you'll have one result each second and so on.
+You can see how the number of threads change the way the results are printed: With no thread limit, all threads spawn at the same time. After a second, all the results are presented simultaneously. With `threads 1` you'll have one result each second and so on.
 
 A different thread control primitive is `oneThread`: If a new thread is spawned, it kills all the living threads that were spawned previously by the current computation and all their children. It has a reasonable use with `parallel` and `waitEvents` rather than with `choose`, since the latter produces bursts of threads. They would try to kill between themselves, while the former ones produce them in sequence.
 
@@ -294,7 +294,7 @@ main= keep $ do
    print r
 ```
 
-will output
+outputs
 
     press "op"  to: choose this option"
     >op
@@ -310,7 +310,7 @@ main = keep $ do
   r <- option "op1"  "op1" <|>  option "op2" "op2"
   liftIO $ print r
 ```
-you can enter either of the two options. If you do not enter one of them, the computation will not progress.
+you can enter either of the two options. If you do not enter either of them, the computation does not progress.
 
 `option`uses `waitEvents` and it is feed by a  background thread spawned by `keep`.
 
@@ -322,7 +322,7 @@ main = keep $ do
   r <- option "op1"  "op1" <|>  option "op2" "op2"
   liftIO $ print r
 ```
-will show the two options only if you enter "ops"
+shows the two options only if you enter "ops"
 
     Press end to exit
     Enter  "ops"    to: see the two options
@@ -341,7 +341,7 @@ will show the two options only if you enter "ops"
     Enter  "op1"    to: op1
     Enter  "op2"    to: op2
 
-But also note that whenever you enter "ops" the two options are displayed again. And note that all the options are active simultaneously. If you have complex trees and you want to make active a single branch, use `oneThread` associated with the alternative expression. It will disable (kill) the options that do not correspond with the current branch.
+But also note that whenever you enter "ops" the two options are displayed again. And note that all the options are active simultaneously. If you have complex trees and you want to make active a single branch, use `oneThread` associated with the alternative expression. It disables (kills) the options that do not correspond with the current branch.
 
 ```haskell
 oneThread  $ option1 <|> option2 <|> option3....
@@ -421,7 +421,7 @@ I like how `getSData` return the data, apparently out of thin air!. It uses the 
 
 getSData :: Typeable a => TransIO a
 
-What happens if there is no such data? Simply, the computation stop. if `doSomething` find no Person data it will stop the current branch.  
+What happens if there is no such data? The computation simply stops. If `doSomething` finds no Person data it stops the current branch.
 
 This may be good specially when there are alternative computations:
 
@@ -429,7 +429,7 @@ This may be good specially when there are alternative computations:
 processPerson <|> processOther
 ```
 
-That will execute processOther if there is no Person data.
+This executes processOther if there is no Person data.
 
 If the type system can not deduce the type of the data that you want to recover, then you can annotate the type:
 
@@ -481,17 +481,17 @@ main=  do
       return (x,y,ThreadId)
 ```
 
-Will print all the combinations of `x` and `y` and the thread that produced the output.
+This prints all the combinations of `x` and `y` and the thread that produced the output.
  
 Each result is printed in a different line, unlike the case of the list monad.
 
-If you want the results in a list, `collect` will do it:
+If you want the results in a list, `collect` does it:
 
 ```haskell
 collect :: Int -> TransIO a -> TransIO [a]
 ```
 
-It will gather the number of results indicated by the first parameter. Then it will finish the rest of the active threads. if the number is 0, it will wait until there is no thread active.
+It gathers the number of results indicated by the first parameter. Then, it finishes with the rest of the active threads. If the number is 0, it waits until there are no active threads.
 
 The transient monad is multi-threaded and can perform IO, unlike the list monad. Therefore, non-determinism can be used to perform complex divide-and-conquer computations by slightly modifying single-threaded programs.
 
@@ -518,17 +518,17 @@ comp2= writeEVar var "hello"
 
 ```
 
-Will print
+prints
 
 ```
    hello
    world
 ```
-`EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all branches which are reading that EVar with `readEVar` will be executed. 
+`EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all branches which are reading that EVar with `readEVar` execute. 
 
 In previous releases, When all of them are done being executed, the code after `writeEVar` runs. Now everything executes in parallel. This is closer to the the philosophy of Transient.
 
-`delEVar` will delete the EVar and all its subscriptors calling `readEVar`
+`delEVar` deletes the EVar and all its subscriptors calling `readEVar`.
 
 Remote execution : The Cloud monad
 ----------------------------------
@@ -563,7 +563,7 @@ local :: Loggable a => TransIO a -> Cloud a
 something= local <any TransIO expression>
 ```
 
-The name evokes the fact that once the computation is logged, `teleport` will recover the value of this computation in the remote node. More on that later. 
+The name evokes the fact that once the computation is logged, `teleport` recovers the value of this computation in the remote node. More on that later. 
 
 In the other side, for values that are not serializable, the Cloud monad can execute it in the remote node too:
 
@@ -591,7 +591,7 @@ Used with `runAt`, the applicative, monadic and alternative operators permit par
     r <- runAt (node1) (return "hello ") <> runAt (nodes2) (return "world")
     lliftIO $ putStrLn r
 ```
-This program returns "hello" from the first node and "world" from the second one. Then it composes both using the monoid instance, that in the case of strings is the composition of the strings, and will print
+This program returns "hello" from the first node and "world" from the second one. Then it composes both using the monoid instance, that in the case of strings is the composition of the strings, and prints
 
      > hello world
 
@@ -614,15 +614,15 @@ It can be used to implement resilience: we can stack alternative computations an
 ```haskell
 resilientWorld= collect 1 $ runCloud helloWorld
 ```
-Will take the first response whatever node it comes from, and will discard the second .
+It takes the first response whatever node it comes from, and discards the second.
 
-To make resilient also the first call, simply add another alternative node that return "hello".
+To make also the first call resilient, simply add another alternative node that returns "hello".
 
 ```haskell`
 runCloud :: Cloud a -> TransIO a
 ```
 
-Is the opposite of `local` . Really, a Cloud computation is a transient one with a very thin layer in order to assure that the type system make the program aware of the need to log the and recover intermediate result in order to re-create the closures at the remote node.
+Is the opposite of `local` . Actually, a Cloud computation is a transient one with a very thin layer in order to assure that the type system make the program aware of the need to log the and recover intermediate result in order to re-create the closures at the remote node.
 
 How a Cloud computation is executed? with `runCloudIO`:
 
@@ -631,7 +631,7 @@ How a Cloud computation is executed? with `runCloudIO`:
 runCloudIO :: Cloud a => IO a
 ```
 
-A process that only watch for remote request uses `listen`:
+A process that only watches for remote request using `listen`:
 
 ```haskell
 listen ::  Node ->  Cloud ()
@@ -681,9 +681,9 @@ is the same than:
   listen (nodes !! 0) <|> listen (nodes !! 1) <|> return ()
 ```
 
-That means that there are three threads: two are `listen`'ing and a third is the original thread, according with what we talked about parallel composition. That last one  executes the `runAt` sentences. These sentences will wake up the `listen`'ing threads, they will execute the calculations "remotely" , will return the results  and will execute the continuations. All run in the same program but the communications, serialization, deserialization and socket operations takes place as if they were distributed.
+That means that there are three threads: two are `listen`'ing and a third is the original thread, according with what we talked about parallel composition. That last one  executes the `runAt` sentences. These sentences wake up the `listen`'ing threads, and they execute the calculations "remotely". They return the results and execute the continuations. All run in the same program, but the communications, serialization, deserialization and socket operations take place as if they were distributed.
 
-Seriously, the way to connect with real remote nodes is either manually, if you know the hostnames and the ports of the remote nodes, or with `connect`.
+In fact, the way to connect with real remote nodes is either manually, if you know the hostnames and the ports of the remote nodes, or with `connect`.
 
 ```haskell
 connect ::  Node ->  Node -> Cloud ()
@@ -693,7 +693,7 @@ The first node is the local one, and the second is the remote. The local node in
 
 Simple, but is not as simple as it seems, since `connect` return the list of nodes connected to the remote node, that is, all the known nodes in the cloud, and the local node stores this response, with `addNodes` in the state of the computation. 
 
-After `connect` is executed the list of node are received, to get the list of nodes, use `getNodes`. It will include at least the local node and the remote node that we connected.
+After `connect` is executed the list of nodes is received. To get the list of nodes, use `getNodes`. It includes at least the local node and the remote node that we connected to.
 
 ```haskell
 main= runCloudIO $ do
@@ -705,11 +705,11 @@ main= runCloudIO $ do
     r <- runAt (nodes !! 0) (return "hello ") <> runAt (nodes !! 1) (return "world")
     lliftIO $ putStrLn r
 ```
-This program will return "hello" from the local node and "world" from the remote one. Then will compose both using the monoid instance, that in the case of strings is the composition of the strings, and will print
+This program returns "hello" from the local node and "world" from the remote one. Then both compose using the monoid instance, that in the case of strings is the composition of the strings, and  print
 
      > hello world
 
-`connect` is more useful for creating programs that execute in flexible clouds where the nodes are not know in advance. 
+`connect` is more useful for creating programs that execute in flexible clouds, where the nodes are not known in advance. 
 
 Clustered operations
 --------------------
@@ -745,7 +745,7 @@ Clustered primitives can be used for many kinds of distributed computing without
 Remote streaming
 ----------------
 
-Looking at the above definition of  `runAt`, it can execute a remote Cloud program and return the result back. But a Cloud program includes Transient computations, that can produce many results in different threads right? 
+Looking at the above definition of  `runAt`, it can execute a remote Cloud program and return the result back. But a Cloud program include Transient computations, that produce results in different threads, right? 
 
 If you  looked at the parallelism section you would know that `waiEvents` `choose` etc can produce many results. What if the remote process return many results? They are forwarded by `teleport` one by one to the other node and continue execution in the new node, in a different thread.
 
@@ -804,17 +804,17 @@ startOrCancel= local  $   (option "start"  "start")
                              
 ```
 
-This program will start and stop a remote stream; When start is pressed,  `waitEvents someSource` is initiated. This will forward results to the calling node trough the second teleport, and they are printed.
+This program starts and stops a remote stream; When start is pressed,  `waitEvents someSource` is initiated. This forwards results to the calling node through the second teleport, and they are printed.
 
-When cancel is called, `killChilds` kill all the sibling threads initiated by the asynchronous primitive that spawned the cancel thread. This is `wormhole` (it uses `paralell` to spawn threads), that includes everything that "start" initialized, so the streaming stop.
+An asynchronous primitive spawns sibling threads. When cancel is called, `killChilds` kills them. This is `wormhole` (it uses `parallel` to spawn threads), that includes everything that "start" initialized, so the streaming stop.
 
-Note that `killChilds` is also necessary in the start thread since each new start spawn a different `waitEvents` so the streaming would duplicate. 
+Note that `killChilds` is also necessary in the start thread. Since each new start spawns a different `waitEvents`, the streaming would duplicate. 
 
 This same mechanism can be used to reduce or augment the frequency of the streaming. Transient is push based, so it need a way to send feedback to the sender and this is the way to do it.
 
 Mailboxes
 ---------
-Threads in a node can communicate trough EVars, but there is a well know EVar initialized by `listen` that is used for communication among all the threads spawned by it.
+Threads in a node can communicate through EVars. But there is a well-known EVar initialized by `listen`, that can be used for communication among all the threads spawned by it.
 
 ```haskell
 sendNodeEvent :: Typeable a => a -> TransIO ()
@@ -828,7 +828,7 @@ putMailBox name dat= sendNodeEvent (name, dat)
 getMailBox :: Typeable a => String -> TransIO a
 ```
 
-The mailbox primitives can be used when there are different groups of data to be interchanged. The semantics are the one of EVars (since it use EVars in the background). This means that the `get*` primitives will be executed immediately when the `set*` primitives are executed and the type of data/ mailbox identifier match.
+The mailbox primitives can be used when there are different groups of data to be interchanged. The semantics are the one of EVars (since it use EVars in the background). This means, that the `get*` primitives execute immediately, once the `set*` primitives execute and the type of data/mailbox identifier matches.
 
 Connectionless primitives:
 -------------------------
@@ -844,11 +844,11 @@ Remote installation of services
 Distributed Computing: Map-Reduce
 ---------------------------------
 
-To make the best use of of cloud resources not only the program must be distributed, but also the data, so that the processing is done in each mode with each portion of data. To allow it it is necessary a kind of structure for distributed data that can be seen in the Cloud monad as a single entity. 
+For best use of cloud resources, not only the program must be distributed, but also the data. The processing is done in each node with each portion of data. To allow this, a kind of structure for distributed data is necessary. The data can be seen in the Cloud monad as a single entity.
 
-In transient the DDS (Distributed Data Sets) are data partitioned among the nodes, similar to the RDS (Resilient Data Sets) used in [spark](http://spark.apache.org/docs/latest/programming-guide.html#rdd-operations). Map-reduce primitives in transient are very similar in phylosophy to the ones of spark, the Java VM frameworks for distributed computing.
+In transient the DDS (Distributed Data Sets) are data partitioned among the nodes, similar to the RDS (Resilient Data Sets) used in [spark](http://spark.apache.org/docs/latest/programming-guide.html#rdd-operations). Map-reduce primitives in transient are very similar in philosophy to the ones of spark, which is a Java VM framework for distributed computing.
 
-However, while spark is a framework, transient is a pure library where the primitives are first class in the language, and map-reduce is a particular operation in transient, but it is not hard-coded in a rigid framework.
+However, while spark is a framework, transient is a pure library. Its primitives are first class in the language, and map-reduce is a particular operation in transient, but it is not hard-coded in a rigid framework.
 
 In the other side, Map-reduce with Distributed Data Sets in in the infancy in transient. Although it implement boxed and unboxed vector operations. 
 
@@ -863,9 +863,9 @@ Like in the case of spark, reduce is the operation that executes everything, whi
         lliftIO $ putStrLn r
 ```
 
-This program will get a text, distribute it among all the nodes connected to `remotenode` and will return to the `localnode`  a list of words and the number of times that the word appear in the text, in a map.
+This program gets a text and distributes it to all the nodes connected to `remotenode`. It then returns a list of words and the number of times that the word appear in the text, in a map, to the `localnode`.
 
-For example, if text is `"hello world hello"`, the program will print:
+For example, if text is `"hello world hello"`, the program prints:
 
 > fromList [("hello",2),("world",1)]
 
@@ -891,7 +891,7 @@ mapKeyB :: (Loggable a, Loggable b,  Loggable k,Ord k)
 
 mapKeyB works with unboxed vectors. Variable length data like text need unboxed vectors. A boxed vector manage pointers while unboxed vectors store the the data of each element directly.
 
-A vector in Haskell is also called array in other languages. It is a blob of memory with several elements of the same type, unlike lists, that are linked by means of pointers, vectors occupy contiguous memory and can be potentially processed by a single core in the L2 cache with less page faults.
+A vector in Haskell is also called array in other languages. It is a blob of memory with several elements of the same type. Unlike lists, that are linked by means of pointers, vectors occupy contiguous memory. They can be processed by a single core in the L2 cache with less page faults.
 
 ```haskell
 mapKeyU :: (Loggable a, DVU.Unbox a, Loggable b, DVU.Unbox b,  Loggable k,Ord k)
@@ -900,7 +900,7 @@ mapKeyU :: (Loggable a, DVU.Unbox a, Loggable b, DVU.Unbox b,  Loggable k,Ord k)
      -> DDS (M.Map k(Data.Vector.Unboxed.Vector b))
 ```
 
-`mapKeyU` Is the boxed version, for `Unbox`-able data types, for example, numbers.  Both are pure, declarative operations that transform DDSs according with different keys and transform the values according with a indexed map operation. The result in each node is a set of vectors associated with different keys in structure called Map, with which is is possible to query for the key and obtain the corresponding vector very fast.
+`mapKeyU` is the boxed version, for `Unbox`-able data types like numbers.  Both are pure, declarative operations that transform DDSs according to different keys. They also transform the values according to a indexed map operation. The result in each node is a set of vectors associated with different keys in structure called Map. You can query for the key and obtain the corresponding vector very fast.
 
 ``` haskell
 reduce ::  (Hashable k,Ord k, Distributable vector a, Loggable k,Loggable a)
@@ -909,25 +909,25 @@ reduce ::  (Hashable k,Ord k, Distributable vector a, Loggable k,Loggable a)
 
 `reduce` is the primitive that execute the expression and produce a normal result in the calling node, within the `Cloud` monad.  It accept a result of `mapKeyX` . It uses the first parameter to, well, reduce each vector to a single value, by repeatedly applying the operation. In the case of the example, by summing all the values of the vector.
 
-There are still many things to do. Optimizations, test with really  big data, more primitives, implement resilience, caching, [DataFrames](http://spark.apache.org/docs/latest/sql-programming-guide.html), and some standard data analysis and machine learning algorithms. 
+There are still many things to do. Optimizations, test with really  big data, more primitives, implement resilience, caching, [DataFrames](http://spark.apache.org/docs/latest/sql-programming-guide.html), and some standard data analysis and machine learning algorithms.
 
-But data analysis and machine learning in the style of spark is not the only application, since map-reduce can be used for implementing NoSQL queries in distributed systems more in the line fo Haddop. A DDS or a DataFrame can be the database of a distributed system in a web application, since transient also may run in a web brorser and can also a create a web Interface.
+But data analysis and machine learning in the style of spark is not the only application. Since map-reduce can be used to implement NoSQL queries in distributed systems more in the line for Hadoop. A DDS or a DataFrame can be the database of a distributed system in a web application, since transient also may run in a web browser, and can also provide a web interface.
 
 Additionally a web node can present the data analysis results of map-reduce requests. I want to create an standard web notebook for the execution of interactive map-reduce queries.
 
-However, the execution of map-reduce wit a full [shuffle](http://spark.apache.org/docs/latest/programming-guide.html#shuffle-operations) stage is a complex choreography that test almost all the transient primitives and I´m quite satisfied with the results. Since map and reduce primitives are first class, that is, simple haskell primitives in a monadic computation, it is easy to port algorithms already made for single haskell nodes for other monads in other packages.
+However, the execution of map-reduce with a full [shuffle](http://spark.apache.org/docs/latest/programming-guide.html#shuffle-operations) stage is a complex choreography. It tests almost all the transient primitives and I'm quite satisfied with the results. Since map and reduce primitives are first class, that is, they're simple haskell primitives in a monadic computation, it is easy to port algorithms. Like algorithms made for single haskell nodes for other monads in other packages.
 
 Transient in the Web Browser
 ----------------------------
-transient nodes running in a Web browser are fully functional they can execute the same primitives, thanks to the completeness of the GHCJS compiler. 
+transient nodes running in a Web browser are fully functional, and they can execute the same primitives. This is thanks to the completeness of the GHCJS compiler.
 
-How to set up the application to run in in a Web Browser? You have to compile it too with the GHCJS compiler with the option `-o ./static/out` . the static folder must be in the same folder where the program is executed.
+How to set up the application to run in in a Web Browser? You have to compile it too with the GHCJS compiler with the option `-o ./static/out` . The static folder must be in the same folder where the program is executed.
 
-By default `listen port`, when invoked with the HTTP protocol, tries to find the javascript sources in the folder "./static.out.jsexe"  . If they are, the browser load them and execute a new transient node, that may connect with the server using normal transent connection primitives like `connect` `wormhole` etc.
+By default `listen port`, when invoked with the HTTP protocol, tries to find the javascript sources in the folder "./static.out.jsexe"  . If they are there, the browser loads them and executes a new transient node. This node may connect with the server using normal transient connection primitives like `connect`, `wormhole` etc.
 
 
 
-One way to initialize a server node that accept deliver browser nodes and allows transient server/client distributed primitives is  
+One way to initialize a server node that accepts deliver browser nodes and allows transient server/client distributed primitives is  
 
 ```haskell
   simpleWebApp port app
@@ -986,7 +986,7 @@ do
 
 The computation start in the browser, that act initially as master, but `teleport` can change this at any moment.
 
-In the browser, `listen === return()`  so listen in the browser do nothing and continue the execution, that is why it is the master. The communication Browser/server is via WebSockets, that have no `listen`. But the server do can invoke the browser with `atRemote` *once* the connection has been initiated by the browser and control has been given with `teleport`.
+In the browser, `listen === return()`  so listen in the browser does nothing and continues the execution, that is why it is the master. The communication between browser and server is via WebSockets, that have no `listen`. But the server can invoke the browser with `atRemote` *once* the connection has been initiated by the browser and control has been given with `teleport`.
 
 Web Programming: HPlayground
 ----------------------------
@@ -994,7 +994,7 @@ Transient computations can create reactive widgets in the browser using HPlaygro
 
 HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this onlide IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can execute full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications.
 
-A widget can have browser and Server code, and being fully composable at the same time. A full stack "widget" than may be a complete application, including distributed computing and map-reduce operations to manage NoSQL queries, can be composable with any other. 
+A widget can have browser and Server code, and being fully composable at the same time. A full-stack "widget" may be a complete application. It can utilize distributed computing and map-reduce operations to manage NoSQL queries. And it is composable. 
 
 This is a simple example of a web application that input your name, send it to the server, where it is displayed and return a message:
 
@@ -1015,7 +1015,7 @@ app= do
 ```
 First, a message explaining the program is displayed in a paragrah.
 
-Then, there are a input box, that send the content to the server each time that you release one key, so each time that you change the input, the server print your name in the server console and return a new message to the browser that is printed with H2 formatting.
+Then, there is an input box. It sends the content to the server each time that you release one key. Each time you change the input, the server prints your name in the server console. The server returns a new message to the browser, which is printed with H2 formatting.
 
 It is a Cloud computation in the Cloud monad as always, but this time something is rendered in the browser. `render` is the primitive that display HTML DOM elements. The computation deletes the result of previous renderings and display the new ones automatically.
 
