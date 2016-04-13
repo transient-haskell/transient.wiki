@@ -992,9 +992,9 @@ Web Programming: HPlayground
 ----------------------------
 Transient computations can create reactive widgets in the browser using HPlayground. the package is called [ghcjs-hplay](http://github.com/agocorona/ghcjs-hplay).
 
-HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this onlide IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can execute full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications. 
+HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this onlide IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can execute full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications.
 
-It is more, A widget can have browser and Server code, and being fully composable at the same time. A full stack "widget" than may be a complete application including distributed computing and map-reduce operations to manage NoSQL queries can be composable with any other, if both are made with transient. This is a game changer. I'm absolutely sure.
+A widget can have browser and Server code, and being fully composable at the same time. A full stack "widget" than may be a complete application, including distributed computing and map-reduce operations to manage NoSQL queries, can be composable with any other. 
 
 This is a simple example of a web application that input your name, send it to the server, where it is displayed and return a message:
 
@@ -1017,7 +1017,7 @@ First, a message explaining the program is displayed in a paragrah.
 
 Then, there are a input box, that send the content to the server each time that you release one key, so each time that you change the input, the server print your name in the server console and return a new message to the browser that is printed with H2 formatting.
 
-It is a Cloud computation in the Cloud monad as always, but this time something is rendered in the browser. `render` is the primitive that display HTML DOM elements. The computation deletes the result of previous outputs and display the new ones automatically.
+It is a Cloud computation in the Cloud monad as always, but this time something is rendered in the browser. `render` is the primitive that display HTML DOM elements. The computation deletes the result of previous renderings and display the new ones automatically.
 
 As ever, the good news is that this snippet, that executes code in the browser and the server, can be combined with any other. To see this and other two examples together,  look at the [webapp example](https://github.com/agocorona/transient-universe/blob/master/examples/webapp.hs).
 
