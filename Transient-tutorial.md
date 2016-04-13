@@ -58,9 +58,9 @@ keep :: TransIO a -> IO a
 
 Since `print` and all the rest of the computations run in the IO monad, I must use `liftIO` to lift them to the Transient monad.
 
-I had no advantage using `TransIO` here. It is a chain of liftings and unliftings between TransIO and IO to do things that IO can do alone. 
+I had no advantage using `TransIO` here. It is a chain of liftings and un-liftings between TransIO and IO to do things that IO could do alone. 
 
-What if I want to run in parallel the ten lines?
+What if I wanted to run the ten lines in parallel?
 
 ```haskell
 import Transient.Base
@@ -266,7 +266,7 @@ waitEvents io= do
 Thread control
 --------------
 
-`choose` spawn a thread for each entry. That may be not optimal specially if the work to be done is light, like in the above examples. To limit the number of threads, use  `threads`:
+`choose` spawns a thread for each entry. That may be not optimal in case of cheap work, like in the examples above. To limit the number of threads, use `threads`:
 
 ```haskell
 main= keep $ do
@@ -283,10 +283,10 @@ You can see how the number of threads change the way the results are printed: Wi
 
 A different thread control primitive is `oneThread`: If a new thread is spawned, it kills all the living threads that were spawned previously by the current computation and all their children. It has a reasonable use with `parallel` and `waitEvents` rather than with `choose`, since the latter produces bursts of threads. They would try to kill between themselves, while the former ones produce them in sequence.
 
-console input output
+Console Input/Output
 --------------------
 
-To allow composability and multi-threading, console input must be non-blocking. This is a characteristic of the transient input primitives. You saw `input`, that waits for one string. `option` is another input primitive:
+To allow composability and multi-threading, console input must be non-blocking. This is a characteristic of the transient input primitives. You saw `input`, which waits for one string. `option` is another input primitive:
 
 ```haskell
 main= keep $ do
@@ -294,23 +294,23 @@ main= keep $ do
    print r
 ```
 
-outputs
+which outputs
 
     press "op"  to: choose this option"
     >op
     op chosen
     op
 
-The second line is the input, the second, tell that "op" has been detected and the third is the result.
+The second line is the input, the second tells that "op" has been detected and the third is the result.
 
-`option can be composed:
+`option` can be composed:
 
 ```haskell
 main = keep $ do
   r <- option "op1"  "op1" <|>  option "op2" "op2"
   liftIO $ print r
 ```
-you can enter either of the two options. If you do not enter either of them, the computation does not progress.
+you can enter either of the two options. If you do't enter either of them, the computation does not progress.
 
 `option`uses `waitEvents` and it is feed by a  background thread spawned by `keep`.
 
@@ -322,7 +322,7 @@ main = keep $ do
   r <- option "op1"  "op1" <|>  option "op2" "op2"
   liftIO $ print r
 ```
-shows the two options only if you enter "ops"
+shows the two options only if you enter "ops":
 
     Press end to exit
     Enter  "ops"    to: see the two options
@@ -341,7 +341,7 @@ shows the two options only if you enter "ops"
     Enter  "op1"    to: op1
     Enter  "op2"    to: op2
 
-But also note that whenever you enter "ops" the two options are displayed again. And note that all the options are active simultaneously. If you have complex trees and you want to make active a single branch, use `oneThread` associated with the alternative expression. It disables (kills) the options that do not correspond with the current branch.
+But also note that whenever you enter "ops" the two options are displayed again. And note that all the options are active simultaneously. If you have complex trees and you want to make active a single branch, use `oneThread` associated with the alternative expression. It disables (kills) the options that don't correspond with the current branch.
 
 ```haskell
 oneThread  $ option1 <|> option2 <|> option3....
@@ -356,7 +356,7 @@ main = keep $ do
   liftIO $ print r
 ```
 
-Yes, the three options are displayed at the first shoot, since `return ""` makes the computation progress beyond the first option:
+Yes, the three options are displayed at the first shot, since `return ""` makes the computation progress beyond the first option:
 
     Press end to exit
     Enter  "ops"    to: see the two options
@@ -379,7 +379,7 @@ option does not only return strings. It can return anything that has Read/Show i
 option :: (Typeable b, Show b, Read b, Eq b) => b -> String -> TransientIO b
 ```
 
-This is a haskell "boutade":
+This is a Haskell "boutade":
 
 ```haskell
  keep $ do
@@ -389,7 +389,7 @@ This is a haskell "boutade":
 
 It displays five integer options to choose from.
 
-when `input` is invoked, it ask for an expression until it validates, but oncce it is validated, it does not ask again.
+when `input` is invoked, it ask for an expression until it validates, but once it is validated, it does not ask again.
 
 ```haskell
 input :: (Typeable a, Read a) => (a -> Bool) -> TransIO a
@@ -417,7 +417,7 @@ processPerson= do
      liftIO $ print (name, age)
 ```
 
-I like how `getSData` return the data, apparently out of thin air!. It uses the type of the result to locate the data in the global state of the Transient monad. For this reason it needs to be `Typeable`.
+I like how `getSData` return the data, apparently out of thin air! It uses the type of the result to locate the data in the global state of the Transient monad. For this reason it needs to be `Typeable`.
 
 getSData :: Typeable a => TransIO a
 
@@ -431,7 +431,7 @@ processPerson <|> processOther
 
 This executes processOther if there is no Person data.
 
-If the type system can not deduce the type of the data that you want to recover, then you can annotate the type:
+If the type system can't deduce the type of the data that you want to recover, you can annotate the type:
 
 ```haskell
 getSData :: TransIO Person
@@ -439,22 +439,22 @@ getSData :: TransIO Person
 
 Sometimes you need to be sure that there is data available. 
 
-The line below return `p` if there is not data stored for the type of `p`:
+The line below returns `p` if there is not data stored for the type of `p`:
 
 ```haskell
 getSData <|>  return p
 ```
-This other does the same than above but set the session data for that type:
+This other does the same than above, but sets the session data for that type:
 
 ```haskell
 getSData <|> (setSData p >> return p)
 ```
-This other produces an error if the data is not available:
+This one produces an error if the data is not available:
 
 ```haskell
 getSData <|> error "Person data not avilable"  :: TransIO Person
 ```
-This other produces a message, but continue execution if an alternative branch is available:
+This one produces a message, but continues execution if an alternative branch is available:
 
 ```haskell
 getSData <|> (liftIO (putStrLn "Person data not avilable") >> stop) :: TransIO Person
@@ -463,9 +463,9 @@ getSData <|> (liftIO (putStrLn "Person data not avilable") >> stop) :: TransIO P
 Backtracking
 ------------
 
-Multithreaded non-determinism
+Multi-threaded non-determinism
 -----------------------------
-I told you about `choose`. It is the basic multi-threaded non-deterministic primitive. Any combination of `async` and `<|>` can perform multithreaded non-determinism either. You can see some examples above in the introduction.
+I told you about `choose`. It is a basic multi-threaded non-deterministic primitive. Any combination of `async` and `<|>` can perform multi-threaded non-determinism either. You can see some examples above in the introduction.
 
 Any example of non-determinism that works for the list monad can be executed in the Transient monad.
 
@@ -643,7 +643,7 @@ Unlike in cloud Haskell and other distributed frameworks that use static closure
 Connecting
 ==========
 
-The above snippets of code can not work if we do not connect the nodes in the first place. there are different ways to do it. 
+The above snippets of code can't work if we don't connect the nodes in the first place. There are different ways to do that. 
 
 For debugging purposes, we can simulate two or more nodes in the same program:
 
@@ -779,9 +779,9 @@ wormhole remoteNode $ do
    lliftIO $ print r
 ```
 
-Since this time `waitEvents...` is before `teleport`, it is executed locally, and the results are streamed to the remote node, where they are printed. A second `teleport` is not necessary since this time we do not need anything back.
+Since this time `waitEvents...` is before `teleport`, it is executed locally, and the results are streamed to the remote node, where they are printed. A second `teleport` is not necessary since this time we don't need anything back.
 
-Straming Contention
+Streaming Contention
 -------------------
 
 This ability to stream back and forth can be used by the receiver to control the sender.
@@ -1013,7 +1013,7 @@ app= do
                       p " returned"
                       h2 r
 ```
-First, a message explaining the program is displayed in a paragrah.
+First, a message explaining the program is displayed in a paragraph.
 
 Then, there is an input box. It sends the content to the server each time that you release one key. Each time you change the input, the server prints your name in the server console. The server returns a new message to the browser, which is printed with H2 formatting.
 
