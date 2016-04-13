@@ -29,7 +29,7 @@ main= do
              print n
 ```
 
-This program print your name ten times. It uses the IO monad. That means that the do block executes IO computations. Haskell has no loop keywords so `forM` is a normal routine. It takes ten integers in succession and calls a function with each one of the values.
+This program print your name ten times. It uses the IO monad. That means that the do block runs IO computations. Haskell has no loop keywords so `forM` is a normal routine. It takes ten integers in succession and calls a function with each one of the values.
 
 Neither `[1..10]` is a language construction. It is a list of one to ten Integers.
 
@@ -636,14 +636,14 @@ A process that only watches for remote request using `listen`:
 ```haskell
 listen ::  Node ->  Cloud ()
 ```
-The `Node` data has information about the host and the port. `listen` open the port and wait for requests. It spawn asynchronously a thread for each request using `parallel`. 
+The `Node` data has information about the host and the port. `listen` open the port and wait for requests. It spawns a thread asynchronously for each request, using `parallel`. 
 
-Unlike in cloud Haskell and other distributed frameworks that use static closures, Transient distributed programs shouldn't have to be identical in all nodes, neither do the nodes have to share the same architecture. It is enough to share the same snippet of code that is called.
+Unlike Cloud Haskell and other distributed frameworks that use static closures, Transient distributed programs don't need to be identical in all nodes, neither do the nodes have to share the same architecture. It is enough to share the same snippet of code that is called.
 
 Connecting
 ==========
 
-The above snippets of code can't work if we don't connect to the nodes in the first place. There are different ways to do that. 
+The above snippets of code won't work if we don't connect to the nodes in the first place. There are different ways to do that. 
 
 For debugging purposes, we can simulate two or more nodes in the same program:
 
@@ -681,7 +681,7 @@ is the same than:
   listen (nodes !! 0) <|> listen (nodes !! 1) <|> return ()
 ```
 
-That means that there are three threads: two are `listen`'ing and a third is the original thread, according with what we talked about parallel composition. That last one  executes the `runAt` sentences. These sentences wake up the `listen`'ing threads, and they execute the calculations "remotely". They return the results and execute the continuations. All run in the same program, but the communications, serialization, deserialization and socket operations take place as if they were distributed.
+That means that there are three threads: two are `listen`'ing and a third is the original thread, according with what we talked about parallel composition. That last one runs the `runAt` sentences. These sentences wake up the `listen`'ing threads, and they run the calculations "remotely". They return the results and run the continuations. All is run in the same program, but the communications, serialization, deserialization and socket operations take place as if they were distributed.
 
 In fact, the way to connect with real remote nodes is either manually, if you know the hostnames and the ports of the remote nodes, or with `connect`.
 
@@ -709,14 +709,14 @@ This program returns "hello" from the local node and "world" from the remote one
 
      > hello world
 
-`connect` is more useful for creating programs that execute in flexible clouds, where the nodes are not known in advance. 
+`connect` is more useful for creating programs that run in flexible clouds, where the nodes are not known in advance. 
 
 Clustered operations
 --------------------
 
 There is a generalization of the line that uses <> to compose two nodes.
 
-If we ask for the nodes, execute the same operation in all of them and sum up the results then we have `mclustered`:
+If we ask for the nodes, run the same operation in all of them and sum up the results then we have `mclustered`:
 
 ```haskell
 mclustered :: (Monoid a, Loggable a)  => Cloud a -> Cloud a
@@ -737,19 +737,19 @@ clustered proc= do
      nodes <-  onAll getNodes
      foldr (<|>) empty $ map (\node -> runAt node proc) nodes 
 ```
-`clustered` use the `<|>` operator. In Transient, this return the result coming from each node in a different thread, that executes in parallel the rest of the computation.
+`clustered` uses the `<|>` operator. In Transient, this returns the result coming from each node in a different thread, that run the rest of the computation in parallel.
 
-Clustered primitives can be used for many kinds of distributed computing without knowing the real topology of the cloud.
+Clustered primitives can be used for many kinds of distributed computing, without knowing the real topology of the cloud.
 
 
 Remote streaming
 ----------------
 
-Looking at the above definition of  `runAt`, it can execute a remote Cloud program and return the result back. But a Cloud program include Transient computations, that produce results in different threads, right? 
+Looking at the above definition of  `runAt`, it can run a remote Cloud program and return the result back. But a Cloud program include Transient computations, that produce results in different threads, right? 
 
-If you  looked at the parallelism section you would know that `waiEvents` `choose` etc can produce many results. What if the remote process return many results? They are forwarded by `teleport` one by one to the other node and continue execution in the new node, in a different thread.
+If you  looked at the parallelism section you would know that `waitEvents` `choose` etc can produce many results. What if the remote process returns many results? They are forwarded by `teleport` one by one to the other node and continue execution in the new node, in a different thread.
 
-If you run this program in different nodes, This program forward what you enter in the remote console to the display of the local console:
+If you run this program in different nodes, this program forwards what you enter in the remote console to the display of the local console:
 
 ```Haskell
 callTo remoteNode ( local $ waitEvents getLine) >>= lliftIO . print
@@ -764,7 +764,7 @@ wormhole remoteNode $ do
     teleport
     lliftIO $ print r
 ```
-`lliftIO` executes an IO computation in the local node.
+`lliftIO` runs an IO computation in the local node.
 
 ```haskell
 lliftIO = local . liftIO
@@ -828,7 +828,7 @@ putMailBox name dat= sendNodeEvent (name, dat)
 getMailBox :: Typeable a => String -> TransIO a
 ```
 
-The mailbox primitives can be used when there are different groups of data to be interchanged. The semantics are the one of EVars (since it use EVars in the background). This means, that the `get*` primitives execute immediately, once the `set*` primitives execute and the type of data/mailbox identifier matches.
+The mailbox primitives can be used when there are different groups of data to be interchanged. The semantics are the one of EVars (since it use EVars in the background). This means, that the `get*` primitives run immediately, once the `set*` primitives run and the type of data/mailbox identifier matches.
 
 Connectionless primitives:
 -------------------------
@@ -854,7 +854,7 @@ In the other side, Map-reduce with Distributed Data Sets in in the infancy in tr
 
 transformations of the data are done in memory. They can swapped to disk and can be cached, but the interface for this latter is not yet ready.
 
-Like in the case of spark, reduce is the operation that executes everything, while map is declarative. Let's see an example:
+Like in the case of spark, reduce is the operation that runs everything, while map is declarative. Let's see an example:
 
 ```haskell
    runCloud $ do
@@ -907,7 +907,7 @@ reduce ::  (Hashable k,Ord k, Distributable vector a, Loggable k,Loggable a)
              => (a -> a -> a) -> DDS (M.Map k (vector a)) ->Cloud (M.Map k a)
 ```
 
-`reduce` is the primitive that execute the expression and produce a normal result in the calling node, within the `Cloud` monad.  It accept a result of `mapKeyX` . It uses the first parameter to, well, reduce each vector to a single value, by repeatedly applying the operation. In the case of the example, by summing all the values of the vector.
+`reduce` is the primitive that runs the expression and produce a normal result in the calling node, within the `Cloud` monad.  It accept a result of `mapKeyX` . It uses the first parameter to, well, reduce each vector to a single value, by repeatedly applying the operation. In the case of the example, by summing all the values of the vector.
 
 There are still many things to do. Optimizations, test with really  big data, more primitives, implement resilience, caching, [DataFrames](http://spark.apache.org/docs/latest/sql-programming-guide.html), and some standard data analysis and machine learning algorithms.
 
@@ -919,11 +919,11 @@ However, the execution of map-reduce with a full [shuffle](http://spark.apache.o
 
 Transient in the Web Browser
 ----------------------------
-transient nodes running in a Web browser are fully functional, and they can execute the same primitives. This is thanks to the completeness of the GHCJS compiler.
+transient nodes running in a Web browser are fully functional, and they can run the same primitives. This is thanks to the completeness of the GHCJS compiler.
 
 How to set up the application to run in in a Web Browser? You have to compile it too with the GHCJS compiler with the option `-o ./static/out` . The static folder must be in the same folder where the program is executed.
 
-By default `listen port`, when invoked with the HTTP protocol, tries to find the javascript sources in the folder "./static.out.jsexe"  . If they are there, the browser loads them and executes a new transient node. This node may connect with the server using normal transient connection primitives like `connect`, `wormhole` etc.
+By default `listen port`, when invoked with the HTTP protocol, tries to find the javascript sources in the folder "./static.out.jsexe"  . If they are there, the browser loads them and runs a new transient node. This node may connect with the server using normal transient connection primitives like `connect`, `wormhole` etc.
 
 
 
@@ -992,7 +992,7 @@ Web Programming: HPlayground
 ----------------------------
 Transient computations can create reactive widgets in the browser using HPlayground. the package is called [ghcjs-hplay](http://github.com/agocorona/ghcjs-hplay).
 
-HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this onlide IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can execute full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications.
+HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this onlide IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can run full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications.
 
 A widget can have browser and Server code, and being fully composable at the same time. A full-stack "widget" may be a complete application. It can utilize distributed computing and map-reduce operations to manage NoSQL queries. And it is composable. 
 
@@ -1019,6 +1019,6 @@ Then, there is an input box. It sends the content to the server each time that y
 
 It is a Cloud computation in the Cloud monad as always, but this time something is rendered in the browser. `render` is the primitive that display HTML DOM elements. The computation deletes the result of previous renderings and display the new ones automatically.
 
-As ever, the good news is that this snippet, that executes code in the browser and the server, can be combined with any other. To see this and other two examples together,  look at the [webapp example](https://github.com/agocorona/transient-universe/blob/master/examples/webapp.hs).
+As ever, the good news is that this snippet, that runs code in the browser and the server, can be combined with any other. To see this and other two examples together,  look at the [webapp example](https://github.com/agocorona/transient-universe/blob/master/examples/webapp.hs).
 
 To be continued.
