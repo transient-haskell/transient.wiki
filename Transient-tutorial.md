@@ -81,7 +81,7 @@ Asynchronous primitives
 -----------------------
 Asynchronicity is at the heart of Transient. It was explicitly done to allow full composability in presence of asynchronous input-output. That means that you don't have to break your program in pieces, just because it receives asynchronous inputs like events, network requests, hardware interrupts or console input.
 
-How is `choose` defined?  it uses `async`.  To get an idea of what `async` does, look at this program:
+How is `choose` defined?  It uses `async`.  To get an idea of what `async` does, look at this program:
 
 ```haskell
 import Transient.Base
@@ -112,7 +112,7 @@ prints `("hello","world")` .
 
 This is an example of how transient can express concurrency in a composable way.
 
-In this applicative expression, both `async` operations execute in parallel, within different threads. when the first finish, it inspect the result of the other. If it has not yet a result, the inspecting thread stores his result and dies. When the other thread finishes, it sees the result of the previous one. Then, it completes the applicative expression and prints the result. The computation brought to `async` runs in the IO monad:
+In this applicative expression, both `async` operations execute in parallel, within different threads. When the first finishes, it inspect the result of the other. If it has no result yet, the inspecting thread stores its result and dies. When the other thread finishes, it sees the result of the previous one. Then, it completes the applicative expression and prints the result. The computation brought to `async` runs in the IO monad:
 
 ```haskell
 async :: IO a -> TransIO a
