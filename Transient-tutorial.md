@@ -399,7 +399,7 @@ As any transient primitive, it is not blocking. While input is running the  `opt
 Programmer defined State
 ------------------------
 
-You can define your own data types, store them  using `setSData` and read them later using `getSData`. Session state is handled like the state in a state monad, but you can store and retrieve as much different kinds of data as you like. The session data management uses the type of the data to discriminate among them. But the semantic is the same. This means that if you add or update some session data, the change is available for the next sentences in the execution, but not in the previous ones.
+You can define your own data types, store them  using `setSData` and read them later using `getSData`. Session state is handled like the state in a state monad, but you can store and retrieve as many kinds of data as you like. The session data management uses the type of the data to discriminate among them. But the semantic is the same. This means that if you add or update some session data, the change is available for the next sentences in the execution, but not in the previous ones.
 
 ```haskell
 
@@ -850,9 +850,9 @@ In transient the DDS (Distributed Data Sets) are data partitioned among the node
 
 However, while spark is a framework, transient is a pure library. Its primitives are first class in the language, and map-reduce is a particular operation in transient, but it is not hard-coded in a rigid framework.
 
-In the other side, Map-reduce with Distributed Data Sets in in the infancy in transient. Although it implement boxed and unboxed vector operations. 
+On the other side, Map-reduce with Distributed Data Sets in in the infancy in transient. Although it implement boxed and unboxed vector operations. 
 
-transformations of the data are done in memory. They can swapped to disk and can be cached, but the interface for this latter is not yet ready.
+Transformations of the data are done in memory. They can swapped to disk and can be cached, but the interface for the latter is not yet ready.
 
 Like in the case of spark, reduce is the operation that runs everything, while map is declarative. Let's see an example:
 
@@ -921,7 +921,7 @@ Transient in the Web Browser
 ----------------------------
 transient nodes running in a Web browser are fully functional, and they can run the same primitives. This is thanks to the completeness of the GHCJS compiler.
 
-How to set up the application to run in in a Web Browser? You have to compile it too with the GHCJS compiler with the option `-o ./static/out` . The static folder must be in the same folder where the program is executed.
+How is the application setup to run in in a Web Browser? You have to compile it too with the GHCJS compiler with the option `-o ./static/out` . The static folder must be in the same folder where the program is executed.
 
 By default `listen port`, when invoked with the HTTP protocol, tries to find the javascript sources in the folder "./static.out.jsexe"  . If they are there, the browser loads them and runs a new transient node. This node may connect with the server using normal transient connection primitives like `connect`, `wormhole` etc.
 
@@ -951,11 +951,11 @@ simpleWebApp port app=  do
           app
     return ()
 ```
-getWebServerNode use javascript tricks to obtain the server node. Then detect if it is running as server or as browser (since both the server and each node run the same code). Then, in the Cloud monad, listen is called, the server node is stored in the state and the application `app` is executed.
+getWebServerNode use JavaScript tricks to obtain the server node. Then it detects if it is running as server or as browser (since both the server and each node run the same code). Then, in the Cloud monad, listen is called, the server node is stored in the state and the application `app` is executed.
 
-after `simpleWebApp`has been called, how to invoke the server? getting the server node with `getSData` and using `runAt`.
+After `simpleWebApp`has been called, how is the server invoked? We get the server node with `getSData` and `runAt`.
 
-But there are a primitive `atServer` for it:
+But there is a primitive, `atServer`, for it:
 
 ```haskell
 atServer :: Loggable a => Cloud a -> Cloud a
@@ -996,7 +996,7 @@ HPlayground ran previously using the Haste compiler and ran purely client based 
 
 A widget can have browser and Server code, and being fully composable at the same time. A full-stack "widget" may be a complete application. It can utilize distributed computing and map-reduce operations to manage NoSQL queries. And it is composable. 
 
-This is a simple example of a web application that input your name, send it to the server, where it is displayed and return a message:
+This is a simple example of a web application that asks for your name, sends it to the server, where it is displayed and a message is returned:
 
 ```haskell
 main= simpleWebApp 8080 app
