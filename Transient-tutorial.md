@@ -176,15 +176,15 @@ Now the thread that print "world" is the original thread (91) that initiated the
 
 Thus, the operator <|> can express parallelism with `async`. 
 
-Some recapitulation: Presenting a synchronous interface to something inherently asynchronous is a great abstraction in computing. This is what the OS does with files: When a program reads a file, one pretends that the program waits for the output of the file system. But really, the program was stopped. It is the OS (or the GHC runtime) that stops your thread and resumes it when the data is available. That is what `async` does, but since it has no ownership of thread management, it restarts it as another thread. The OS, or the GHC runtime does a monadic friendly composition for IO operations, but it does not allow the same for applicative and alternative operations. IO operations block, so they cannot be composed. It implies that your program can't compose and at the same time, perform parallelism and concurrency.
+Some recapitulation: Presenting a synchronous interface to something inherently asynchronous is a great abstraction in computing. This is what the OS does with files: When a program reads a file, one pretends that the program waits for the output of the file system. But really, the program was stopped. It is the OS (or the GHC runtime) that stops your thread and resumes it when the data is available. That is what `async` does, but since it has no ownership of thread management, it restarts it as another thread. The OS, or the GHC runtime does a monadic friendly composition for IO operations, but it does not allow the same for applicative and alternative operations. IO operations block, so they don't compose. This implies that your program can't compose, and at the same time perform parallelism and concurrency.
 
 Usually, when doing concurrency by means of forkIO or with some higher level libraries like `async`, a controlling thread waits for other spawned threads, so the resulting component is inherently single-threaded. Transient is inherently multi-threaded and can generate multi-threaded components that are composable.
 
 If you know how to manage folds, now you can imagine how to define `choose` with `foldl` `async` and `<|>`
 
-Note that in the alternative operator `<|>` by definition, if the first term does not fail, the second never is executed. `async` forces the failure of the current executing thread so it gives the opportunity to execute the second. This allows `<|>` to compose an arbitrary number of `async` computations.
+Note that in the alternative operator `<|>` by definition, if the first term does not fail, the second never executes. `async` forces the failure of the current executing thread so it gives the opportunity to execute the second. This allows `<|>` to compose an arbitrary number of `async` computations.
 
-Failure in the alternative computation is expressed with `empty`. `stop` is a synonym. It interrupts the current execution sequence. It is performed by an internal Maybe monad.
+Failure in the alternative computation is expressed with `empty`. `stop` is a synonym. It interrupts the current execution sequence. An internal Maybe monad does this.
 
 ```haskell
 main= keep $ do
@@ -244,7 +244,7 @@ choose   xs = do
       SLast x -> x
 ```
 
-`parallel` creates threads that continue the monadic sequence, like `waitEvents` but it tell the computation if the current thread is the last or there are more. It also may signal errors or the done condition. In the above example, only more and last are used. The types are:
+`parallel` creates threads that continue the monadic sequence, like `waitEvents`. But it also tells the computation if the current thread is the last, or if there are more. It also may signal errors or the done condition. In the above example, only more and last are used. The types are:
 
 ```haskell
 parallel  ::    IO (StreamData b) -> TransientIO (StreamData b)
@@ -279,14 +279,14 @@ main= keep $ do
              print n
 ```
 
-you can see how the number of threads change the way the results are printed: with no thread limit, all the threads will be spawned at the same time, and after a second, all the result will be presented simultaneously. with `threads 1` you will have one result each second and so on. 
+You can see how the number of threads change the way the results are printed: With no thread limit, all threads spawn at the same time. After a second, all the results will are presented simultaneously. With `threads 1` you'll have one result each second and so on.
 
-A different thread control primitive is `oneThread`: if a new thread is spawned, it kill all the alive threads that were spawned previously by the current computation and all their children. It has a reasonable use with `parallel` and `waitEvents` rather than with `choose` since the latter produces bursts of threads that would try to kill between themselves, while the former ones produce them in sequence.
+A different thread control primitive is `oneThread`: If a new thread is spawned, it kills all the living threads that were spawned previously by the current computation and all their children. It has a reasonable use with `parallel` and `waitEvents` rather than with `choose`, since the latter produces bursts of threads. They would try to kill between themselves, while the former ones produce them in sequence.
 
 console input output
 --------------------
 
-To allow composability and multithreading, console input must be non blocking, and this is a characteristic of the transient input primitives. You saw `input`, that wait for one string. `option` is another input primitive:
+To allow composability and multi-threading, console input must be non-blocking. This is a characteristic of the transient input primitives. You saw `input`, that waits for one string. `option` is another input primitive:
 
 ```haskell
 main= keep $ do
@@ -483,7 +483,7 @@ main=  do
 
 Will print all the combinations of `x` and `y` and the thread that produced the output.
  
-Unlike in the case of the list monad, each result is printed in a different line. 
+Each result is printed in a different line, unlike the case of the list monad.
 
 If you want the results in a list, `collect` will do it:
 
@@ -493,11 +493,11 @@ collect :: Int -> TransIO a -> TransIO [a]
 
 It will gather the number of results indicated by the first parameter. Then it will finish the rest of the active threads. if the number is 0, it will wait until there is no thread active.
 
-Since, unlike the list monad, the transient monad is multi-threaded and can perform IO, non determinism can be used to perform complex divide-and-conquer computations by slightly modifying single threaded programs. 
+The transient monad is multi-threaded and can perform IO, unlike the list monad. Therefore, non-determinism can be used to perform complex divide-and-conquer computations by slightly modifying single-threaded programs.
 
 A more detailed description of the non-deterministic effects of transient is [here](https://www.schoolofhaskell.com/user/agocorona/beautiful-parallel-non-determinism-transient-effects-iii?show=tutorials#) where you can see how a multi-threaded file search can be performed slightly modifying a single-threaded program, so that the transient program has *less* lines of code. 
 
-Event variables: publish/suscribe
+Event variables: publish/subscribe
 ---------------------------------
 
 Look at this:
@@ -549,7 +549,7 @@ runAt node something=
 
 In that example  `teleport` is invoked two times; one translates the computation to the remote node, the other translates the result to the initial node again. The result is what we intended: the execution of `something` in the remote node and get the result back. 
 
-These two primitives `wormhole` and `teleport` allow to use a single connection to migrate code back and forth at different places without breaking composability. this means that the code that uses these two primitives is fully composable for the first time in cloud computing!  
+The two primitives `wormhole` and `teleport` allow using a single connection to migrate code. It can migrate back and forth at different places without breaking composability. This means that code that uses these two primitives is fully composable, for the first time in cloud computing!  
 
 But there is more, it is possible to perform streaming in both directions. More on that later.
 
@@ -583,19 +583,19 @@ do
    y <- runAt node2 calc2
 ```
 
-In the first example, there may be further teleport sentences, so the computation goes back and forth as many times as you like. Also, the body of a `wormhole` can invoke further wormholes to other nodes, so a process executing on the cloud can get as complex and use as many nodes as you may need. That means that `calc` and `calc2` in the above example could invoke computations in other nodes and so on. Isn't nice?
+In the first example, there may be further teleport sentences, so the computation goes back and forth as many times as you like. Also, the body of a `wormhole` can invoke further wormholes to other nodes. So a process executing on the cloud can get as complex and use as many nodes as you may need. That means that `calc` and `calc2` in the above example could invoke computations in other nodes and so on. Isn't it nice?
 
-The applicative, monadic and alternative operators, used with `runAt` since permit parallel and concurrent executions amond different nodes, can be combined to create complex cloud operations:
+Used with `runAt`, the applicative, monadic and alternative operators permit parallel and concurrent executions among different nodes. They can be combined to create complex cloud operations:
 
 ```haskell
     r <- runAt (node1) (return "hello ") <> runAt (nodes2) (return "world")
     lliftIO $ putStrLn r
 ```
-This program will return "hello" from the first node and "world" from the second one. Then will compose both using the monoid instance, that in the case of strings is the composition of the strings, and will print
+This program returns "hello" from the first node and "world" from the second one. Then it composes both using the monoid instance, that in the case of strings is the composition of the strings, and will print
 
      > hello world
 
-This program return two results
+This program returns two results:
 
 ```haskell
 helloWorld= do
