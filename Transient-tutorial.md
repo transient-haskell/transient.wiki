@@ -889,9 +889,9 @@ mapKeyB :: (Loggable a, Loggable b,  Loggable k,Ord k)
      -> DDS (M.Map k(Data.Vector.Vector b))
 ```
 
-mapKeyB works with unboxed vectors. Variable length data like text need unboxed vectors. A boxed vector manage pointers while unboxed vectors store the the data of each element directly.
+mapKeyB works with unboxed vectors. Variable length data like text need unboxed vectors. A boxed vector manage pointers, while unboxed vectors store the data of each element directly.
 
-A vector in Haskell is also called array in other languages. It is a blob of memory with several elements of the same type. Unlike lists, that are linked by means of pointers, vectors occupy contiguous memory. They can be processed by a single core in the L2 cache with less page faults.
+A vector in Haskell is also called array in other languages. It is a blob of memory with several elements of the same type. Unlike lists, that are linked by means of pointers, vectors occupy contiguous memory. They can be processed by a single core in the L2 cache with few page faults.
 
 ```haskell
 mapKeyU :: (Loggable a, DVU.Unbox a, Loggable b, DVU.Unbox b,  Loggable k,Ord k)
