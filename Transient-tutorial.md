@@ -3,15 +3,15 @@ Introduction
 ------------
 This is a quick guide for programmers who want to use Transient. For a description of the internals for haskellers, see the [README](https://github.com/agocorona/transient/blob/master/README.md)
 
-Transient gives the heavy-lifting  effects necessary for making the programmer, even the beginner Haskell programmer, to concentrate in solving the problem at hand instead of dealing with the haskell language. 
+Transient provides the heavy-lifting effects necessary for solving the problem at hand. Even a beginning Haskell programmer can concentrate on the problem. Without dealing with the Haskell language proper.
 
 All effects can be combined freely: multi-threading, distributed computing, event handling, early termination, state management, Web interfaces, console IO, backtracking and anyone that you may need.
 
-It is not a domain specific language. That means that it does not encapsulate effects in order to restrict the programmer to a single domain. It is general purpose and probably enables the highest level of programming ever, while the code has very little overhead and everything is composable.
+It is not a domain specific language. That is, it does not encapsulate effects to restrict the programmer to a single domain. It is general-purpose and probably enables the highest level of programming ever. Even though the code has very little overhead and everything is composable.
 
-What *composable* means is something that you will understand and appreciate as soon as you read this tutorial. 
+You will understand and appreciate *composability* as soon as you read this tutorial.
 
-Transient does not emphasizes the purity of Haskell. It tries to fulfill the promise of Haskell as the most fine imperative language. Since, except number crunching, ninety percent of computer engineering is about programming effects, Transient is for these kinds of problems (and for number crunching too) and raises computer engineering to a new level. 
+Transient does not emphasize the purity of Haskell. It tries to fulfill the promise of Haskell as the finest imperative language. Ninety percent of computer engineering is about programming effects (except number crunching). Transient is for these kinds of problems (and for number crunching too) and raises computer engineering to a new level.
 
 Am I overstating? Judge for yourself.
 
@@ -29,11 +29,11 @@ main= do
              print n
 ```
 
-This program print  your name ten times. It uses the IO monad. That means that the do block executes IO computations. Haskell has no loop keywords so `forM` is a normal routine. it takes ten integers in succession and call a function with each one of the values.
+This program print your name ten times. It uses the IO monad. That means that the do block executes IO computations. Haskell has no loop keywords so `forM` is a normal routine. It takes ten integers in succession and calls a function with each one of the values.
 
-Neither `[1..10]` is a language construction. it is a list of 1 to ten Integers.
+Neither `[1..10]` is a language construction. It is a list of one to ten Integers.
 
-Let's look at how this program should be with the Transient monad: 
+Let's look at how this program should be with the Transient monad:
 
 
 ```haskell
@@ -54,9 +54,9 @@ Almost exactly the same. Since the do block now run the Transient monad, I use `
 keep :: TransIO a -> IO a
 ```
 
-input is a Transient primitive for console IO. It user a validation expression `const True` means that it accept any string. But I will talk about it later.
+`input` is a Transient primitive for console IO. It user a validation expression `const True` means that it accepts any string. But I will talk about it later.
 
-Since `print` and all the rest of the computations run in the IO monad, I have to use `liftIO`to lift them to the Transient monad.
+Since `print` and all the rest of the computations run in the IO monad, I must use `liftIO` to lift them to the Transient monad.
 
 I had no advantage using `TransIO` here. It is a chain of liftings and unliftings between TransIO and IO to do things that IO can do alone. 
 
@@ -75,11 +75,11 @@ main= keep $ do
              print n
 ```
 
-Now this is another story: this time `choose'` is a Transient primitive that stop the current thread and launch a new thread for each one of the elements in the list. Since the  main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. And this is why the name of `keep`. it prevent the program from exiting when the main thread dies. `exit` will escape the `keep` block.
+Now this is another story: this time `choose'` is a Transient primitive. It stops the current thread and launches a new thread for each of the elements in the list. Since the main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. And this is why the name of `keep`. It prevent the program from exiting when the main thread dies. `exit` will escape the `keep` block.
 
 Asynchronous primitives
 -----------------------
-Asynchronicity is at the hearth of Transient. It was explicitly done to allow full composability in presence of asynchronous input-output. That means that you don´t have to break your program in pieces because it receives asynchronous inputs like events, network requests, hardware interrupts or console input.
+Asynchronicity is at the heart of Transient. It was explicitly done to allow full composability in presence of asynchronous input-output. That means that you don't have to break your program in pieces, just because it receives asynchronous inputs like events, network requests, hardware interrupts or console input.
 
 How is `choose` defined?  it uses `async`.  To get an idea of what `async` does, look at this program:
 
@@ -96,7 +96,7 @@ main= keep $ do
    print r
 ```
 
-`async` stop the initial thread and spawn another  that executes the computation given as his parameter and continues with the rest of the computation. The great advantage of `async` is that it is composable:
+`async` stops the initial thread and spawns another that executes the computation given as its parameter. Then, it continues with the rest of the computation. The great advantage of `async` is that it is composable:
 
 ```haskell
 import Transient.Base
@@ -112,7 +112,7 @@ will print `("hello","world")` .
 
 This is an example of how transient can express concurrency in a composable way.
 
-In this applicative expression, both `async` operations are executed in parallel, within different threads. when the first finish, it inspect the result of the other. If it has not yet a result, the inspecting thread stores his result and dies. When the other thread finish, he will see the result of the previous one, will complete the applicative expression and will print the result. The computation brought to `async` run the IO monad:
+In this applicative expression, both `async` operations execute in parallel, within different threads. when the first finish, it inspect the result of the other. If it has not yet a result, the inspecting thread stores his result and dies. When the other thread finishes, it will see the result of the previous one. Then, it will complete the applicative expression and will print the result. The computation brought to `async` run the IO monad:
 
 ```haskell
 async :: IO a -> TransIO a
@@ -130,7 +130,7 @@ main= keep $ do
    liftIO $ print r
 ```
 
-it will produce the same result, but this time, the original thread is the one that execute the IO computation of the second term, instead of dying. 
+It will produce the same result, but this time, the original thread is the one that executes the IO computation of the second term, instead of dying.
 
 Let's see what is the difference with this other expression:
 
@@ -176,15 +176,15 @@ Now the thread that print "world" is the original thread (91) that initiated the
 
 Thus, the operator <|> can express parallelism with `async`. 
 
-Some recapitulation: To present a synchronous interface to something inherently asynchronous is a great abstraction in computing. That is what the OS does with files: When your program read a file, he pretend that your program wait for the output of the file system, but really your program is stopped. is the OS (or the GHC runtime) the one that stop your thread and resume it when the data is available. That is what `async` does, but since he has not ownership of thread management, he restart it as another thread. The OS, or the GHC runtime does a monadic friendly composition for IO operations, but it does not allow the same for applicative and alternative operations. IO operations block, so they can not be composed, so your program can not compose and at he same time, perform parallelism and concurrency.
+Some recapitulation: Presenting a synchronous interface to something inherently asynchronous is a great abstraction in computing. This is what the OS does with files: When a program reads a file, one pretends that the program waits for the output of the file system. But really, the program was stopped. It is the OS (or the GHC runtime) that stops your thread and resumes it when the data is available. That is what `async` does, but since it has no ownership of thread management, it restarts it as another thread. The OS, or the GHC runtime does a monadic friendly composition for IO operations, but it does not allow the same for applicative and alternative operations. IO operations block, so they cannot be composed. It implies that your program can't compose and at the same time, perform parallelism and concurrency.
 
-usually, when doing concurrency by means of forkIO or with some higher level libraries like `async`, a controlling thread wait for other spawned threads, so the resulting component is inherently single threaded. Transient is inherently multithreaded and can generate multithreaded components that are composable.
+Usually, when doing concurrency by means of forkIO or with some higher level libraries like `async`, a controlling thread waits for other spawned threads, so the resulting component is inherently single-threaded. Transient is inherently multi-threaded and can generate multi-threaded components that are composable.
 
 If you know how to manage folds, now you can imagine how to define `choose` with `foldl` `async` and `<|>`
 
-Note that in the alternative operator `<|>` by definition, if the first term does not fail, the second never is executed. `async` forces the failure of the current executing thread so it gives the opportunity to execute the second. This allows `<|>` to compose an arbitrary number of `async` computations
+Note that in the alternative operator `<|>` by definition, if the first term does not fail, the second never is executed. `async` forces the failure of the current executing thread so it gives the opportunity to execute the second. This allows `<|>` to compose an arbitrary number of `async` computations.
 
-Failure in the alternative computation is expressed with `empty`.  `stop` is a synonym. It interrupts the current execution sequence. It is  performed by an internal Maybe monad.
+Failure in the alternative computation is expressed with `empty`. `stop` is a synonym. It interrupts the current execution sequence. It is performed by an internal Maybe monad.
 
 ```haskell
 main= keep $ do
@@ -212,7 +212,7 @@ will print
     "another world"
 
 
-`async` is a form of asyncronous execution. but there are more asynchronous primitives. `waitEvents` perform async repeatedly:
+`async` is a form of asynchronous execution. But there are more asynchronous primitives. `waitEvents` performs async repeatedly:
 
 ```haskell
 import Transient.Base
@@ -526,7 +526,7 @@ Will print
 ```
 `EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all branches which are reading that EVar with `readEVar` will be executed. 
 
-In previous releases, When all of then are executed, the code that is after `writeEVar` is executed. Now everything executes in parallel follwing more the philosophy of Transient.
+In previous releases, When all of them are done being executed, the code after `writeEVar` runs. Now everything executes in parallel. This is closer to the the philosophy of Transient.
 
 `delEVar` will delete the EVar and all its subscriptors calling `readEVar`
 
