@@ -7,7 +7,7 @@ Transient gives the heavy-lifting  effects necessary for making the programmer, 
 
 All effects can be combined freely: multi-threading, distributed computing, event handling, early termination, state management, Web interfaces, console IO, backtracking and anyone that you may need.
 
-It is not a domain specific language. That means that it does not encapsulate effects in order to restrict the programmer to a single domain. It is general purpose and it is probably the most higher level way of programming ever, but the code has very little overhead and everything is composable. 
+It is not a domain specific language. That means that it does not encapsulate effects in order to restrict the programmer to a single domain. It is general purpose and probably enables the highest level of programming ever, while the code has very little overhead and everything is composable.
 
 What *composable* means is something that you will understand and appreciate as soon as you read this tutorial. 
 
