@@ -222,7 +222,7 @@ main= keep $ do
 ```
 prints "hi" once each second. 
 
-Imagine `waitEvents` used to spawn a blocking IO call that waits for input coming from a communication channel, for example.
+For example, imagine how `waitEvents` could be used to spawn blocking IO calls that wait for input coming through a communication channel.
 
 The general form of parallelism is `parallel`. All the asynchronous primitives use `parallel`. Let's see for example an implementation of `choose` is implemented in terms of `parallel`:
 
@@ -254,7 +254,7 @@ data StreamData a=  SMore a | SLast a | SDone | SError String deriving (Typeable
 
 `SLast` `SDone` and `SError` prevent `parallel` from spawning again the IO computation. An `SMore` result forces the respawning of the IO computation. The latter can be used for streaming asynchronous inputs (events) in the computation. Now you can understand the definition of `choose` above. 
 
-On the contrary `waitEvents` spawn endlessly the IO computation:
+On the other hand, `waitEvents` spawns the IO computation endlessly:
 
 ```haskell
 waitEvents ::   IO b -> TransientIO b
