@@ -96,7 +96,7 @@ main= keep $ do
    print r
 ```
 
-`async` stops the initial thread and spawns another that executes the computation given as its parameter. Then, it continues with the rest of the computation. The great advantage of `async` is that it is composable:
+`async` stops the initial thread and spawns another that runs the computation given as its parameter. Then, it continues with the rest of the computation. The great advantage of `async` is that it is composable:
 
 ```haskell
 import Transient.Base
@@ -112,7 +112,7 @@ prints `("hello","world")` .
 
 This is an example of how transient can express concurrency in a composable way.
 
-In this applicative expression, both `async` operations execute in parallel, within different threads. When the first finishes, it inspect the result of the other. If it has no result yet, the inspecting thread stores its result and dies. When the other thread finishes, it sees the result of the previous one. Then, it completes the applicative expression and prints the result. The computation brought to `async` runs in the IO monad:
+In this applicative expression, both `async` operations run in parallel, within different threads. When the first finishes, it inspect the result of the other. If it has no result yet, the inspecting thread stores its result and dies. When the other thread finishes, it sees the result of the previous one. Then, it completes the applicative expression and prints the result. The computation brought to `async` runs in the IO monad:
 
 ```haskell
 async :: IO a -> TransIO a
@@ -130,7 +130,7 @@ main= keep $ do
    liftIO $ print r
 ```
 
-It produces the same result, but this time, the original thread is the one that executes the IO computation of the second term, instead of dying.
+It produces the same result, but this time, the original thread is the one that runs the IO computation of the second term, instead of dying.
 
 Let's see what the difference with this other expression is:
 
@@ -182,7 +182,7 @@ Usually, when doing concurrency by means of forkIO or with some higher level lib
 
 If you know how to manage folds, now you can imagine how to define `choose` with `foldl` `async` and `<|>`
 
-Note that in the alternative operator `<|>` by definition, if the first term does not fail, the second never executes. `async` forces the failure of the current executing thread so it gives the opportunity to execute the second. This allows `<|>` to compose an arbitrary number of `async` computations.
+Note that in the alternative operator `<|>` by definition, if the first term does not fail, the second never runs. `async` forces the failure of the current executing thread so it gives the opportunity to run the second. This allows `<|>` to compose an arbitrary number of `async` computations.
 
 Failure in the alternative computation is expressed with `empty`. `stop` is a synonym. It interrupts the current execution sequence. An internal Maybe monad does this.
 
@@ -429,7 +429,7 @@ This may be good specially when there are alternative computations:
 processPerson <|> processOther
 ```
 
-This executes processOther if there is no Person data.
+This runs processOther if there is no Person data.
 
 If the type system can't deduce the type of the data that you want to recover, you can annotate the type:
 
@@ -467,7 +467,7 @@ Multi-threaded non-determinism
 -----------------------------
 I told you about `choose`. It is a basic multi-threaded non-deterministic primitive. Any combination of `async` and `<|>` can perform multi-threaded non-determinism either. You can see some examples above in the introduction.
 
-Any example of non-determinism that works for the list monad can be executed in the Transient monad.
+Any example of non-determinism that works for the list monad can run in the Transient monad.
 
 ```haskell
 import Transient.Base
@@ -524,16 +524,16 @@ prints
    hello
    world
 ```
-`EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all branches which are reading that EVar with `readEVar` execute. 
+`EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all the branches run, that are reading that EVar with `readEVar`. 
 
-In previous releases, When all of them are done being executed, the code after `writeEVar` runs. Now everything executes in parallel. This is closer to the the philosophy of Transient.
+In previous releases, when all of them finished running, the code after `writeEVar` ran. Now, everything runs in parallel. This is closer to the the philosophy of Transient.
 
 `delEVar` deletes the EVar and all its subscriptors calling `readEVar`.
 
 Remote execution : The Cloud monad
 ----------------------------------
 
-The new basic primitives of Transient are `wormhole`  and `teleport` (now available in the HEAD branch).  The first open a connection with a remote node. the second uses this opened connection to translate the computation back and forth between the local and remote nodes. Each time that `teleport` is called, the computation changes from a node to the other.
+The new basic primitives of Transient are `wormhole`  and `teleport` (now available in the HEAD branch).  The first opens a connection with a remote node. The second uses this opened connection to translate the computation back and forth between the local and remote nodes. Each time that `teleport` is called, the computation changes from a node to the other.
 
 For example, to run something in a remote, there is a primitive `runAt` defined as:
 
@@ -565,7 +565,7 @@ something= local <any TransIO expression>
 
 The name evokes the fact that once the computation is logged, `teleport` recovers the value of this computation in the remote node. More on that later. 
 
-In the other side, for values that are not serializable, the Cloud monad can execute it in the remote node too:
+In the other side, for values that are not serializable, the Cloud monad can run it in the remote node too:
 
 ```haskell
 onAll :: TransIO a -> Cloud a
@@ -573,7 +573,7 @@ onAll :: TransIO a -> Cloud a
 
 A computation with `onAll` is executed in both nodes, the local and the remote one, when the computation pass trough `teleport`. 
 
-The nice and unique thing about these two primitives is that they produce composable components, as allways in transient. It means that `runAt` can be combined with monadic, applicative and alternative combinators. `runAt` (also called `callTo`) [is in fact a composable primitive of transient](https://www.schoolofhaskell.com/user/agocorona/moving-haskell-processes-between-nodes-transient-effects-iv#forwarding-events-across-the-network).
+The nice and unique thing about these two primitives is that they produce composable components, as always in transient. It means that `runAt` can be combined with monadic, applicative and alternative combinators. `runAt` (also called `callTo`) [is in fact a composable primitive of transient](https://www.schoolofhaskell.com/user/agocorona/moving-haskell-processes-between-nodes-transient-effects-iv#forwarding-events-across-the-network).
 
 For examaple, monadic composition can be used to orchestrate a process using different nodes:
 
@@ -622,9 +622,9 @@ To make also the first call resilient, simply add another alternative node that 
 runCloud :: Cloud a -> TransIO a
 ```
 
-Is the opposite of `local` . Actually, a Cloud computation is a transient one with a very thin layer in order to assure that the type system make the program aware of the need to log the and recover intermediate result in order to re-create the closures at the remote node.
+Is the opposite of `local` . Actually, a Cloud computation is a transient one, with a very thin layer that assures that the type system makes the program aware of the need to log and recover intermediate results, in order to re-create the closures at the remote node.
 
-How a Cloud computation is executed? with `runCloudIO`:
+How is a Cloud computation executed? With `runCloudIO`:
 
 
 ```haskell
@@ -638,12 +638,12 @@ listen ::  Node ->  Cloud ()
 ```
 The `Node` data has information about the host and the port. `listen` open the port and wait for requests. It spawn asynchronously a thread for each request using `parallel`. 
 
-Unlike in cloud Haskell and other distributed frameworks that use static closures, Transient distributed programs shouldn't have to be identical in all the nodes, neither the nodes have to share the same architecture. It is enough to share the same snippet of code that is called. 
+Unlike in cloud Haskell and other distributed frameworks that use static closures, Transient distributed programs shouldn't have to be identical in all nodes, neither do the nodes have to share the same architecture. It is enough to share the same snippet of code that is called.
 
 Connecting
 ==========
 
-The above snippets of code can't work if we don't connect the nodes in the first place. There are different ways to do that. 
+The above snippets of code can't work if we don't connect to the nodes in the first place. There are different ways to do that. 
 
 For debugging purposes, we can simulate two or more nodes in the same program:
 
