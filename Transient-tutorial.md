@@ -806,7 +806,7 @@ startOrCancel= local  $   (option "start"  "start")
 
 This program will start and stop a remote stream; When start is pressed,  `waitEvents someSource` is initiated. This will forward results to the calling node trough the second teleport, and they are printed.
 
-When cancel is called, `killChilds` kill all the sibling threads initiated by the asynchronous primitive that spawned the cancel thread. This is wormhole (that uses `paralell` to spawn thread), that includes everything that "start" initialized, so the streaming stop.
+When cancel is called, `killChilds` kill all the sibling threads initiated by the asynchronous primitive that spawned the cancel thread. This is `wormhole` (it uses `paralell` to spawn threads), that includes everything that "start" initialized, so the streaming stop.
 
 Note that `killChilds` is also necessary in the start thread since each new start spawn a different `waitEvents` so the streaming would duplicate. 
 
@@ -846,7 +846,7 @@ Distributed Computing: Map-Reduce
 
 To make the best use of of cloud resources not only the program must be distributed, but also the data, so that the processing is done in each mode with each portion of data. To allow it it is necessary a kind of structure for distributed data that can be seen in the Cloud monad as a single entity. 
 
-In transient the DDS (Distributed Data Sets) are data partitoned among the nodes, similar to the RDS (Resilient Data Sets) used in [spark](http://spark.apache.org/docs/latest/programming-guide.html#rdd-operations). Map-reduce primitives in transient are very similar in phylosophy to the ones of spark, the Java VM frameworks for distributed computing.
+In transient the DDS (Distributed Data Sets) are data partitioned among the nodes, similar to the RDS (Resilient Data Sets) used in [spark](http://spark.apache.org/docs/latest/programming-guide.html#rdd-operations). Map-reduce primitives in transient are very similar in phylosophy to the ones of spark, the Java VM frameworks for distributed computing.
 
 However, while spark is a framework, transient is a pure library where the primitives are first class in the language, and map-reduce is a particular operation in transient, but it is not hard-coded in a rigid framework.
 
@@ -953,16 +953,17 @@ simpleWebApp port app=  do
 ```
 getWebServerNode use javascript tricks to obtain the server node. Then detect if it is running as server or as browser (since both the server and each node run the same code). Then, in the Cloud monad, listen is called, the server node is stored in the state and the application `app` is executed.
 
-after simpleWebApp, how to invoke the server? getting the server node with `getSData` and using `runAt`for example:
-but there are a primitive `atServer` for it:
+after `simpleWebApp`has been called, how to invoke the server? getting the server node with `getSData` and using `runAt`.
+
+But there are a primitive `atServer` for it:
 
 ```haskell
 atServer :: Loggable a => Cloud a -> Cloud a
 atServer proc= do
-     server <- onAll getSData <|> error "server not set, previously, set serverNode"
+     server <- onAll getSData <|> error "atServer: server not set"
      wormhole server $ atRemote proc
 
--- | if invoked from the server or browwser, run the computation in the other node  (need to be in a wormhole)
+-- | if invoked from the server or browser, run the computation in the other node  (need to be in a wormhole)
 atRemote proc= do
      teleport
      r <- proc
