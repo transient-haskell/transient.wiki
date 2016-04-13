@@ -118,7 +118,7 @@ In this applicative expression, both `async` operations execute in parallel, wit
 async :: IO a -> TransIO a
 ```
 
-what if , in the above composition, one of the `async` statements are suppressed?
+what if, in the above composition, one of the `async` statements were suppressed?
 
 ```haskell
 import Transient.Base
@@ -132,7 +132,7 @@ main= keep $ do
 
 It produces the same result, but this time, the original thread is the one that executes the IO computation of the second term, instead of dying.
 
-Let's see what is the difference with this other expression:
+Let's see what the difference with this other expression is:
 
 ```haskell
 import Transient.Base
@@ -151,7 +151,7 @@ Output:
     (ThreadId 89,ThreadId 91,"world")
     (ThreadId 89,ThreadId 90,"hello")
  
-See that there are two responses instead of one. I included the thread ids to show what happens here: The alternative expressions trigger two parallel independent threads: 90 and 91.  The first that finish is the one of "world" since it has no delay.
+Notice that there are two responses instead of one. I included the thread IDs to show what happens here: The alternative expressions trigger two parallel independent threads: 90 and 91.  The first that finishes is the one of "world" since it has no delay.
 
 But if we suppress the second async (and put `liftIO`, which has the same type):
 
@@ -167,12 +167,12 @@ main= keep $ do
    liftIO $ print (th, th', r)
 ```
 
-The output is sligtly different:
+The output is slightly different:
 
     (ThreadId 91,ThreadId 91,"world")
     (ThreadId 91,ThreadId 92,"hello")
 
-Now the thread that print "world" is the original thread (91) that initiated the computation.
+Now the thread that prints "world" is the original thread (91) that initiated the computation.
 
 Thus, the operator <|> can express parallelism with `async`. 
 
@@ -465,7 +465,7 @@ Backtracking
 
 Multithreaded non-determinism
 -----------------------------
-I told you about `choose`. It is the basic multi-threaded non deterministic primitive. Any combination of `async` and `<|>` can perform multithreaded non-determinism either. You can see some examples above in the introduction.
+I told you about `choose`. It is the basic multi-threaded non-deterministic primitive. Any combination of `async` and `<|>` can perform multithreaded non-determinism either. You can see some examples above in the introduction.
 
 Any example of non-determinism that works for the list monad can be executed in the Transient monad.
 
