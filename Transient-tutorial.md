@@ -54,7 +54,7 @@ Almost exactly the same. Since the do block now run the Transient monad, I use `
 keep :: TransIO a -> IO a
 ```
 
-`input` is a Transient primitive for console IO. It user a validation expression `const True` means that it accepts any string. But I will talk about it later.
+`input` is a Transient primitive for console IO. It uses a validation expression (`const True`), meaning that it accepts any string. But I will talk about it later.
 
 Since `print` and all the rest of the computations run in the IO monad, I must use `liftIO` to lift them to the Transient monad.
 
@@ -75,7 +75,7 @@ main= keep $ do
              print n
 ```
 
-Now this is another story: this time `choose'` is a Transient primitive. It stops the current thread and launches a new thread for each of the elements in the list. Since the main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. And this is why the name of `keep`. It prevents the program from exiting when the main thread dies. `exit` escapes the `keep` block.
+Now this is another story: this time `choose'` is a Transient primitive. It stops the current thread and launches a new thread for each of the elements in the list. Since the main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. This is why it is called `keep`. It prevents the program from exiting when the main thread dies. `exit` escapes the `keep` block.
 
 Asynchronous primitives
 -----------------------
