@@ -956,9 +956,9 @@ Additionally a web node can present the data analysis results of map-reduce requ
 
 However, the execution of map-reduce with a full [shuffle](http://spark.apache.org/docs/latest/programming-guide.html#shuffle-operations) stage is a complex choreography. It tests almost all the transient primitives and I'm quite satisfied with the results. Since map and reduce primitives are first class, that is, they're simple haskell primitives in a monadic computation, it is easy to port algorithms. Like algorithms made for single haskell nodes for other monads in other packages.
 
-The above example is available at [DistrbDataSet.hs](https://github.com/agocorona/transient-universe/blob/master/examples/DistrbDataSets.hs) that you can execute with
+The above example is available at [DistrbDataSets.hs](https://github.com/agocorona/transient-universe/blob/master/examples/DistrbDataSets.hs) that you can execute with:
 
-> runghc ./examples/DistrbDataSet.hs
+> runghc ./examples/DistrbDataSets.hs
 
 It uses a number of simulated nodes to calculate the frequency of words in a long text.
 
