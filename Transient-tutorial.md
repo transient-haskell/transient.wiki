@@ -75,7 +75,20 @@ main = keep $ do
         print n
 ```
 
-Now this is another story: this time `choose'` is a Transient primitive. It stops the current thread and launches a new thread for each of the elements in the list. Since the main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. This is why it is called `keep`. It prevents the program from exiting when the main thread dies. `exit` escapes the `keep` block.
+Now this is another story: this time `choose'` is a Transient primitive. It stops the current thread and launches a new thread for each of the elements in the list. Since the main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. This is why it is called `keep`. It prevents the program from exiting when the main thread dies. 
+
+`exit` escapes the `keep` block:
+
+``` haskell
+main= do
+   r <- keep $ do
+           ...
+           ...   
+           -- in some thread:  
+           exit "hello"
+   print r 
+```
+That is the way to escape the keep block.  This solution is not definitive since is not type safe, but it is simple.
 
 Asynchronous primitives
 -----------------------
@@ -104,17 +117,17 @@ main = keep $ do
 import Transient.Base
 import Control.Concurrent
 
-main = keep $ do
-    r <- (,) <$> async (do threadDelay 1000000; return "hello")
-             <*> async (return "world")
-    liftIO $ print r
+main = keep $ do   -- thread 1
+    r <- (,) <$> async (do threadDelay 1000000; return "hello")  -- thread 2
+             <*> async (return "world")                          -- thread 3
+    liftIO $ print r                                             -- thread 3
 ```
 
 prints `("hello","world")` .
 
 This is an example of how transient can express concurrency in a composable way.
 
-In this applicative expression, both `async` operations run in parallel, within different threads. When the first finishes, it inspect the result of the other. If it has no result yet, the inspecting thread stores its result and dies. When the other thread finishes, it sees the result of the previous one. Then, it completes the applicative expression and prints the result. The computation brought to `async` runs in the IO monad:
+In this applicative expression, both `async` operations run in parallel, within different threads. When 2 finishes, it inspect the result of 3. If it has no result yet, the inspecting thread stores its result and dies. When 3 finishes, it sees the result of 2. Then, it completes the applicative expression and prints the result. The computation brought to `async` runs in the IO monad:
 
 ```haskell
 async :: IO a -> TransIO a
@@ -126,13 +139,13 @@ what if, in the above composition, one of the `async` statements were suppressed
 import Transient.Base
 import Control.Concurrent
 
-main = keep $ do
-    r <- (,) <$> async (do threadDelay 1000000; return "hello")
-             <*> liftIO (return "world")
-    liftIO $ print r
+main = keep $ do                                                    -- thread 1
+    r <- (,) <$> async (do threadDelay 1000000; return "hello")     -- thread 2
+             <*> liftIO (return "world")                            -- thread 1
+    liftIO $ print r                                                -- thread 2
 ```
 
-It produces the same result, but this time, the original thread is the one that runs the IO computation of the second term, instead of dying.
+It produces the same result, but this time, the original thread (1) is the one that runs the IO computation of the second term. When 2 finishes, it completes the applicative and print the result.
 
 Let's see what the difference with this other expression is:
 
@@ -141,11 +154,11 @@ import Transient.Base
 import Control.Concurrent
 
 main = keep $ do
-    th <- liftIO myThreadId
-    r <- async (do threadDelay 1000000; return "hello")
-         <|> async (return "world")
-    th' <- liftIO myThreadId
-    liftIO $ print (th, th', r)
+    th <- liftIO myThreadId                                   -- thread 89
+    r <- async (do threadDelay 1000000; return "hello")       -- thread 90
+         <|> async (return "world")                           -- thread 91
+    th' <- liftIO myThreadId                                  -- thread 90 and 91
+    liftIO $ print (th, th', r)                               -- thread 90 and 91
 ```
 
 Output:
@@ -162,11 +175,11 @@ import Transient.Base
 import Control.Concurrent
 
 main = keep $ do
-   th <- liftIO myThreadId
-   r <- async (do threadDelay 1000000; return "hello")
-        <|> liftIO(return "world")
-   th' <- liftIO myThreadId
-   liftIO $ print (th, th', r)
+   th <- liftIO myThreadId                              -- thread 91
+   r <- async (do threadDelay 1000000; return "hello")  -- thread 92
+        <|> liftIO(return "world")                      -- thread 91 
+   th' <- liftIO myThreadId                             -- thread 91 and 92
+   liftIO $ print (th, th', r)                          -- thread 91 and 92
 ```
 
 The output is slightly different:
@@ -625,7 +638,7 @@ To make also the first call resilient, simply add another alternative node that 
 runCloud :: Cloud a -> TransIO a
 ```
 
-Is the opposite of `local` . Actually, a Cloud computation is a transient one, with a very thin layer that assures that the type system makes the program aware of the need to log and recover intermediate results, in order to re-create the closures at the remote node.
+Is the opposite type of `local` . Actually, a Cloud computation is a transient one, with a thin layer that assures that the type system forces the programer to choose either to log each action with `local` or to be aware that the action will be executed in the other node with `onAll`.
 
 How is a Cloud computation executed? With `runCloudIO`:
 
@@ -641,8 +654,7 @@ listen ::  Node ->  Cloud ()
 ```
 The `Node` data has information about the host and the port. `listen` open the port and wait for requests. It spawns a thread asynchronously for each request, using `parallel`. 
 
-Unlike Cloud Haskell and other distributed frameworks that use static closures, Transient distributed programs don't need to be identical in all nodes, neither do the nodes have to share the same architecture. It is enough to share the same snippet of code that is called.
-
+Unlike Cloud Haskell and other distributed frameworks that use static closures, Transient distributed programs don't need to be identical in all nodes, neither do the nodes have to share the same CPU architecture or compiler version. The condition is th have the same Cloud primitives (`wormhole`, `local` etc) and in the same order.
 Connecting
 ==========
 
