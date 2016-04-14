@@ -1,3 +1,6 @@
+Asked here:
+https://news.ycombinator.com/item?id=11486401
+
 Good question. The actor model communicate via mailboxes, which execute callbacks sort to say. Essentially this produces the callback hell.
 Taking away the initializations, this is the ping pong example in Erlang:
 https://gist.github.com/torgeir/3978785
