@@ -638,7 +638,7 @@ To make also the first call resilient, simply add another alternative node that 
 runCloud :: Cloud a -> TransIO a
 ```
 
-Is the opposite type of `local` . Actually, a Cloud computation is a transient one, with a thin layer that assures that the type system forces the programer to choose either to log each action with `local` or to be aware that the action will be executed in the other node with `onAll`.
+Is the opposite type of `local` . Actually, a Cloud computation is a transient one, with a thin layer that makes the type system force either logging each action with `local`, or being aware that the action will be executed in the other node with `onAll`.
 
 How is a Cloud computation executed? With `runCloudIO`:
 
@@ -654,7 +654,8 @@ listen ::  Node ->  Cloud ()
 ```
 The `Node` data has information about the host and the port. `listen` open the port and wait for requests. It spawns a thread asynchronously for each request, using `parallel`. 
 
-Unlike Cloud Haskell and other distributed frameworks that use static closures, Transient distributed programs don't need to be identical in all nodes, neither do the nodes have to share the same CPU architecture or compiler version. The condition is th have the same Cloud primitives (`wormhole`, `local` etc) and in the same order.
+Unlike Cloud Haskell and other distributed frameworks that use static closures, Transient distributed programs don't need to be identical in all nodes, neither do the nodes have to share the same CPU architecture or compiler version. The condition is that they have the same Cloud primitives (`wormhole`, `local` etc) and are in the same order.
+
 Connecting
 ==========
 
