@@ -328,7 +328,7 @@ main = keep $ do
 ```
 you can enter either of the two options. If you do't enter either of them, the computation does not progress.
 
-`option`uses `waitEvents` and it is feed by a  background thread spawned by `keep`.
+`option`uses `waitEvents` and it is fed by a background thread spawned by `keep`.
 
 So this code:
 
@@ -511,7 +511,7 @@ It gathers the number of results indicated by the first parameter. Then, it fini
 
 The transient monad is multi-threaded and can perform IO, unlike the list monad. Therefore, non-determinism can be used to perform complex divide-and-conquer computations by slightly modifying single-threaded programs.
 
-A more detailed description of the non-deterministic effects of transient is [here](https://www.schoolofhaskell.com/user/agocorona/beautiful-parallel-non-determinism-transient-effects-iii?show=tutorials#) where you can see how a multi-threaded file search can be performed slightly modifying a single-threaded program, so that the transient program has *less* lines of code. 
+A more detailed description of the non-deterministic effects of transient is [here](https://www.schoolofhaskell.com/user/agocorona/beautiful-parallel-non-determinism-transient-effects-iii?show=tutorials#) where you can see how a multi-threaded file search can be performed by slightly modifying a single-threaded program, so that the transient program has *less* lines of code. 
 
 Event variables: publish/subscribe
 ---------------------------------
