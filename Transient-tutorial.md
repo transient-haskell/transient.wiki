@@ -476,6 +476,19 @@ This one produces a message, but continues execution if an alternative branch is
 getSData <|> (liftIO (putStrLn "Person data not avilable") >> stop) :: TransIO Person
 ```
 
+Finally  `get` can be defined in terms of `getSData`. This is for an Int state:
+
+
+```haskel
+ -- defined one time
+ get :: TransIO Int
+ get= getSData <|> return 0  -- 0 equivalent to the seed value in the state monad, 
+                             -- when runStateT is called.
+
+
+```
+
+
 Backtracking
 ------------
 
@@ -846,6 +859,16 @@ getMailBox :: Typeable a => String -> TransIO a
 
 The mailbox primitives can be used when there are different groups of data to be interchanged. The semantics are the one of EVars (since it use EVars in the background). This means, that the `get*` primitives run immediately, once the `set*` primitives run and the type of data/mailbox identifier matches.
 
+Writing to a mailbox is a local operation. How to write in the mailbox of another node?
+
+With runAt:
+
+```haskell
+putRemoteMailBox node mbox value= runAt node $ local putMailBox mbox value
+```
+
+In a certain way this allow an "actor model" of programming using Transient. But getMailBox is much more flexible since it can be at any place in a computation and can be composed, while in conventional actor models they are not composable. They are event handlers.
+
 Connectionless primitives:
 -------------------------
 
@@ -932,6 +955,12 @@ But data analysis and machine learning in the style of spark is not the only app
 Additionally a web node can present the data analysis results of map-reduce requests. I want to create an standard web notebook for the execution of interactive map-reduce queries.
 
 However, the execution of map-reduce with a full [shuffle](http://spark.apache.org/docs/latest/programming-guide.html#shuffle-operations) stage is a complex choreography. It tests almost all the transient primitives and I'm quite satisfied with the results. Since map and reduce primitives are first class, that is, they're simple haskell primitives in a monadic computation, it is easy to port algorithms. Like algorithms made for single haskell nodes for other monads in other packages.
+
+The above example is available at [DistrbDataSet.hs](https://github.com/agocorona/transient-universe/blob/master/examples/DistrbDataSets.hs) that you can execute with
+
+> runghc ./examples/DistrbDataSet.hs
+
+It uses a number of simulated nodes to calculate the frequency of words in a long text.
 
 Transient in the Web Browser
 ----------------------------
