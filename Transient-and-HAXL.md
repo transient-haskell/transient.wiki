@@ -1,3 +1,5 @@
+Asked here: https://news.ycombinator.com/item?id=11486401
+
 Please correct me if the assumptions about Haxl are wrong:
 
 [Haxl](https://github.com/facebook/Haxl) is a great Haskell library and probably the biggest contribution to getting Haskell out of the academia. It is optimized for fetching querying and caching data sources, among other things, making use of parallelism and concurrency while maintaining a level close to the domain problem.
