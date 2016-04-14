@@ -239,7 +239,7 @@ prints "hi" once each second.
 
 For example, imagine how `waitEvents` could be used to spawn blocking IO calls that wait for input coming through a communication channel.
 
-The general form of parallelism is `parallel`. All the asynchronous primitives use `parallel`. Let's see for example an implementation of `choose` is implemented in terms of `parallel`:
+The general form of parallelism is `parallel`. All the asynchronous primitives use `parallel`. Let's see for example how an implementation of `choose` is implemented in terms of `parallel`:
 
 ```haskell
 import Transient.Base
