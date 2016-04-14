@@ -268,7 +268,7 @@ parallel :: IO (StreamData b) -> TransientIO (StreamData b)
 data StreamData a = SMore a | SLast a | SDone | SError String deriving (Typeable, Show,Read)
 ```
 
-`SLast` `SDone` and `SError` prevent `parallel` from spawning again the IO computation. An `SMore` result forces the respawning of the IO computation. The latter can be used for streaming asynchronous inputs (events) in the computation. Now you can understand the definition of `choose` above. 
+`SLast` `SDone` and `SError` prevent `parallel` from spawning the IO computation again. An `SMore` result forces the respawning of the IO computation. The latter can be used for streaming asynchronous inputs (events) in the computation. Now you can understand the definition of `choose` above. 
 
 On the other hand, `waitEvents` spawns the IO computation endlessly:
 
