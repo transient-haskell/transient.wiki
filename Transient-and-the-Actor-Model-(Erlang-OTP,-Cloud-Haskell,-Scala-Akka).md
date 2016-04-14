@@ -62,4 +62,4 @@ I can compose both distributed programs:
               n -> print n
 ```
 
-`composed` print either the number received or "pong" followed by "pong was received" in the console of the caller.
+`composed` print the numbers received and the "pong" messages followed by "pong was received" in the console of the caller.
