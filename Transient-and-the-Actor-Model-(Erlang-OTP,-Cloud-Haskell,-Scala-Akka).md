@@ -44,6 +44,7 @@ This other program stream integers from a remote node from 1 in increasing order
                   teleport
                   r <- threads 1 $ choose[1..]
                   threadDelay 1000000
+                  teleport
                   return r
 
 ```
