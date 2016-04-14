@@ -19,14 +19,14 @@ Consider this program, written in Haskell:
 
 
 ```haskell
-import Control.Monad(forM)
+import Control.Monad (forM)
 
-main= do
+main = do
     putStrLn "What is your name?"
     name <- getLine
-    forM[1..10 :: Int] $ \ n -> do
-             print name
-             print n
+    forM [1..10 :: Int] $ \ n -> do
+        print name
+        print n
 ```
 
 This program prints your name ten times. It uses the IO monad. That means that the do block runs IO computations. Haskell has no loop keywords so `forM` is a normal routine. It takes ten integers in succession and calls a function with each one of the values.
@@ -37,15 +37,15 @@ Let's look at how this program should be with the Transient monad:
 
 
 ```haskell
-import Control.Monad(forM)
+import Control.Monad (forM)
 import Transient.Base
 
-main= keep $ do
+main = keep $ do
     liftIO $ putStrLn "What is your name?"
     name <- input (const True) :: TransIO String
-    forM[1..10 :: Int] $ \ n -> liftIO $ do
-             print name
-             print n
+    forM [1..10 :: Int] $ \ n -> liftIO $ do
+        print name
+        print n
 ```
 
 Almost exactly the same. Since the do block now run the Transient monad, I use `keep` to convert it to IO, which is what main expects:
@@ -66,13 +66,13 @@ What if I wanted to run the ten lines in parallel?
 import Transient.Base
 import Transient.Indetermism
 
-main= keep $ do
+main = keep $ do
     liftIO $ putStrLn "What is your name?"
     name <- input (const True) :: TransIO String
-    n <- choose'[1..10 ::Int] 
+    n <- choose' [1..10 ::Int] 
     liftIO $ do
-             print name
-             print n
+        print name
+        print n
 ```
 
 Now this is another story: this time `choose'` is a Transient primitive. It stops the current thread and launches a new thread for each of the elements in the list. Since the main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. This is why it is called `keep`. It prevents the program from exiting when the main thread dies. `exit` escapes the `keep` block.
@@ -87,13 +87,15 @@ How is `choose` defined?  It uses `async`.  To get an idea of what `async` does,
 import Transient.Base
 import Control.Concurrent
 
-main= keep $ do
-   th <- liftIO  myThreadId
-   print th
-   r <- async $ do threadDelay 1000000; return "hello"
-   th' <- liftIO  myThreadId
-   print th'
-   print r
+main = keep $ do
+    th <- liftIO myThreadId
+    print th
+    r <- async $ do
+        threadDelay 1000000
+        return "hello"
+    th' <- liftIO  myThreadId
+    print th'
+    print r
 ```
 
 `async` stops the initial thread and spawns another that runs the computation given as its parameter. Then, it continues with the rest of the computation. The great advantage of `async` is that it is composable:
@@ -102,10 +104,10 @@ main= keep $ do
 import Transient.Base
 import Control.Concurrent
 
-main= keep $ do
-   r <- (,) <$> async (do threadDelay 1000000; return "hello")
-            <*> async (return "world")
-   liftIO $ print r
+main = keep $ do
+    r <- (,) <$> async (do threadDelay 1000000; return "hello")
+             <*> async (return "world")
+    liftIO $ print r
 ```
 
 prints `("hello","world")` .
@@ -124,10 +126,10 @@ what if, in the above composition, one of the `async` statements were suppressed
 import Transient.Base
 import Control.Concurrent
 
-main= keep $ do
-   r <- (,) <$> async (do threadDelay 1000000; return "hello")
-            <*> liftIO (return "world")
-   liftIO $ print r
+main = keep $ do
+    r <- (,) <$> async (do threadDelay 1000000; return "hello")
+             <*> liftIO (return "world")
+    liftIO $ print r
 ```
 
 It produces the same result, but this time, the original thread is the one that runs the IO computation of the second term, instead of dying.
@@ -138,12 +140,12 @@ Let's see what the difference with this other expression is:
 import Transient.Base
 import Control.Concurrent
 
-main= keep $ do
-   th <- liftIO myThreadId
-   r <- async (do threadDelay 1000000; return "hello")
-            <|> async(return "world")
-   th' <- liftIO myThreadId
-   liftIO $ print (th, th', r)
+main = keep $ do
+    th <- liftIO myThreadId
+    r <- async (do threadDelay 1000000; return "hello")
+         <|> async (return "world")
+    th' <- liftIO myThreadId
+    liftIO $ print (th, th', r)
 ```
 
 Output:
@@ -159,10 +161,10 @@ But if we suppress the second async (and put `liftIO`, which has the same type):
 import Transient.Base
 import Control.Concurrent
 
-main= keep $ do
+main = keep $ do
    th <- liftIO myThreadId
    r <- async (do threadDelay 1000000; return "hello")
-            <|> liftIO(return "world")
+        <|> liftIO(return "world")
    th' <- liftIO myThreadId
    liftIO $ print (th, th', r)
 ```
@@ -174,7 +176,7 @@ The output is slightly different:
 
 Now the thread that prints "world" is the original thread (91) that initiated the computation.
 
-Thus, the operator <|> can express parallelism with `async`. 
+Thus, the operator `<|>` can express parallelism with `async`. 
 
 Some recapitulation: Presenting a synchronous interface to something inherently asynchronous is a great abstraction in computing. This is what the OS does with files: When a program reads a file, one pretends that the program waits for the output of the file system. But really, the program was stopped. It is the OS (or the GHC runtime) that stops your thread and resumes it when the data is available. That is what `async` does, but since it has no ownership of thread management, it restarts it as another thread. The OS, or the GHC runtime does a monadic friendly composition for IO operations, but it does not allow the same for applicative and alternative operations. IO operations block, so they don't compose. This implies that your program can't compose, and at the same time perform parallelism and concurrency.
 
@@ -187,23 +189,20 @@ Note that in the alternative operator `<|>` by definition, if the first term doe
 Failure in the alternative computation is expressed with `empty`. `stop` is a synonym. It interrupts the current execution sequence. An internal Maybe monad does this.
 
 ```haskell
-main= keep $ do
-    liftIO $ print "hello"
-    stop
-    liftIO $ print "world"
+main = keep $ do
+     liftIO $ print "hello"
+     stop
+     liftIO $ print "world"
 ```
 
 never prints "world"
 
 ```haskell
-main= keep $ 
-  do
-    liftIO $ print "hello"
-    stop
-    liftIO $ print "world"
- <|>
-  do
-    liftIO $ print "another world"
+main = keep $
+    do liftIO $ print "hello"
+       stop
+       liftIO $ print "world"
+    <|> liftIO $ print "another world"
 ```
 
 prints 
@@ -216,9 +215,12 @@ prints
 
 ```haskell
 import Transient.Base
-main= keep $ do
-  r <- waitEvents $ do threadDelay 1000000 ; print "hi"
-  liftIO $ print r
+
+main = keep $ do
+    r <- waitEvents $ do
+        threadDelay 1000000
+        print "hi"
+    liftIO $ print r
 ```
 prints "hi" once each second. 
 
@@ -228,28 +230,29 @@ The general form of parallelism is `parallel`. All the asynchronous primitives u
 
 ```haskell
 import Transient.Base
+
 choose  ::  [a] -> TransientIO a
-choose []= empty
-choose   xs = do
+choose [] = empty
+choose xs = do
     evs <- liftIO $ newIORef xs
     r <- parallel $ do
-           es <- atomicModifyIORef' evs $ \es -> let !tes= tail es in (tes,es)
-           case es of
-            [x]  -> return $ SLast x
-            x:_  -> return $ SMore x
+        es <- atomicModifyIORef' evs $ \es -> let !tes = tail es in (tes,es)
+        case es of
+            [x] -> return $ SLast x
+            x:_ -> return $ SMore x
     return $ toData r
-    where
-    toData r= case r of
-      SMore x -> x
-      SLast x -> x
+  where
+    toData r = case r of
+        SMore x -> x
+        SLast x -> x
 ```
 
 `parallel` creates threads that continue the monadic sequence, like `waitEvents`. But it also tells the computation if the current thread is the last, or if there are more. It also may signal errors or the done condition. In the above example, only more and last are used. The types are:
 
 ```haskell
-parallel  ::    IO (StreamData b) -> TransientIO (StreamData b)
+parallel :: IO (StreamData b) -> TransientIO (StreamData b)
 
-data StreamData a=  SMore a | SLast a | SDone | SError String deriving (Typeable, Show,Read)
+data StreamData a = SMore a | SLast a | SDone | SError String deriving (Typeable, Show,Read)
 ```
 
 `SLast` `SDone` and `SError` prevent `parallel` from spawning again the IO computation. An `SMore` result forces the respawning of the IO computation. The latter can be used for streaming asynchronous inputs (events) in the computation. Now you can understand the definition of `choose` above. 
@@ -257,10 +260,10 @@ data StreamData a=  SMore a | SLast a | SDone | SError String deriving (Typeable
 On the other hand, `waitEvents` spawns the IO computation endlessly:
 
 ```haskell
-waitEvents ::   IO b -> TransientIO b
-waitEvents io= do
-   SMore r <- parallel (SMore <$> io)
-   return r
+waitEvents :: IO b -> TransientIO b
+waitEvents io = do
+    SMore r <- parallel (SMore <$> io)
+    return r
 ```
 
 Thread control
@@ -269,14 +272,14 @@ Thread control
 `choose` spawns a thread for each entry. That may be not optimal in case of cheap work, like in the examples above. To limit the number of threads, use `threads`:
 
 ```haskell
-main= keep $ do
+main = keep $ do
     liftIO $ putStrLn "What is your name?"
     name <- input (const True) :: TransIO String
-    n <- threads 2 $ choose[1..10 ::Int] 
+    n <- threads 2 $ choose [1..10 ::Int] 
     liftIO $ do
-             threadDelay 1000000
-             print name
-             print n
+        threadDelay 1000000
+        print name
+        print n
 ```
 
 You can see how the number of threads change the way the results are printed: With no thread limit, all threads spawn at the same time. After a second, all the results are presented simultaneously. With `threads 1` you'll have one result each second and so on.
@@ -289,9 +292,9 @@ Console Input/Output
 To allow composability and multi-threading, console input must be non-blocking. This is a characteristic of the transient input primitives. You saw `input`, which waits for one string. `option` is another input primitive:
 
 ```haskell
-main= keep $ do
-   r <- option "op" "choose this option"
-   print r
+main = keep $ do
+    r <- option "op" "choose this option"
+    print r
 ```
 
 which outputs
@@ -307,8 +310,8 @@ The second line is the input, the second tells that "op" has been detected and t
 
 ```haskell
 main = keep $ do
-  r <- option "op1"  "op1" <|>  option "op2" "op2"
-  liftIO $ print r
+    r <- option "op1"  "op1" <|>  option "op2" "op2"
+    liftIO $ print r
 ```
 you can enter either of the two options. If you do't enter either of them, the computation does not progress.
 
@@ -318,9 +321,9 @@ So this code:
 
 ```haskell
 main = keep $ do
-  option "ops"  "see the two options"
-  r <- option "op1"  "op1" <|>  option "op2" "op2"
-  liftIO $ print r
+    option "ops" "see the two options"
+    r <- option "op1" "op1" <|> option "op2" "op2"
+    liftIO $ print r
 ```
 shows the two options only if you enter "ops":
 
@@ -344,16 +347,16 @@ shows the two options only if you enter "ops":
 But also note that whenever you enter "ops" the two options are displayed again. And note that all the options are active simultaneously. If you have complex trees and you want to make active a single branch, use `oneThread` associated with the alternative expression. It disables (kills) the options that don't correspond with the current branch.
 
 ```haskell
-oneThread  $ option1 <|> option2 <|> option3....
+oneThread $ option1 <|> option2 <|> option3....
 ```
 
 What happens if in the previous example I add  `<|> return ""`  to the first option?
 
 ```haskell
 main = keep $ do
-  option "ops"  "see the two options" <|> return ""
-  r <- option "op1"  "op1" <|>  option "op2" "op2"
-  liftIO $ print r
+    option "ops" "see the two options" <|> return ""
+    r <- option "op1" "op1" <|> option "op2" "op2"
+    liftIO $ print r
 ```
 
 Yes, the three options are displayed at the first shot, since `return ""` makes the computation progress beyond the first option:
