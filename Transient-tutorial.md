@@ -1035,9 +1035,12 @@ In the browser, `listen === return()`  so listen in the browser does nothing and
 
 Web Programming: HPlayground
 ----------------------------
+
 Transient computations can create reactive widgets in the browser using HPlayground. the package is called [ghcjs-hplay](http://github.com/agocorona/ghcjs-hplay).
 
 HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this onlide IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can run full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications.
+
+NOTE: HPlayground integration with ghcjs has some issues to be fixed. It is in an alpha stage.
 
 A widget can have browser and Server code, and being fully composable at the same time. A full-stack "widget" may be a complete application. It can utilize distributed computing and map-reduce operations to manage NoSQL queries. And it is composable. 
 
