@@ -476,7 +476,7 @@ This one produces a message, but continues execution if an alternative branch is
 getSData <|> (liftIO (putStrLn "Person data not avilable") >> stop) :: TransIO Person
 ```
 
-Finally  `get` can be defined in terms of `getSData`. This is for an Int state:
+Finally, if we are insecure, this is the strongly typed, manly state primitive [`get`](https://hackage.haskell.org/package/mtl-2.2.1/docs/Control-Monad-State-Lazy.html) defined in terms of `getSData`. This is for an `Int` state, but it can be used for any kind of data:
 
 
 ```haskel
@@ -484,10 +484,31 @@ Finally  `get` can be defined in terms of `getSData`. This is for an Int state:
  get :: TransIO Int
  get= getSData <|> return 0  -- 0 equivalent to the seed value in the state monad, 
                              -- when runStateT is called.
+ 
+```
+You can define one different for each of your data types: `getMyNiceRegister` `getMyNewNewtype`  etc.
 
+State data does not pass trough node boundaries unless you use normal variables, or `copyData`:
+
+```haskell
+
+do
+    dat <- local $ getSData <|> myUserDataDefault
+    r <- runAt node ...
+    continue dat r
+    ....
 
 ```
 
+```haskell
+do 
+    copyData $ myUserDataDefault
+    r <- runAt node ....
+    continue r
+    .....
+```
+
+This assures that the continuation (and the remote code) has the user data. In the first case, it is a normal variable. In the second one, it stay as an state variable. 
 
 Backtracking
 ------------
