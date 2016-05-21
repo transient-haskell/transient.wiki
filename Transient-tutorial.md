@@ -117,17 +117,25 @@ main = keep $ do
 import Transient.Base
 import Control.Concurrent
 
-main = keep $ do   -- thread 1
+main = keep $ do                                                 -- thread 1
     r <- (,) <$> async (do threadDelay 1000000; return "hello")  -- thread 2
              <*> async (return "world")                          -- thread 3
-    liftIO $ print r                                             -- thread 3
+    liftIO $ print r                                             -- thread 2
 ```
 
 prints `("hello","world")` .
 
+The operators `<$>` and `<*>` are standard in Haskell and are called loosely "applicative" operators. 
+the `(,)` compose two operands and generate a 2-tuple. To give a simpler example:
+
+``` haskell
+(+) <$> return 2 <*> return 2 === return 4
+```
+since `return 2` is `2` within a monad constructor,  it can not be summed to itself with `(+)` directly, and this is the purpose of applicative operators: to permit it. 
+
 This is an example of how transient can express concurrency in a composable way.
 
-In this applicative expression, both `async` operations run in parallel, within different threads. When 2 finishes, it inspect the result of 3. If it has no result yet, the inspecting thread stores its result and dies. When 3 finishes, it sees the result of 2. Then, it completes the applicative expression and prints the result. The computation brought to `async` runs in the IO monad:
+In this applicative expression, both `async` operations run in parallel, within different threads. When 2 finishes, it inspect the result of 3. If it has no result yet, the inspecting thread stores its result and dies. When 3 finishes, it sees the result of 2. Then, it completes the expression and prints the result. The computation brought to `async` runs in the IO monad:
 
 ```haskell
 async :: IO a -> TransIO a
