@@ -11,9 +11,7 @@ It is not a domain specific language. That is, it does not encapsulate effects t
 
 You will understand and appreciate *composability* as soon as you read this tutorial.
 
-Transient does not emphasize the purity of Haskell. It tries to fulfill the promise of Haskell as the finest imperative language. Ninety percent of computer engineering is about programming effects (except number crunching). Transient is for these kinds of problems (and for number crunching too) and raises computer engineering to a new level.
-
-Am I overstating? Judge for yourself.
+Transient does not emphasize the purity of Haskell. It tries to fulfill the promise of Haskell as the finest imperative language. Ninety percent of computer engineering is about programming effects (except number crunching). Transient is for these kinds of problems (and for number crunching too).
 
 Consider this program, written in Haskell:
 
@@ -252,7 +250,7 @@ The general form of parallelism is `parallel`. All the asynchronous primitives u
 ```haskell
 import Transient.Base
 
-choose  ::  [a] -> TransientIO a
+choose  ::  [a] -> TransIO a
 choose [] = empty
 choose xs = do
     evs <- liftIO $ newIORef xs
@@ -268,7 +266,7 @@ choose xs = do
         SLast x -> x
 ```
 
-`parallel` creates threads that continue the monadic sequence, like `waitEvents`. But it also tells the computation if the current thread is the last, or if there are more. It also may signal errors or the done condition. In the above example, only more and last are used. The types are:
+`parallel` creates threads that continue the monadic sequence, like `waitEvents`. But it also tells the computation if the current thread is the last, or if there are more. It also may signal errors or the "done" condition. In the above example, only "more" and "last" are used. The types are:
 
 ```haskell
 parallel :: IO (StreamData b) -> TransientIO (StreamData b)
@@ -276,12 +274,16 @@ parallel :: IO (StreamData b) -> TransientIO (StreamData b)
 data StreamData a = SMore a | SLast a | SDone | SError String deriving (Typeable, Show,Read)
 ```
 
-`SLast` `SDone` and `SError` prevent `parallel` from spawning the IO computation again. An `SMore` result forces the respawning of the IO computation. The latter can be used for streaming asynchronous inputs (events) in the computation. Now you can understand the definition of `choose` above. 
+`SLast` `SDone` and `SError` prevent `parallel` from spawning the IO computation again. 
+
+In the other side, a `SMore` result forces the re-execution of the IO computation. Parallel re-execute the IO computation either in a new thread or when a previous thread finishes his work. That depend on the limit of threads that you have assigned to the branch (see thread management). 
+
+`SMore` latter can be used for streaming asynchronous inputs (events) in the computation. Now you may understand the definition of `choose` above. 
 
 On the other hand, `waitEvents` spawns the IO computation endlessly:
 
 ```haskell
-waitEvents :: IO b -> TransientIO b
+waitEvents :: IO b -> TransIO b
 waitEvents io = do
     SMore r <- parallel (SMore <$> io)
     return r
@@ -420,6 +422,22 @@ input :: (Typeable a, Read a) => (a -> Bool) -> TransIO a
 ```
 As any transient primitive, it is not blocking. While input is running the  `option`s are active and watching, so you can interrupt the current branch by activating an `option`.
 
+You can enter two or more inputs for `option` and `input` in the same line using the character slash as separator:
+
+
+    this/is/an/example
+
+Command-line input
+-------------------
+
+The initialization primitives also read the command line and takes the -p option as the path that contains the first inputs for the program. This is a real example:
+
+   > ./transient-universe/examples/distributedApps.exe  -p start/8080/add/localhost/2000/y/add/localhost/2001/y
+
+it start the example program, initializes the server in the port 8080. Then it connects with two nodes at ports 2000 and 20001 respectively. [Video](https://www.livecoding.tv/agocorona/videos/M5axK-testing-webcloud-computing-library-2)
+
+This program uses `option` and input to read the command line. Since these primitives work in parallel with the rest of the functionalities of the program, I can also add more servers at run-time too.
+
 Programmer defined State
 ------------------------
 
@@ -503,7 +521,7 @@ State data does not pass trough node boundaries unless you use normal variables,
 do
     dat <- local $ getSData <|> myUserDataDefault
     r <- runAt node ...
-    continue dat r
+    continuelocally dat r
     ....
 
 ```
@@ -512,7 +530,7 @@ do
 do 
     copyData $ myUserDataDefault
     r <- runAt node ....
-    continue r
+    continuelocally r
     .....
 ```
 
@@ -523,9 +541,9 @@ Backtracking
 
 Multi-threaded non-determinism
 -----------------------------
-I told you about `choose`. It is a basic multi-threaded non-deterministic primitive. Any combination of `async` and `<|>` can perform multi-threaded non-determinism either. You can see some examples above in the introduction.
+`choose` was mentioned earlier. It is a basic multi-threaded non-deterministic primitive. Any combination of `async` and `<|>` can perform multi-threaded non-determinism either. You can see some examples above, in the introduction.
 
-Any example of non-determinism that works for the list monad can run in the Transient monad.
+Any example of non-determinism that works for the list monad can run in the Transient monad. (For newcomers: Think in non-determinism and the list monad as a kind of routine that return many results instead of a single one)
 
 ```haskell
 import Transient.Base
@@ -543,7 +561,7 @@ This prints all the combinations of `x` and `y` and the thread that produced the
  
 Each result is printed in a different line, unlike the case of the list monad.
 
-If you want the results in a list, `collect` does it:
+If you want the results all together in a list, `collect` does it:
 
 ```haskell
 collect :: Int -> TransIO a -> TransIO [a]
@@ -588,17 +606,35 @@ In previous releases, when all of them finished running, the code after `writeEV
 
 `delEVar` deletes the EVar and all its subscriptors calling `readEVar`.
 
+Logging and recovery
+--------------------
+Logging is a very important effect. Here I mean not simply trace for debugging, but logging the intermediate results of computations so that a computation can be re-executed to recover the execution state. It allows the reproduction of bugs in another machine without the need of reproducing the environment. It allows also the re-execution after accidental or intended shutdown. In combination with continuations, it allows for transferring execution of programs among computers with different architectures.
+
+Currently only the last functionality is implemented. The logging implementation is very efficient since it drop intermediate results. Once a routine is completed, his log is simply the result, no matter the number of intermediate results it may have (It may have been running in many nodes).
+
+The basic primitive is `logged`:
+
+```haskell
+logged :: TransIO a -> TransIO a 
+```
+
+It perform both tasks: logging and recovery. It transparently store in the state the result of the parameter, and recover the value if the value is already in the state. It also does whatever necessary for shortening the log when intermediate computations are finished. Also it manages the complexities associated with asynchronous and multi-threaded programs.
+
+Until the other applications of logging are developed, the current use of `logged` is in the form of cloud primitive `local` as you could see below:
+
 Remote execution : The Cloud monad
 ----------------------------------
 
-The new basic primitives of Transient are `wormhole`  and `teleport` (now available in the HEAD branch).  The first opens a connection with a remote node. The second uses this opened connection to translate the computation back and forth between the local and remote nodes. Each time that `teleport` is called, the computation changes from a node to the other.
+The new basic primitives of Transient are `wormhole`  and `teleport`.  The first opens a connection with a remote node. The second uses this opened connection to translate the computation back and forth between the local and remote nodes. Each time that `teleport` is called, the computation changes from a node to the other.
 
-For example, to run something in a remote, there is a primitive `runAt` defined as:
+For example, to run something in a remote node, there is a primitive `runAt` defined as:
 
 ```haskell
 runAt :: Loggable a => Node -> Cloud a -> Cloud a
 runAt node something= 
-      wormhole node $ do
+      wormhole node $ atRemote something
+
+atRemote something= do
            teleport
            r <- something
            teleport
