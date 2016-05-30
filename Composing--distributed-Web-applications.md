@@ -20,6 +20,10 @@ Both applications are made out of composable components as well.
 
 **[This video] (https://www.livecoding.tv/agocorona/videos/M5axK-testing-webcloud-computing-library-2/)** shows everything running. It is livecoding so it may be slow and boring, sorry.
 
+To install the full transient stack see the [readme](https://github.com/agocorona/transient-universe/blob/master/README.md) an do:
+
+> ./buildrun.sh examples/distributedApps.hs
+> ./examples/distributedApps
 
 References:
 
