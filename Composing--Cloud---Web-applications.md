@@ -1,4 +1,4 @@
-Transient is a  haskell library that allows the creation of Cloud and Web applications that can be composed to create other more complex ones.
+Transient is a  haskell library that allows the creation of Cloud and Web applications that can be composed to create more complex ones.
 
 [This is an example](https://github.com/agocorona/transient-universe/blob/master/examples/distributedApps.hs)  using the library [transient](https://github.com/agocorona/transient) that combines two cloud applications using the `<|>` operator: 
 
