@@ -534,7 +534,7 @@ do
     .....
 ```
 
-This assures that the continuation (and the remote code) has the user data. In the first case, it is a normal variable. In the second one, it stay as an state variable. 
+This assures that the remote code has the user data. In the first case, it is a normal variable. In the second one, it stays as an state variable. 
 
 Backtracking
 ------------
