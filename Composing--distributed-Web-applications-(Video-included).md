@@ -8,7 +8,11 @@ Transient is a  haskell library that allows the creation of Cloud and Web applic
 
 It also combines a third console application for adding nodes.
 
-The first is a  distributed map-reduce app that get a text and count the frequencies of words. The other is a federated chat, with N server nodes. Each one has his own Web interface. 
+The first is a  distributed map-reduce app that get a text input from the user, distribute it among the server nodes and count the frequencies of words. The other is a federated chat, with N server nodes. 
+
+Each one of these apps has his own Web interface, that appears as a widget in the composed application. Many web browsers can make use of it. It is a web application after all. 
+
+Each one of the two snippets including everything is about 20 lines of code.
 
 The code run both in the browser and server.  `atRemote` executes the argument in the server. `clustered` executes the argument in all the server nodes connected. MailBoxes communicate processes in the same node. 
 
