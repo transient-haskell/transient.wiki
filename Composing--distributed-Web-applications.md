@@ -10,7 +10,9 @@ It also combines a third console application for adding nodes.
 
 The first is a  distributed map-reduce app that get a text and count the frequencies of words. The other is a federated chat, with N server nodes. Each one has his own Web interface. 
 
-The code run both in the browser and server.  `atRemote` executes the argument in the server. `clustered` executes the code in all the server nodes connected.
+The code run both in the browser and server.  `atRemote` executes the argument in the server. `clustered` executes the argument in all the server nodes connected. MailBoxes communicate processes in the same node. 
+
+Both applications are made out of composable components as well.
 
 **[This video] (https://www.livecoding.tv/agocorona/videos/M5axK-testing-webcloud-computing-library-2/)** shows everything running. It is livecoding so it may be slow and boring, sorry.
 
