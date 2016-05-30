@@ -6,7 +6,7 @@ For the fourth time I changed substantially the internals of `wormhole` and `tel
 
 Most of the Web Browser EDSL for handling dynamic HTML works with the notable exception of spreadsheet cells  (Module GHCJS.HPlay.Cell)
 
-There is a new example that summarizes the realization of the promises: This example composes two distributed applications, each one with his own web interface
+There is a new example that summarizes the realization of the promises: [This example](https://t.co/5PJxdTR7Tq) composes two distributed applications, each one with his own web interface. See the [video](https://www.livecoding.tv/agocorona/videos/M5axK-testing-webcloud-computing-library-2/)
 
 [Tutorial](https://github.com/agocorona/transient/wiki/Transient-tutorial)
 
