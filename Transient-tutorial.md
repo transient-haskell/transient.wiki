@@ -1184,13 +1184,134 @@ demo= do
 
 fs= fromString
 ```
-Observe that the `rawHtml` block accept a sublanguage DSL for HTML rendering that is identical to [blaze-html](https://hackage.haskell.org/package/blaze-html), but instead of running in the server node, it runs in the browser.
-
+HTML rendering
+==============
 In this code, `atRemote` block has a non-deterministic primitive, `choose` that produces the ten first Fibonacci numbers. As you saw under the paragraph "thread control", the `threads 1` and the `threadDelay 1000000` modifies the `choose` block to stream a number each second.
 
-Since this code is after the first teleport, that gives control to the server, and before the second one (they are implicit in `atRemote`)  it executes in the server and the result is streamed to the browser. The last line `render` each new result. 
+Since this code is after the first teleport, that gives control to the server, and before the second one (they are implicit in `atRemote`)  it executes in the server and the result is streamed to the browser. This is done in the last line. 
 
-This time the las render uses the `at` primitive. It uses an xpath selector (similar to jQuery) and put the rendering within such element/elements.  
+This time the last `render` has the `at` primitive. `at` insert the rendering in the location/s specified by the first parameter, that is an "xpath" selector (like the jQuery selectors). In this case the identifier is "#fibs"  that refer to the element with "fibs" identifier, that was created above.   
 
 `Append` tells `at`  to append each next result to the previous one.
 
+``` haskell
+data UpdateMethod= Append | Prepend | Insert deriving Show
+```
+
+Observe that the `rawHtml` block accept a sublanguage for HTML-DOM creation in the browser that is almost identical to a well known DSL for producing HTML rendering in the server: [blaze-html](https://jaspervdj.be/blaze/tutorial.html). This EDSL is implemented in the package [ghcjs-perch](https://github.com/geraldus/ghcjs-perch). Really it is a superset, since besides rendering, it also has DOM manipulation capabilities. 
+
+
+Browser Events
+==============
+Elements like `inputString` and `wlink`are "active". This means that they may return values when an event happens inside the element. They are in the TransIO monad.
+
+```
+wlink :: (Show a, Typeable a) => a -> Perch -> TransIO a
+
+inputString  :: Maybe String -> TransIO String
+
+```
+`wlink` renders an HTML link and return the value of the first parameter. `inputString` is an input field that may accept an string as initial value and return the string edited.
+
+They return a result when  an event is triggered. the kind of event can be defined by the user with `fire`. In the examples above you can see some examples of the use of `fire`.
+
+The events available are the standard ones:
+
+``` haskell
+data BrowserEvent= OnLoad | OnUnload | OnChange | OnFocus | OnMouseMove | OnMouseOver |
+ OnMouseOut | OnClick | OnDblClick | OnMouseDown | OnMouseUp | OnBlur |
+ OnKeyPress | OnKeyUp | OnKeyDown deriving Show
+```
+
+The programmer can add new events (for example, touch events) by creating instances of IsEvent:
+
+``` haskell
+class IsEvent a where
+   eventName :: a -> JSString
+   buildHandler :: Elem -> a  ->(EventData -> IO()) -> IO()
+```
+
+But this is beyond the scope of this introduction.
+
+Events can be added to arbitrary raw HTML code with `pass`:
+
+```haskell
+    evdata <- p "hello"  `pass`  OnDblClick
+    nextStatement evdata
+```
+pass will return the event data when the event occurs within the "hello" paragraph.
+
+These are the signatures:
+```haskell
+pass :: IsEvent event => Perch -> event -> Widget EventData
+data EventData= EventData{ evName :: JSString, evData :: Dynamic} deriving (Show,Typeable) 
+```
+
+`EvData` is defined as Dynamic to allow programmer-defined events. Again, this is not in the scope of this introduction.
+
+Input elements
+==============
+An example using the main input elements running:
+
+```haskell
+main= simpleWebApp 8080 $ buttons <|> linksample
+
+linksample= do
+      r <- br ++> wlink "Hi!" (toElem "This link say Hi!")`fire` OnClick 
+      rawHtml . b  $ " returns "++ r
+
+buttons= p "Different input elements:" ++> checkButton
+                                       **> br ++> br
+                                       ++> radio
+                                       **> br ++> br
+                                       ++> select
+                                       <++ br
+    where
+    checkButton=do
+       rs <- getCheckBoxes(
+                       ((setCheckBox False "Red"    <++ b "red")   `fire` OnClick)
+                    <> ((setCheckBox False "Green"  <++ b "green") `fire` OnClick)
+                    <> ((setCheckBox False "blue"   <++ b "blue")  `fire` OnClick))
+       wraw $ fromStr " returns: " <> b (show rs)
+
+    radio= do
+       r <- getRadio [fromStr v ++> setRadioActive v n | v <- ["red","green","blue"]]
+
+       wraw $ fromStr " returns: " <> b ( show r )
+
+    select= do
+       r <- getSelect (   setOption "red"   (fromStr "red")  
+
+                      <|> setOption "green" (fromStr "green")
+                      <|> setOption "blue"  (fromStr "blue"))
+              `fire` OnClick
+
+       wraw $ fromStr " returns: " <> b ( show r )
+ 
+```
+With slight differences, you can see it [running here](http://tryplayg.herokuapp.com/try/widgets.hs/edit) using the HPlay version for the Haste Haskell-to-Javascript compiler. The main difference is that the running example is a pure client side application, while this example is a full stack application. Also,  `getRadio` has been simplified and does not use lambda expressions.
+
+Wait.. What all these operators means?  You should know about the standard Haskell operators `$` `<|>`, `<>`.  But `++>` and `**>` are new.  
+
+`++>` simply add perch rendering to active elements in the TransIO monad, for example, links and input boxes. it should be read as "add this HTML to the next element". 
+
+``` haskell
+(++>) :: Perch -> TransIO a -> TransIO a
+(<++) :: TransIO a -> Perch -> TransIO a
+```
+
+`**>` append a TransIO active element to another and return the latter.  `<**`  does the same but return the first.
+
+There is also `<<<` that encloses an active element within a "container" perch tag:
+
+```haskell
+(<<<) :: (Perch -> Perch) -> TransIO a  -> TransIO a
+```
+``` haskell
+   r <- div <<< (inputString ..... <|> wlink ...)
+   dosomething r
+```
+
+Encloses both active elements within a div. The operator is transparent in relation with the result returned `r`. This way to mix rendering and computation assures the possibility to create complex widgets with complex behaviours that are fully self contained and can be inserted anywhere using the standard haskell operators. These components can be full stack applications.
+
+(To be continued)
