@@ -614,9 +614,9 @@ Finalization
 
 There is an special EVar, that is keep in the TransIO state, triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called.
 
-`finish` and `onFinish` will create the EVar if it has not been created already. It is initialized in any distributed computation and is invoked when an error or finalization of the communication.
+`finish` and `onFinish` will create the EVar if it has not been created already. It is initialized in any distributed computation and is invoked when an non-catched exception or finalization of the communication happens (by some SDone or SLast condition).
 
-`finish` is used internally by transient to release resources. You can invoke it to finalize computations and free your own resources too. If it is invoked within a cloud computation, it closes the communication with the current remote node since the communications initialize it. Unless you create a new and isolated finish event with `initFinish` This latter creates a new event variable. Thus the finish events will not bubble up to the top level.
+`finish` is used internally by transient to release resources. You can invoke it to finalize computations and free your own resources too. If it is invoked within a cloud computation, it closes the communication with the current remote node since the communications initialize it. Unless you create a new and isolated finish event with `initFinish` This latter creates a new event variable. Thus the finish events will not bubble up and the event will be confined to the branch below the location where you invoked `initFinish`.
 
 ``` Haskell
 data Finish= Finish (EVar FinishReason)
