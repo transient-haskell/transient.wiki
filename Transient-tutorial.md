@@ -575,6 +575,7 @@ A more detailed description of the non-deterministic effects of transient is [he
 
 Event variables: publish/subscribe
 ---------------------------------
+In a heavily multithreaded program, exceptions are of little help since a number of other threads may need to receive it. this hard to do with exceptions. The best option is a general mechanism to let each thread to subscribe to different events.
 
 Look at this:
 
@@ -600,11 +601,43 @@ prints
    hello
    world
 ```
-`EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all the branches run, that are reading that EVar with `readEVar`. 
+`EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all the branches that are reading that EVar -with `readEVar`- are executed. 
 
-In previous releases, when all of them finished running, the code after `writeEVar` ran. Now, everything runs in parallel. This is closer to the the philosophy of Transient.
+`newEVar` will create a new EVar.
 
-`delEVar` deletes the EVar and all its subscriptors calling `readEVar`.
+In previous releases, when all of them finished running, the code after `writeEVar` will run. Now, everything runs in parallel. This is closer to the the philosophy of Transient.
+
+`cleanEVar` deletes all the subscriptors (readEVar's)  for this evar. So they will not be invoked  by `writeEVar` anymore.
+
+Finalization
+------------
+
+There is an special EVar, that is keep in the TransIO state, triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called.
+
+`finish` and `onFinish` will create the EVar if it has not been created already. It is initialized in any distributed computation and is invoked when an error or finalization of the communication.
+
+`finish` is used internally by transient to release resources. You can invoke it to finalize computations and free your own resources too. If it is invoked within a cloud computation, it closes the communication with the current remote node since the communications initialize it. Unless you create a new and isolated finish event with `initFinish` This latter creates a new event variable. Thus the finish events will not bubble up to the top level.
+
+``` Haskell
+data Finish= Finish (EVar FinishReason)
+
+initFinish :: TransIO Finish
+
+type FinishReason= Maybe SomeException
+
+onFinish :: (FinishReason ->TransIO ()) -> TransIO ()
+
+finish :: FinishReason -> TransIO ()
+```
+`finish` can be called normally or with some Exception as parameter. In the future `FinishReason` will be a Either value to allow different kinds of finalizations. But it is better not to over-enginneer things.
+
+``` haskell
+do
+  onFinish $ \mx -> liftIO $ print "finish called, reason:" ++ show mx
+  doSomething
+  finish Nothing
+```
+the above finish could invoke also other  finalizations registered previously. To isolate it, call `initFinish` before `onFinish` 
 
 Logging and recovery
 --------------------
