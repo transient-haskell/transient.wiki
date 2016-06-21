@@ -584,7 +584,7 @@ import Transient.EVars
 
 main= keep $ do
   var <- newEVar
-  comp1 <|>  comp3
+  comp1 <|>  comp2
   liftIO $ putStrLn "world"
 
 comp1= do
@@ -614,9 +614,15 @@ Finalization
 
 There is an special EVar, that is keep in the TransIO state, triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called.
 
-`finish` and `onFinish` will create the EVar if it has not been created already. It is initialized in any distributed computation and is invoked when an non-catched exception or finalization of the communication happens (by some SDone or SLast condition).
+`finish` and `onFinish` will create the EVar if it has not been created already. 
 
-`finish` is used internally by transient to release resources. You can invoke it to finalize computations and free your own resources too. If it is invoked within a cloud computation, it closes the communication with the current remote node since the communications initialize it. Unless you create a new and isolated finish event with `initFinish` This latter creates a new event variable. Thus the finish events will not bubble up and the event will be confined to the branch below the location where you invoked `initFinish`.
+The finish EVar is created and stored in the state. It is share by all threads that share a communication. When the commmunication is lost, the finish EVar is called.
+
+`finish` is used internally by transient to release resources. You can invoke it to finalize computations and free your own resources too with "onFinish". 
+
+Unless you create a new and isolated finish event with `initFinish` your finalization logic will be called when the communication is finalized normally or anormally (A parameter carries out the finalization condition). 
+
+When `initFinish` is called, any finish events will not bubble up beyond that, so the above `onFinish` will not be executed. So you can reuse  the finalization mechanism as much as you like for local treatments.
 
 ``` Haskell
 data Finish= Finish (EVar FinishReason)
