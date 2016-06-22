@@ -663,10 +663,11 @@ Until the other applications of logging are developed, the current use of `logge
 
 Remote execution : The Cloud monad
 ----------------------------------
+Some technical detail: transient cloud computing currently is implemented in the "transient-universe" package. it uses heavily all the above transient primitives for thread scheduling, HTTP and socket message parsing, event propagation, closure serialization, closure management and finalization. It has no major dependency but Transient, so having cloud computing working is the best test of all the above primitives.
 
-The new basic primitives of Transient are `wormhole`  and `teleport`.  The first opens a connection with a remote node. The second uses this opened connection to translate the computation back and forth between the local and remote nodes. Each time that `teleport` is called, the computation changes from a node to the other.
+The basic primitives of Transient cloud computing are `wormhole`  and `teleport`.  The first opens a connection with a remote node. The second uses this opened connection to translate the computation back and forth between the local and remote nodes. Each time that `teleport` is called, the computation changes from a node to the other.
 
-For example, to run something in a remote node, there is a primitive `runAt` defined as:
+For example, to run something in a remote node, there is derived primitive `runAt` defined as:
 
 ```haskell
 runAt :: Loggable a => Node -> Cloud a -> Cloud a
@@ -682,7 +683,7 @@ atRemote something= do
 
 In that example  `teleport` is invoked two times; one translates the computation to the remote node, the other translates the result to the initial node again. The result is what we intended: the execution of `something` in the remote node and get the result back. 
 
-The two primitives `wormhole` and `teleport` allow using a single connection to migrate code. It can migrate back and forth at different places without breaking composability. This means that code that uses these two primitives is fully composable, for the first time in cloud computing!  
+The two primitives `wormhole` and `teleport` allow using a single connection to migrate code. It can migrate back and forth at different places without breaking composability reusing a single connection to this node across wormholes. This means that code that uses these two primitives is fully composable, for the first time in cloud computing!  
 
 But there is more, it is possible to perform streaming in both directions. More on that later.
 
@@ -696,9 +697,9 @@ local :: Loggable a => TransIO a -> Cloud a
 something= local <any TransIO expression>
 ```
 
-The name evokes the fact that once the computation is logged, `teleport` recovers the value of this computation in the remote node. More on that later. 
+The name evokes the fact that once the computation is logged, `teleport` recovers the value of this computation in the remote node. More on this later. 
 
-In the other side, for values that are not serializable, the Cloud monad can run it in the remote node too:
+There are values that are not serializable, the Cloud monad can run it in the remote node too:
 
 ```haskell
 onAll :: TransIO a -> Cloud a
