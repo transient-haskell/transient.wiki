@@ -1,16 +1,18 @@
-What you have below is the (almost) complete realization, using haskell and Transient, of the specification for an Automatic Teller Machine, following the written specification here:  
+What you have below is the (almost) complete realization, using the language haskell and the package [Transient](https://github.com/agocorona/transient/wiki/Transient-tutorial), for an Automatic Teller Machine, following the written requrements here:  
 
 http://www.math-cs.gordon.edu/courses/cs211/ATMExample/
 
-The specification were made originally to exemplify how to program it in Java following the standard workflow of OOP.
+The specification were made originally to exemplify how to make it in Java, following the standard workflow of Object Oriented Programming.
 
-This example demonstrate how it is possible to program at the user requirement level. The program follows closely the specifications and is clear enough to be understood by the client and the maintainers without the help of profuse documentation. Since the program derives directly from the specification and uses little more than the specification nomenclature, except in very low level details. 
+This example demonstrate how it is possible to program at the specification level. It follows closely the specification flow and the specification nomenclature and is clear enough to be understood by the client and the maintainers without the need of documentation.
 
-Compare this with the great quantity of files of code and documentation necessary for the design, implementation and documentation of the application that are necessary for his usage an maintenance.
+The program can be run in a server and a web browser or in a console with little modifications.
+
+Compare this with the great quantity of code and documentation necessary for the design, implementation and documentation of the application that are necessary for all the program lifecycle using an OOP language like Java.
 
 The full source code with the haskell headers are at: https://github.com/agocorona/transient/blob/master/examples/Atm.hs
 
-For a detailed discussion about why this implementation is so concise and close the specification see the iniital paragraphs of this:
+For a detailed discussion about why this implementation is so concise and close the specification and why this is impossible using conventional software techniques, see the iniital paragraphs of this:
 
 https://www.schoolofhaskell.com/user/agocorona/EDSL-for-hard-working-IT-programmers#the-problem--parallelization--concurrency-and-inversion-of-control
 
