@@ -10,7 +10,7 @@ The program can be run in a server and a web browser or in a console with little
 
 Compare this with the great quantity of code and documentation that are necessary for all the program lifecycle using an OOP language like Java (you can find them in the [above link](http://www.math-cs.gordon.edu/courses/cs211/ATMExample/))
 
-The full source code with the haskell headers are at: https://github.com/agocorona/transient/blob/master/examples/Atm.hs
+The source code with the haskell headers are at: https://github.com/agocorona/transient/blob/master/examples/Atm.hs
 
 For a detailed discussion about why this implementation is so concise and close the specification and why this is impossible using conventional software techniques, see the inital paragraphs of this:
 
