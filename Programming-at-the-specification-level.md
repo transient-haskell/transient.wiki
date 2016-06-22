@@ -1,4 +1,4 @@
-What you have below is the complete realization (except low level calls), using the language haskell and the package [Transient](https://github.com/agocorona/transient/wiki/Transient-tutorial), for an Automatic Teller Machine, following the written requrements here:  
+What you have below is the complete realization (except low level calls) for an Automatic Teller Machine, using the language haskell and the package [Transient](https://github.com/agocorona/transient/wiki/Transient-tutorial), following the written requrements here:  
 
 http://www.math-cs.gordon.edu/courses/cs211/ATMExample/
 
