@@ -8,6 +8,10 @@ My implementation demonstrates that it is possible to program at the specificati
 
 The program can be run in a server and a web browser or in a console with little modifications.
 
+The point is that each one of the inputs is asynchronous. `wlink` is a link in a web page (it could be a control in a GUI or a input in a console). The code look so simple that it is hard to realize it. Moreover the code of the example includes the code of the browser AND the server.
+
+In a usual programming you should rely on events and global state. or else, multithreading with inter-process communication. That is the point. Look at the document linked at the end.
+
 Compare this with the great quantity of code and documentation that are necessary for all the program lifecycle using an OOP language like Java (you can find them in the [above link](http://www.math-cs.gordon.edu/courses/cs211/ATMExample/))
 
 The source code with the haskell headers are at: https://github.com/agocorona/transient/blob/master/examples/Atm.hs
