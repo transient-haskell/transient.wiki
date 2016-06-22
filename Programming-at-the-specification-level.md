@@ -22,6 +22,8 @@ https://www.schoolofhaskell.com/user/agocorona/EDSL-for-hard-working-IT-programm
 
 There I advanced the problems and the solutions some time ago.
 
+Communications with the server in the low level primitives are not present, but it is quite straightforward using Transient and would not break the flow, but it would add additional complications in a conventional framework.
+
 The implementation of the ATM:
 
 ```haskell
