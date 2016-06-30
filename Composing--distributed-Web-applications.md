@@ -10,7 +10,7 @@ It also combines a third console application for adding nodes.
 
 The first is a  distributed map-reduce app that get a text input from the user, distribute it among the server nodes and count the frequencies of words. The other is a federated chat, with N server nodes. 
 
-Each one of these apps has his own Web interface, that appears as a widget in the composed application. Many web browsers can make use of it. It is a web application after all. 
+Each one of these apps has his own Web interface, that appears as a widget in the composed application. Many simultaneous users can make use of both widgets. It is a web application after all. 
 
 Each one of the two snippets including everything is about 20 lines of code.
 
