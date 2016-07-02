@@ -1315,7 +1315,7 @@ buttons= p "Different input elements:" ++> checkButton
        wraw $ fromStr " returns: " <> b (show rs)
 
     radio= do
-       r <- getRadio [fromStr v ++> setRadioActive v n | v <- ["red","green","blue"]]
+       r <- getRadio [fromStr v ++> setRadioActive v  | v <- ["red","green","blue"]]
 
        wraw $ fromStr " returns: " <> b ( show r )
 
