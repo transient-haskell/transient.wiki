@@ -921,14 +921,14 @@ Streaming Contention
 This ability to stream back and forth can be used by the receiver to control the sender.
 
 ```haskell
-do
+wormhole remotenode $ do
          op <-  startOrCancel
-         teleport          -- translates the computation to the server
+         teleport          -- translates the computation to remote node
          r <- local $ case op of
                    "start"  ->  killChilds >> waitEvents someSource
                    "cancel" ->  killChilds >> stop
 
-         teleport          -- back to the browser again
+         teleport          -- back to the original node again
          lliftIO $ print r
 
 
@@ -940,11 +940,13 @@ startOrCancel= local  $   (option "start"  "start")
 
 This program starts and stops a remote stream; When start is pressed,  `waitEvents someSource` is initiated. This forwards results to the calling node through the second teleport, and they are printed.
 
-An asynchronous primitive spawns sibling threads. When cancel is called, `killChilds` kills them. This is `wormhole` (it uses `parallel` to spawn threads), that includes everything that "start" initialized, so the streaming stop.
+An asynchronous primitive `waitEvents` spawns sibling threads. When canceled, `killChilds` kills them.
 
-Note that `killChilds` is also necessary in the start thread. Since each new start spawns a different `waitEvents`, the streaming would duplicate. 
+Note that `killChilds` is also necessary in the start thread. Since each new "start" event execute `teleport` and spawns a different `waitEvents`, so the streaming would duplicate if we do not stop the previous one.
 
-This same mechanism can be used to reduce or augment the frequency of the streaming. Transient is push based, so it need a way to send feedback to the sender and this is the way to do it.
+(There are more civilized ways to stop transient computations trough the use of Event vars)
+
+This same mechanism can be used to reduce or augment the frequency of the streaming. Transient is push based, so it need a way to send feedback to the sender and this is the way to do it. Instead of starting and stopping, a node can send messages upstream to reduce or augment the number of threads or increase the delay between messages.
 
 Mailboxes
 ---------
