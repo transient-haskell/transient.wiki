@@ -1314,21 +1314,21 @@ buttons= p "Different input elements:" ++> checkButton
                        ((setCheckBox False "Red"    <++ b "red")   `fire` OnClick)
                     <> ((setCheckBox False "Green"  <++ b "green") `fire` OnClick)
                     <> ((setCheckBox False "blue"   <++ b "blue")  `fire` OnClick))
-       wraw $ fromStr " returns: " <> b (show rs)
+       wraw $ fromString " returns: " <> b (show rs)
 
     radio= do
-       r <- getRadio [fromStr v ++> setRadioActive v  | v <- ["red","green","blue"]]
+       r <- getRadio [fromString v ++> setRadioActive v  | v <- ["red","green","blue"]]
 
-       wraw $ fromStr " returns: " <> b ( show r )
+       wraw $ fromString " returns: " <> b ( show r )
 
     select= do
-       r <- getSelect (   setOption "red"   (fromStr "red")  
+       r <- getSelect (   setOption "red"   (fromString "red")  
 
-                      <|> setOption "green" (fromStr "green")
-                      <|> setOption "blue"  (fromStr "blue"))
+                      <|> setOption "green" (fromString "green")
+                      <|> setOption "blue"  (fromString "blue"))
               `fire` OnClick
 
-       wraw $ fromStr " returns: " <> b ( show r )
+       wraw $ fromString " returns: " <> b ( show r )
  
 ```
 With slight differences, you can see it [running here](http://tryplayg.herokuapp.com/try/widgets.hs/edit) using the HPlay version for the Haste Haskell-to-Javascript compiler. The main difference is that the running example is a pure client side application, while this example is a full stack application. Also,  `getRadio` has been simplified and does not use lambda expressions.
