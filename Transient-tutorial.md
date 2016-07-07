@@ -289,6 +289,8 @@ waitEvents io = do
     return r
 ```
 
+Since asynchronicity in transient is not based on a data structure that must be passed on to finally wait for the result (a promise), transient is endlessly composable. Promises-based components can not be combined to create bigger units.
+
 Thread control
 --------------
 
