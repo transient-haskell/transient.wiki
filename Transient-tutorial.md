@@ -597,7 +597,7 @@ comp2= writeEVar var "hello"
 
 ```
 
-prints
+Would print:
 
 ```
    hello
@@ -605,11 +605,24 @@ prints
 ```
 `EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all the branches that are reading that EVar -with `readEVar`- are executed. 
 
-`newEVar` will create a new EVar.
+`newEVar` will create a new EVar. All the EVar continuations are executed in parallel, unless the parallelism is limited with a `threads N` prefix. 
 
-In previous releases, when all of them finished running, the code after `writeEVar` will run. Now, everything runs in parallel. This is closer to the the philosophy of Transient.
+For example, with 
 
-`cleanEVar` deletes all the subscriptors (readEVar's)  for this evar. So they will not be invoked  by `writeEVar` anymore.
+```haskell
+threads 1 $ readEVar ... 
+```
+the processing of the events will be sequential by each `readEVar`.
+
+`cleanEVar` deletes all the subscriptors (readEVar's)  for this EVar. So they will not be invoked  by `writeEVar` anymore.
+
+EVars use unbounded  channels provided by [Control.Concurrent.STM.TChan](https://hackage.haskell.org/package/stm-2.4.4.1/docs/Control-Concurrent-STM-TChan.html)
+
+To elimitate the magic on that, essentially `readEVar`  is:
+
+```haskell
+readEVar evar = parallel . atomically $  readTChan (channel evar)
+```
 
 Finalization
 ------------
