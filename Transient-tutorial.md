@@ -41,7 +41,7 @@ import Transient.Base
 
 main = keep $ do
     name <- input (const True) "What is your name? " :: TransIO String
-    forM [1..10 :: Int] $ \ n -> liftIO $ do
+    forM_ [1..10 :: Int] $ \ n -> liftIO $ do
         print name
         print n
 ```
@@ -65,8 +65,7 @@ import Transient.Base
 import Transient.Indetermism
 
 main = keep $ do
-    liftIO $ putStrLn "What is your name?"
-    name <- input (const True) :: TransIO String
+    name <- input (const True) "What is your name? " :: TransIO String
     n <- choose' [1..10 ::Int] 
     liftIO $ do
         print name
