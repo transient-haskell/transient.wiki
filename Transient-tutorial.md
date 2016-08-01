@@ -17,12 +17,12 @@ Consider this program, written in Haskell:
 
 
 ```haskell
-import Control.Monad (forM)
+import Control.Monad (forM_)
 
 main = do
     putStrLn "What is your name?"
     name <- getLine
-    forM [1..10 :: Int] $ \ n -> do
+    forM_ [1..10 :: Int] $ \ n -> do
         print name
         print n
 ```
