@@ -35,12 +35,12 @@ Let's look at how this program should be with the Transient monad:
 
 
 ```haskell
-import Control.Monad (forM)
+import Control.Monad (forM_)
+import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 
 main = keep $ do
-    liftIO $ putStrLn "What is your name?"
-    name <- input (const True) :: TransIO String
+    name <- input (const True) "What is your name? " :: TransIO String
     forM [1..10 :: Int] $ \ n -> liftIO $ do
         print name
         print n
