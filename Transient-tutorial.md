@@ -861,8 +861,11 @@ This program returns "hello" from the local node and "world" from the remote one
 
 Clustered operations
 --------------------
+a cluster is the list of nodes that a node may know.
 
-There is a generalization of the line that uses <> to compose two nodes.
+`connect'` mix two clusters: the cluster one where the node is (that may be itself only) and the cluster where the other  node is. So `connect'` is the way to make grow a cluster of nodes.
+
+Currently, once a node detect a failed connection, it deletes the node from his list of nodes. 
 
 If we ask for the nodes, run the same operation in all of them and sum up the results then we have `mclustered`:
 
@@ -873,7 +876,7 @@ mclustered proc=  do
      foldr (<>) mempty $ map (\node -> runAt node proc) nodes  
 ```
 
-it is like the composition that generates "hello world" but with an arbitrary number of nodes.
+it is like the composition that generates "hello world" above but with an arbitrary number of nodes.
 
 All the executions in the different nodes are performed in parallel.
 
@@ -1083,6 +1086,7 @@ The above example is available at [DistrbDataSets.hs](https://github.com/agocoro
 
 It uses a number of simulated nodes to calculate the frequency of words in a long text.
 
+
 Transient in the Web Browser
 ----------------------------
 transient nodes running in a Web browser are fully functional, and they can run the same primitives. This is thanks to the completeness of the GHCJS compiler.
@@ -1098,38 +1102,45 @@ One way to initialize a server node that accepts deliver browser nodes and allow
 ```haskell
   simpleWebApp port app
 ```
-`app` is the  Could expression with `wormholes`, `teleports` etc.
+`app` is the  `Cloud` expression with `wormholes`, `teleports` etc.
 
 simpleWebApp relies on cloud primitives:
 
 ```haskel
-simpleWebApp :: Integer -> Cloud x -> IO ()
-simpleWebApp port app=  do
-    serverNode  <- getWebServerNode port
 
-    let  mynode    = if isBrowserInstance
-                       then createWebNode
-                       else serverNode
+simpleWebApp :: Integer -> Cloud () -> IO ()
+simpleWebApp port app = do
+   node <- createNode "localhost" port
+   keep $ initWebApp node app
 
-    runCloudIO $ do
-          listen mynode
-          setData serverNode
-          app
-    return ()
+
+initWebApp :: Node -> Cloud () -> TransIO ()
+initWebApp node app=  do
+    conn <- defConnection
+    setData  conn{myNode = node}
+    serverNode  <-   getWebServerNode  :: TransIO Node
+
+    mynode <- if isBrowserInstance
+                    then liftIO $ createWebNode
+                    else return serverNode
+
+    runCloud $ do
+        listen mynode <|> return()
+        wormhole serverNode app 
+        return ()
+    
 ```
-getWebServerNode use JavaScript tricks to obtain the server node. Then it detects if it is running as server or as browser (since both the server and each node run the same code). Then, in the Cloud monad, listen is called, the server node is stored in the state and the application `app` is executed.
+getWebServerNode use JavaScript tricks to obtain the server node. Then it detects if it is running as server or as browser (since both the server and each node run the same code). Then, in the Cloud monad, listen is called, the the browser node connect with the server trough a `wormhole` and the user application is executed in this context.
 
-After `simpleWebApp`has been called, how is the server invoked? We get the server node with `getSData` and `runAt`.
+`simpleWebApp` is executed by the server and the clients, but in the server, all the DOM primites are equated to `stop` so the server stop executing as soon as it detect DOM code.
 
-But there is a primitive, `atServer`, for it:
+`onBrowser` prohibits the server to execute the code after it. Since this `simpleWebApp` is executed both in the server and the client, this precludes the server to continue. However the server will execute teleportations. 
+
+since there is a wormhole between client and server, then `teleport` can be used to move computations back and forth:
+
+within a wormhole `atRemote` if invoked from the server or browser, run the computation in the other node:
 
 ```haskell
-atServer :: Loggable a => Cloud a -> Cloud a
-atServer proc= do
-     server <- onAll getSData <|> error "atServer: server not set"
-     wormhole server $ atRemote proc
-
--- | if invoked from the server or browser, run the computation in the other node  (need to be in a wormhole)
 atRemote proc= do
      teleport
      r <- proc
@@ -1137,22 +1148,77 @@ atRemote proc= do
      return r
 ```
 
-`atRemote` can be used either from the browser to call the server or the other way around. In `atServer`, it is used to invoque the server, but this is an example where the server invokes the browser, so it is possible to create applications controlled by the server:
+`atRemote` can be used either from the browser to call the server or the other way around. It is possible to create applications controlled by the server:
 
 ```haskell
 do
-  server <- onAll getSData <|> error "server not set, previously, set serverNode"
-  wormhole server
   teleport -- now we are on the server
   ....
   r <- atRemote  displayAndInputSomething   -- do something in the browser
-  doOtherThings r   --- we follow in the server
+  doOtherThings r   --- we follow in the server. The server is the master
   ....
+  teleport  -- now we are in the client
+  ....  -- here the browser is master and executes the logic
 ``` 
 
 The computation start in the browser, that act initially as master, but `teleport` can change this at any moment.
 
-In the browser, `listen === return()`  so listen in the browser does nothing and continues the execution, that is why it is the master. The communication between browser and server is via WebSockets, that have no `listen`. But the server can invoke the browser with `atRemote` *once* the connection has been initiated by the browser and control has been given with `teleport`.
+Recommended for node initialization:
+-----------------------------------
+`initNode` is even a simpler way to initialize any node, either a pure transent node with or without web application. And is the recommended way to do it:
+
+```haskell
+initNode :: Cloud () -> TransIO ()
+initNode app= do
+   node <- getNodeParams
+   initWebApp node  app
+  where
+  getNodeParams :: TransIO Node
+  getNodeParams =
+      if isBrowserInstance then  liftIO createWebNode else do
+          oneThread $ option "start" "re/start node"
+          host <- input (const True) "hostname of this node (must be reachable): "
+          port <- input (const True) "port to listen? "
+          liftIO $ createNode host port
+```
+
+It asks for the hostname and the port in the command line. Then it initializes the node and the possible web clients if the program is compiled to Javascript.
+
+Look at this program:
+
+```haskell
+  main= keep $ initNode $ onBrowser webapp <|> onServer inputNodes
+```
+
+`onBrowser` and `onServer`  tell the program to continue executing the code exclusively in browser and server instance respectively, but the other node can execute teleportations.
+
+`inputNodes` allows the connection of other server nodes.
+
+```haskell
+inputNodes= do
+   onServer $ do
+          local $ option "add"  "add a new node at any moment"
+          host <- local $ do
+                    r <- input (const True) "Host to connect to: (none): "
+                    if r ==  "" then stop else return r
+
+          port <-  local $ input (const True) "port?"
+
+          connectit <- local $ input (\x -> x=="y" || x== "n") "connect to get his list of nodes?"
+          nnode <- localIO $ createNode host port
+          if connectit== "y" then connect'  nnode
+                             else local $ addNodes [nnode]
+   empty
+```
+
+It asks for nodes and optionally `connect'` then.
+
+
+Fot the above main program. the parameters can be given interactively or in the command line:
+
+     myProgram -p start/myserver/2001/add/otherserver/2000/y
+
+it initializes the node as myserver:2001 y se connecta al cluster de otherserver:2000  
 
 Web Programming: HPlayground
 ----------------------------
@@ -1161,17 +1227,15 @@ Transient computations can create reactive widgets in the browser using HPlaygro
 
 HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this onlide IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can run full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications.
 
+A widget can have browser and Server code, and being fully composable at the same time. A full-stack "widget" may be a complete application. It can utilize distributed computing and map-reduce. And it will will be ever composable. 
 
-A widget can have browser and Server code, and being fully composable at the same time. A full-stack "widget" may be a complete application. It can utilize distributed computing and map-reduce operations. And it is composable. 
-
-This is a simple example of a web application that asks for your name, sends it to the server, where it is displayed and a message is returned:
+This is a simple example of a web application that asks for your name, sends it to the server, where it is displayed and a message is returned to the browser:
 
 ```haskell
 main= simpleWebApp 8080 app
 
 app= do
    local . render $ rawHtml $  p "In this example you enter your name and the server will salute you"
-               
    name <- local . render $ inputString (Just "enter your name") `fire` OnKeyUp
              <++ br                                        -- new line
 
@@ -1181,36 +1245,36 @@ app= do
                       p " returned"
                       h2 r
 ```
-The program works as follows: `simpleWebApp` initialize the server node as well as any browser node that connects to it. It includes a `listen`invocation that, in the server, watch both for requests from other nodes (as usual), but also watch for HTTP requests from Web browsers browsers and also watch for websocket requests. Transient has his own web server, made using `parallel` primitives and parsing, implemented also within the transient monad. 
+The program works as follows: `simpleWebApp` initialize the server node as well as any browser node that connects to it. It includes a `listen`invocation that, in the server, watch both for requests from other nodes (as usual), but also watch for HTTP requests from Web browsers and also watch for websocket requests. Transient has his own web server, made using `parallel` primitives and parsing, implemented also within the transient monad. 
 
-Once an HTTP request arrives from a browser, the node send the HTML+Javascript produced by the GHCJS compiler. This code configures a transient node in the browser, that issue a webSocket connection. This connection will trasport back and forth all the communication between server and browsers. 
+Once an HTTP request arrives from a browser, the node send the HTML+Javascript produced by the GHCJS compiler. This code configures a transient node in the browser, that issue a webSocket connection. This connection will `trasport back and forth all the communications between server and browsers. 
 
-All of this happens within the `simpleWebApp` primitive. There are some elements of simpleWebApp that may change in the future.
+All of this happens within the `simpleWebApp` primitive. 
 
-Then, the programmer-defined flow is executed. First, a message explaining the program is displayed in a paragraph.
+The user program has a message first, that is displayed in a paragraph in the browser.
 
-Then, there is an input box. It sends the content to the server each time that you release one key. Each time you change the input, the server prints your name in the server console. The server returns a new message to the browser, which is printed with H2 formatting.
+Then, there is an input box. It sends the content to the server each time you release one key. Each time you change the input, the server prints your name in the server console. The server returns a new message to the browser, which is printed with H2 formatting.
 
-It is a Cloud computation in the Cloud monad as always, but this time something is rendered in the browser. `render` is the primitive that display HTML DOM elements. When a `render` statement is executed, it first deletes all content generated by this statement and all the subsequent ones, and then it redraw this branch. So an event produced by a Dynamic HTML event or by communications or wathever will redraw the subbranch where the event happens, but it does not modify the rest of the rendering. 
+It is a Cloud computation in the Cloud monad as always, but this time something is rendered in the browser. `render` is the primitive that display HTML DOM elements. When a `render` statement is executed, it first deletes all content generated by this statement and all the subsequent ones, and then it redraw this branch. So an event produced by a Dynamic HTML event or by communications or whatever will redraw the sub-branch where the event happens, but it does not modify the rest of the rendering. 
 
 In this case, the `atRemote` return a new result, so `render` delete the previous one and display it.
 
 As ever, the good news is that this snippet, that runs code in the browser and the server, can be combined with any other. To see this and other two examples together,  look at the [webapp example](https://github.com/agocorona/transient-universe/blob/master/examples/webapp.hs).
 
-`atRemote` is the one defined above in the paragraph about cloud computing. The communication browser-server uses the same cloud primitives, but this time webSockets are used instead of sockets. As a consequence, only the browser can initiate the communication, but once this is done with `simpleWebApp` the server or the browser can control the execution. All depends on which nodes has the control, and this is stablished with `teleport`. 
+`atRemote` is the one defined above in the paragraph about cloud computing. The communication browser-server uses the cloud primitives. This time webSockets are used instead of sockets. As a consequence, only the browser can initiate the communication, but once this is done with `simpleWebApp`, the server or the browser can control the execution. All depends on which nodes has the control, and this is established with `teleport`. See the previous section.
 
 Initially the control is for the browser as in the case of the above program. But this schema:
 
 ``` haskell
    teleport     -- transfer control to the server
    -- control is now in the server
-   r <- atRemote  $ something        -- something is excuted in the browser
+   r <- atRemote  $ something        -- something is executed in the browser
    -- back running in the server again  
 ```
 
 Is the schema for having programs controlled by the server, instead of the browser.
 
-Since  atRemote is like a sandwich of teleports with something to do in the middle, if the middle return more than one result then we have remote streaming. this can be used to do implicit websocket streaming.
+Since  atRemote is like a sandwich of teleports with some Transient computation to do in the middle, that can return zero, one or more than one result. In the latter case we have remote streaming. this can be used to do implicit websocket streaming.
 
 This snippet stream the Fibonacci numbers from the server to the browser:
 
@@ -1230,7 +1294,6 @@ demo= do
 
    r <-  atRemote $ do
                let fibs= 0 : 1 : zipWith (+) fibs (tail fibs) :: [Int]  -- fibonacci numb. definition
-
                r <- local  . threads 1 . choose $ take 10 fibs
                lliftIO $ print r
                lliftIO $ threadDelay 1000000
@@ -1242,7 +1305,7 @@ fs= fromString
 ```
 HTML rendering
 ==============
-In this code, `atRemote` block has a non-deterministic primitive, `choose` that produces the ten first Fibonacci numbers. As you saw under the paragraph "thread control", the `threads 1` and the `threadDelay 1000000` modifies the `choose` block to stream a number each second.
+In this code, the `atRemote` computation has a non-deterministic primitive, `choose` that produces the ten first Fibonacci numbers. As you saw under the paragraph "thread control", the `threads 1` and the `threadDelay 1000000` modifies the `choose` block to return a number each second.
 
 Since this code is after the first teleport, that gives control to the server, and before the second one (they are implicit in `atRemote`)  it executes in the server and the result is streamed to the browser. This is done in the last line. 
 
@@ -1259,12 +1322,14 @@ Observe that the `rawHtml` block accept a sublanguage for HTML-DOM creation in t
 
 Browser Events
 ==============
-Elements like `inputString` and `wlink`are "active". This means that they may return values when an event happens inside the element. They are in the TransIO monad.
+Elements like `inputString` and `wlink`are "active". This means that they may return values when an event happens inside the element. They are in the `Widget` monad. This is the TransIO monad with slight variations for handling the <*> operator. The main purpose of the Widget monad is to make the programmer aware that widgets should be rendered explicitly with `render`:
+
+render :: Widget a -> TransIO a
 
 ```
-wlink :: (Show a, Typeable a) => a -> Perch -> TransIO a
+wlink :: (Show a, Typeable a) => a -> Perch -> Widget a
 
-inputString  :: Maybe String -> TransIO String
+inputString  :: Maybe String -> Widget String
 
 ```
 `wlink` renders an HTML link and return the value of the first parameter. `inputString` is an input field that may accept an string as initial value and return the string edited.
@@ -1292,7 +1357,7 @@ But this is beyond the scope of this introduction.
 Events can be added to arbitrary raw HTML code with `pass`:
 
 ```haskell
-    evdata <- p "hello"  `pass`  OnDblClick
+    evdata <-  render $ p "hello"  `pass`  OnDblClick
     nextStatement evdata
 ```
 pass will return the event data when the event occurs within the "hello" paragraph.
@@ -1307,42 +1372,44 @@ data EventData= EventData{ evName :: JSString, evData :: Dynamic} deriving (Show
 
 Input elements
 ==============
-An example using the main input elements running:
+An example using the main input elements running contained in the file [widgets.hs](https://github.com/agocorona/transient-universe/blob/8060fc29561ad0681e585d7fd68bced5f3ff0bba/examples/widgets.hs)
 
 ```haskell
-main= simpleWebApp 8080 $ buttons <|> linksample
-
-linksample= do
-      r <- br ++> wlink "Hi!" (toElem "This link say Hi!")`fire` OnClick 
-      rawHtml . b  $ " returns "++ r
-
-buttons= p "Different input elements:" ++> checkButton
-                                       **> br ++> br
-                                       ++> radio
-                                       **> br ++> br
-                                       ++> select
-                                       <++ br
+main= simpleWebApp 8081 $ onBrowser $ local $   buttons  <|> linksample
     where
+    linksample= do
+          r <-  render $ br ++> br ++> wlink "Hi!" (toElem "This link say Hi!")`fire` OnClick
+          render $ rawHtml . b  $ " returns "++ r
+
+    buttons :: TransIO ()
+    buttons= do
+           render . rawHtml $ p "Different input elements:"
+           radio <|> checkButton  <|> select
+
+    checkButton :: TransIO ()
     checkButton=do
-       rs <- getCheckBoxes(
-                       ((setCheckBox False "Red"    <++ b "red")   `fire` OnClick)
-                    <> ((setCheckBox False "Green"  <++ b "green") `fire` OnClick)
-                    <> ((setCheckBox False "blue"   <++ b "blue")  `fire` OnClick))
-       wraw $ fromString " returns: " <> b (show rs)
+           rs <- render $  br ++> br ++>  getCheckBoxes(
+                           ((setCheckBox False "Red"    <++ b "red")   `fire` OnClick)
+                        <> ((setCheckBox False "Green"  <++ b "green") `fire` OnClick)
+                        <> ((setCheckBox False "blue"   <++ b "blue")  `fire` OnClick))
+           render $ rawHtml $ fromString " returns: " <> b (show rs)
 
+    radio :: TransIO ()
     radio= do
-       r <- getRadio [fromString v ++> setRadioActive v  | v <- ["red","green","blue"]]
+           r <- render $ getRadio [fromString v ++> setRadioActive v
+                         | v <- ["red","green","blue"]]
 
-       wraw $ fromString " returns: " <> b ( show r )
+           render $ rawHtml $ fromString " returns: " <> b ( show r )
 
+    select :: TransIO ()
     select= do
-       r <- getSelect (   setOption "red"   (fromString "red")  
+           r <- render $ br ++> br ++> getSelect
+                          (   setOption "red"   (fromString "red")
+                          <|> setOption "green" (fromString "green")
+                          <|> setOption "blue"  (fromString "blue"))
+                  `fire` OnClick
 
-                      <|> setOption "green" (fromString "green")
-                      <|> setOption "blue"  (fromString "blue"))
-              `fire` OnClick
-
-       wraw $ fromString " returns: " <> b ( show r )
+           render $ rawHtml $ fromString " returns: " <> b ( show r )
  
 ```
 With slight differences, you can see it [running here](http://tryplayg.herokuapp.com/try/widgets.hs/edit) using the HPlay version for the Haste Haskell-to-Javascript compiler. The main difference is that the running example is a pure client side application, while this example is a full stack application. Also,  `getRadio` has been simplified and does not use lambda expressions.
