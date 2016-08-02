@@ -442,7 +442,7 @@ This program uses `option` and input to read the command line. Since these primi
 Programmer defined State
 ------------------------
 
-You can define your own data types, store them  using `setSData` and read them later using `getSData`. Session state is handled like the state in a state monad, but you can store and retrieve as many kinds of data as you like. The session data management uses the type of the data to discriminate among them. But the semantic is the same. This means that if you add or update some session data, the change is available for the next sentences in the execution, but not in the previous ones.
+You can define your own data types, store them  using `setData` and read them later using `getSData`. Session state is handled like the state in a state monad, but you can store and retrieve as many kinds of data as you like. The session data management uses the type of the data to discriminate among them. But the semantic is the same. This means that if you add or update some session data, the change is available for the next sentences in the execution, but not in the previous ones.
 
 ```haskell
 
@@ -452,7 +452,7 @@ import Data.Typeable
 data Person = Person{name :: String, age :: Int} deriving Typeable
 
 main= keep $ do
-     setSData $ Person "Alberto"  55
+     setData $ Person "Alberto"  55
      processPerson
 
 processPerson= do
@@ -490,7 +490,7 @@ getSData <|>  return p
 This other does the same than above, but sets the session data for that type:
 
 ```haskell
-getSData <|> (setSData p >> return p)
+getSData <|> (setData p >> return p)
 ```
 This one produces an error if the data is not available:
 
@@ -1416,22 +1416,22 @@ With slight differences, you can see it [running here](http://tryplayg.herokuapp
 
 Wait.. What all these operators means?  You should know about the standard Haskell operators `$` `<|>`, `<>`.  But `++>` and `**>` are new.  
 
-`++>` simply add perch rendering to active elements in the TransIO monad, for example, links and input boxes. it should be read as "add this HTML to the next element". 
+`++>` simply add perch rendering to active elements in the Widget monad, for example, links and input boxes. it should be read as "add this HTML to the next element". 
 
 ``` haskell
-(++>) :: Perch -> TransIO a -> TransIO a
-(<++) :: TransIO a -> Perch -> TransIO a
+(++>) :: Perch -> Widget a -> Widget a
+(<++) :: Widget a -> Perch -> Widget a
 ```
 
-`**>` append a TransIO active element to another and return the latter.  `<**`  does the same but return the first.
+`**>` append a Widget element to another and return the latter.  `<**`  does the same but return the first one.
 
 There is also `<<<` that encloses an active element within a "container" perch tag:
 
 ```haskell
-(<<<) :: (Perch -> Perch) -> TransIO a  -> TransIO a
+(<<<) :: (Perch -> Perch) -> Widget a  -> Widget a
 ```
 ``` haskell
-   r <- div <<< (inputString ..... <|> wlink ...)
+   r <- render $ div <<< (inputString ..... <|> wlink ...)
    dosomething r
 ```
 
