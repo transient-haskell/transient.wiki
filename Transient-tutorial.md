@@ -297,8 +297,7 @@ Thread control
 
 ```haskell
 main = keep $ do
-    liftIO $ putStrLn "What is your name?"
-    name <- input (const True) :: TransIO String
+    name <- input (const True) "What is your name?" :: TransIO String
     n <- threads 2 $ choose [1..10 ::Int] 
     liftIO $ do
         threadDelay 1000000
@@ -419,7 +418,7 @@ It displays five integer options to choose from.
 when `input` is invoked, it ask for an expression until it validates, but once it is validated, it does not ask again.
 
 ```haskell
-input :: (Typeable a, Read a) => (a -> Bool) -> TransIO a
+input :: (Typeable a, Read a) => (a -> Bool) -> String -> TransIO a
 ```
 As any transient primitive, it is not blocking. While input is running the  `option`s are active and watching, so you can interrupt the current branch by activating an `option`.
 
