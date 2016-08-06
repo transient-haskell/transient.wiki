@@ -1227,6 +1227,8 @@ Transient computations can create reactive widgets in the browser using HPlaygro
 
 HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this onlide IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can run full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications.
 
+See [This issue](https://github.com/agocorona/ghcjs-hplay/issues/9) for how to transform a client side Hplayground application to a full stack ghcjs-hplay application.
+
 A widget can have browser and Server code, and being fully composable at the same time. A full-stack "widget" may be a complete application. It can utilize distributed computing and map-reduce. And it will will be ever composable. 
 
 This is a simple example of a web application that asks for your name, sends it to the server, where it is displayed and a message is returned to the browser:
@@ -1412,7 +1414,7 @@ main= simpleWebApp 8081 $ onBrowser $ local $   buttons  <|> linksample
            render $ rawHtml $ fromString " returns: " <> b ( show r )
  
 ```
-With slight differences, you can see it [running here](http://tryplayg.herokuapp.com/try/widgets.hs/edit) using the HPlay version for the Haste Haskell-to-Javascript compiler. The main difference is that the running example is a pure client side application, while this example is a full stack application. Also,  `getRadio` has been simplified and does not use lambda expressions.
+With slight differences, you can see it [running here](http://tryplayg.herokuapp.com/try/widgets.hs/edit) using the HPlay version for the Haste Haskell-to-Javascript compiler. The main difference is that the running example is a pure client side application, while this example is a full stack application. Also,  `getRadio` has been simplified and does not use lambda expressions. See [This issue](https://github.com/agocorona/ghcjs-hplay/issues/9) for how to transform a client side Hplayground application to a full stack ghcjs-hplay application.
 
 Wait.. What all these operators means?  You should know about the standard Haskell operators `$` `<|>`, `<>`.  But `++>` and `**>` are new.  
 
