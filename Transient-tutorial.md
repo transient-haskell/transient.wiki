@@ -538,6 +538,94 @@ This assures that the remote code has the user data. In the first case, it is a 
 
 Backtracking
 ------------
+using backtracking for Undoing actions was one of the first effects that I programmed in Transient, and I gave not much attention since then. I did not realized how good and general it is until you need it. 
+
+Imagine that you do make a reservation, open a file, update a database or whatever you need to do before doing another action, but this action either fails or it is not finally performed. Imagine that there is not one but n actions of this kind that you must undo, since step n+1 is aborted by wathever reason internal or external to the program. Then is when the powerful mechanism of transient backtracking can be used.
+
+Backtracking in Transient is within monadic code.  The example below ilustrate a typical problem: a product is reserved, then a second database is update, and then, the payment is performed. But the payment fail. Then it executes `undo`. this initiates backtracking. This execute the `onUndo` sections of the previous sentences in reverse order. first, the database update is undone, and second, the product is un-reserved.
+
+```haskell
+
+
+transaction= do
+       productNavigation
+       reserve
+       updateDB
+       payment
+
+
+       liftIO $ print "done!"
+
+productNavigation = liftIO $ putStrLn "product navigation"
+
+reserve= liftIO (putStrLn "product reserved,added to cart")
+                 `onUndo` liftIO (putStrLn "product un-reserved")
+
+updateDB=  liftIO  (putStrLn "update other database necesary for the reservation")
+                 `onUndo` liftIO (putStrLn "database update undone")
+
+payment = do
+           liftIO $ putStrLn "Payment failed"
+           undo
+
+
+```
+
+The execution of further undoing actions can be stopped in any undoing action if it calls `backCut`. This would stop backtracking and would finish execution.  `retry` would stop backtracking and would resume execution forward from that backtracking point on.
+
+This has application not only for undoing IO actions but also for freeing resources at finalization, or it can emulate a generalized form of exception management. 
+
+In the las version `undo`, `onUndo`, `retry` and `undoCut` have a generalized form which receive and additional parameter of a programmer-defined type: these generalizations are called `onBack`, `back`, `forward`, `backCut` respectively.  
+
+By managing different parameter types it is possible to manage different kinds of backtracking and the `onBack` method can be informed about the  reason of the backtracking action.
+
+in the last version, undo actions use the () type:
+
+```haskell
+x `onUndo` y= x `onBack` () y
+undo= back ()
+retry = forward ()
+```
+
+Finalization
+------------
+finalization is now built over backtracking instead of `EVars`.
+
+There is an special type of backtracking  triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called.
+
+```haskell
+type FinishReason= Maybe SomeException
+
+finish :: FinishReason -> TransIO ()
+finish x= back x
+```
+
+`finish` is used internally by transient to release resources. You can invoke it to finalize computations and free your own resources too with "onFinish". 
+
+Unless you create a new and isolated finish event with `initFinish` your finalization logic will be called when the communication is finalized normally or anormally (A parameter of type `FinishReason` carries out the finalization condition). 
+
+When `initFinish` is called, any finish events will not bubble up beyond that, so the above `onFinish` will not be executed. So you can reuse  the finalization mechanism as much as you like for local treatments.
+
+``` Haskell
+
+initFinish= backCut (Nothing :: FinishReason)
+
+onFinish :: (FinishReason ->TransIO ()) -> TransIO ()
+
+```
+`finish` can be called normally or with some Exception as parameter. In the future `FinishReason` will be a Either value to allow different kinds of finalizations. But it is better not to over-enginneer things.
+
+``` haskell
+do
+  onFinish $ \mx -> liftIO $ print "finish called, reason: " ++ show mx
+  doSomething
+  finish Nothing
+```
+the above program print the message:
+
+    finish called, reason: Nothing
+
+`finish` invoke any other  `onFinish` registered previously in reverse order. To isolate it, call `initFinish` before `onFinish` 
 
 Multi-threaded non-determinism
 -----------------------------
@@ -622,41 +710,7 @@ To elimitate the magic on that, essentially `readEVar`  is:
 readEVar evar = parallel . atomically $  readTChan (channel evar)
 ```
 
-Finalization
-------------
 
-There is an special EVar, that is keep in the TransIO state, triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called.
-
-`finish` and `onFinish` will create the EVar if it has not been created already. 
-
-The finish EVar is created and stored in the state. It is share by all threads that share a communication. When the commmunication is lost, the finish EVar is called.
-
-`finish` is used internally by transient to release resources. You can invoke it to finalize computations and free your own resources too with "onFinish". 
-
-Unless you create a new and isolated finish event with `initFinish` your finalization logic will be called when the communication is finalized normally or anormally (A parameter carries out the finalization condition). 
-
-When `initFinish` is called, any finish events will not bubble up beyond that, so the above `onFinish` will not be executed. So you can reuse  the finalization mechanism as much as you like for local treatments.
-
-``` Haskell
-data Finish= Finish (EVar FinishReason)
-
-initFinish :: TransIO Finish
-
-type FinishReason= Maybe SomeException
-
-onFinish :: (FinishReason ->TransIO ()) -> TransIO ()
-
-finish :: FinishReason -> TransIO ()
-```
-`finish` can be called normally or with some Exception as parameter. In the future `FinishReason` will be a Either value to allow different kinds of finalizations. But it is better not to over-enginneer things.
-
-``` haskell
-do
-  onFinish $ \mx -> liftIO $ print "finish called, reason:" ++ show mx
-  doSomething
-  finish Nothing
-```
-the above finish could invoke also other  finalizations registered previously. To isolate it, call `initFinish` before `onFinish` 
 
 Logging and recovery
 --------------------
