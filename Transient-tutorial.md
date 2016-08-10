@@ -290,6 +290,8 @@ waitEvents io = do
 
 Since asynchronicity in transient is not based on a data structure that must be passed on to finally wait for the result (a promise), transient is endlessly composable. Promises-based components can not be combined to create bigger units.
 
+To summarize: when called, a transient component can return zero or more responses in different threads that continue the execution after the call. But also can reuse a single thread for many responses. This can be controlled with thread primitives.
+
 Thread control
 --------------
 
