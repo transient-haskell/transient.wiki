@@ -1,9 +1,9 @@
-Until now, to run a distributed transient program it was necessary to distribute manually the same copy of the program, compiled for the architecture of the node. 
+Until now, to run a distributed transient program it was necessary to distribute manually the same copy of the program, compiled for the architecture of the node, then `connect` each program to the cloud. 
 
 The distributed program follows a single monadic expression that execute the whole distributed program. This is great for composability, maintainability and readability. But it has two disadvantages: 
 
-  - It is necessary to distribute the executable manually and 
-  - The program must be almost identical in all nodes, or at least must have the same closure variables, that are shared in the log (it can even be written in different languages, theoretically)
+  - It is necessary to distribute the executable, execute and connect manually and 
+  - The program must be almost identical in all nodes, or at least must have the same closure variables which are shared in the log (it can even be written in different languages, theoretically)
 
 These two problems are eliminated with transient services. Services can be executed remotely on demand at runtime by a monitor. This means that if a program being executed need a service, the cloud will be asked for a suitable node that would install it from sources in a git repository if necessary, so the application will continue his execution.
 
