@@ -536,6 +536,11 @@ do
 
 This assures that the remote code has the user data. In the first case, it is a normal variable. In the second one, it stays as an state variable. 
 
+De-inverting callbacks
+----------------------
+With the `react` primitive
+
+
 Backtracking
 ------------
 using backtracking for Undoing actions was one of the first effects that I programmed in Transient, and I gave not much attention since then. I did not realized how good and general it is until you need it. 
