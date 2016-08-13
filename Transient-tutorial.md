@@ -157,6 +157,7 @@ Let's see what the difference with this other expression is:
 ```haskell
 import Transient.Base
 import Control.Concurrent
+import Control.Applicative ((<|>))
 
 main = keep $ do
     th <- liftIO myThreadId                                   -- thread 89
@@ -178,6 +179,7 @@ But if we suppress the second async (and put `liftIO`, which has the same type):
 ```haskell
 import Transient.Base
 import Control.Concurrent
+import Control.Applicative ((<|>))
 
 main = keep $ do
    th <- liftIO myThreadId                              -- thread 91
