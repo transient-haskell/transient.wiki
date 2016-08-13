@@ -222,7 +222,7 @@ main = keep $
     do liftIO $ print "hello"
        stop
        liftIO $ print "world"
-    <|> liftIO $ print "another world"
+    <|> (liftIO $ print "another world")
 ```
 
 prints 
