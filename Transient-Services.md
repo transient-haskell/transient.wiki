@@ -20,3 +20,14 @@ So transient services permits to split an application in independent distributed
 Currently this functionality is under development.
 
 (*Note: A REST service with webhooks can be transformed as a transient service by inverting the callback using [`react`](http://hackage.haskell.org/package/transient-0.4.2/docs/Transient-Base.html#v:react).
+
+The main primitive is callService:
+
+```haskell
+callService:: (Loggable a, Loggable b) => String -> Service -> a  -> Cloud b
+callService ident service params 
+
+`Service` contains the git repository and executable. If this service is running in a know node, it will invoke it. If it is not, It will ask the monitor service (a service in the local machine at a well known port)  to install it or to ask the monitor of other node to do it. This depends on the permissions of the node and the `ident` string. This is a temporal key that must match. It is intended for open cloud environments where people can create ad-hoc clouds weakly coupled.
+
+Successive invocations of the same service can be responded by the service at different locations.
+```
