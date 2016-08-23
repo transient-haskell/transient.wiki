@@ -108,7 +108,7 @@ main = keep $ do
     print r
 ```
 
-`async` stops the initial thread and spawns another that runs the computation given as its parameter. Then, it continues with the rest of the computation. The great advantage of `async` is that it is composable:
+`async` stops the initial thread and spawns another that runs what is after it. This includes his parameter (an IO computation) and continues with the rest of the computation. The great advantage of `async` is that it is composable:
 
 ```haskell
 import Transient.Base
@@ -122,13 +122,13 @@ main = keep $ do                                                 -- thread 1
 
 prints `("hello","world")` .
 
-The operators `<$>` and `<*>` are standard in Haskell and are called loosely "applicative" operators. 
+The operators `<$>` and `<*>` are standard in Haskell. THey are loosely called "applicative" operators. 
 the `(,)` compose two operands and generate a 2-tuple. To give a simpler example:
 
 ``` haskell
-(+) <$> return 2 <*> return 2 === return 4
+(+) <$> return 2 <*> return 2                              === return 4
 ```
-since `return 2` is `2` within a monad constructor,  it can not be summed to itself with `(+)` directly, and this is the purpose of applicative operators: to permit it. 
+since `return 2` is `2` within a monad constructor,  it can not be summed to itself with `(+)` directly, and this is the purpose of applicative operators: to allow it. 
 
 This is an example of how transient can express concurrency in a composable way.
 
