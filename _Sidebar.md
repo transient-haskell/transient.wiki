@@ -1,4 +1,4 @@
-Tutorial
+Tutorial content
 ========
 [Intro](https://github.com/agocorona/transient/wiki/Transient-tutorial)
 | [Asynchronous primitives](https://github.com/agocorona/transient/wiki/Transient-tutorial#asynchronous-primitives)
