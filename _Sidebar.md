@@ -7,7 +7,7 @@ Tutorial
 | [Command-line parameters](https://github.com/agocorona/transient/wiki/Transient-tutorial#command-line-input)
 | [Programmer defined state](https://github.com/agocorona/transient/wiki/Transient-tutorial#programmer-defined-state)
 | [De-inverting callbacks](https://github.com/agocorona/transient/wiki/Transient-tutorial#de-inverting-callbacks)
-| [Backtracking to undo IO actions $ more](https://github.com/agocorona/transient/wiki/Transient-tutorial#backtracking)
+| [Backtracking to undo IO actions and more](https://github.com/agocorona/transient/wiki/Transient-tutorial#backtracking)
 | [Finalization: better than exceptions](https://github.com/agocorona/transient/wiki/Transient-tutorial#backtracking)
 | [Parallel non-determinism](https://github.com/agocorona/transient/wiki/Transient-tutorial#multi-threaded-non-determinism)
 | [Event variables: Publish Suscribe](https://github.com/agocorona/transient/wiki/Transient-tutorial#event-variables-publishsubscribe)
