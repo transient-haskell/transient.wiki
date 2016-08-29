@@ -7,7 +7,9 @@ Transient provides the heavy-lifting effects necessary for solving the problem a
 
 All effects can be combined freely: multi-threading, distributed computing, event handling, early termination, state management, Web interfaces, console IO, backtracking and anyone that you may need.
 
-It is not a domain specific language. That is, it does not encapsulate effects to restrict the programmer to a single domain. It is general-purpose and probably enables the highest level of programming ever. Even though the code has very little overhead and everything is composable. However you can restrict it to generate your own EDSL using common Haskell techniques.
+Finalizations are a kind of generalization of exceptions for multi-threaded programs. Lately, logging  execution state to files and recovery of execution state from the log has been implemented. 
+
+Transient is not a domain specific language. It does not encapsulate effects to restrict the programmer to a single domain. It is general-purpose and probably enables the highest level of programming ever. Even though the code has very little overhead and everything is composable. However you can restrict it to generate your own EDSL using common Haskell techniques.
 
 You will understand and appreciate *composability* as soon as you read this tutorial.
 
@@ -596,11 +598,13 @@ undo= back ()
 retry = forward ()
 ```
 
-Finalization
-------------
-finalization is now built over backtracking instead of `EVars`.
+Finalization: better than exceptions
+------------------------------------
+In a heavily multithreaded program, exceptions are of little help since a number of other threads may need to receive it. this hard to do with exceptions.
 
 There is an special type of backtracking  triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called.
+
+finalizations are based on the backtracking mechanism described above.
 
 ```haskell
 type FinishReason= Maybe SomeException
@@ -609,11 +613,13 @@ finish :: FinishReason -> TransIO ()
 finish x= back x
 ```
 
-`finish` is used internally by transient to release resources. You can invoke it to finalize computations and free your own resources too with "onFinish". 
+`finish` is used internally by transient to release resources. You can invoke `onFinish` to finalize computations and free your own resources too with "onFinish". 
 
 Unless you create a new and isolated finish event with `initFinish` your finalization logic will be called when the communication is finalized normally or anormally (A parameter of type `FinishReason` carries out the finalization condition). 
 
 When `initFinish` is called, any finish events will not bubble up beyond that, so the above `onFinish` will not be executed. So you can reuse  the finalization mechanism as much as you like for local treatments.
+
+ `initFinish` is an specialization of `backCut`
 
 ``` Haskell
 
@@ -634,7 +640,22 @@ the above program print the message:
 
     finish called, reason: Nothing
 
-`finish` invoke any other  `onFinish` registered previously in reverse order. To isolate it, call `initFinish` before `onFinish` 
+`finish` invoke any other  `onFinish` registered previously in reverse order. To isolate it, call `initFinish` before `onFinish`.
+
+´noFinish` would stop executing finalizations and will return to narmal execution from this point on. If in the previos example we insert `noFinish` in the `onFinish` parameter, the result will be an infinite loop where `doSomething` will be executed continuously.
+
+This pseudocode is used in Transient.Move to rise up a node in case it does not respond:
+
+```haskell
+  do
+     onFinish $ \ e -> when (e is connection error) {run_the_node; noFinish}
+     connect node
+     ...
+```
+
+it will run the node and re-execute `connect` if the first invocation failed.
+
+Note that the execution model is different from exceptions: it run across different threads transparently. It is raised for all the code that continues the execution after `onFinish`, it backtrack to previous `onFinish` and this backtracking can be stopped and reversed.
 
 Multi-threaded non-determinism
 -----------------------------
@@ -672,7 +693,11 @@ A more detailed description of the non-deterministic effects of transient is [he
 
 Event variables: publish/subscribe
 ---------------------------------
-In a heavily multithreaded program, exceptions are of little help since a number of other threads may need to receive it. this hard to do with exceptions. The best option is a general mechanism to let each thread to subscribe to different events.
+A transient computation can return an arbitrary number of results. from zero to many. So it is a natural way to pipeline events with `>>=` and other operators. 
+
+But sometimes we want to transport events non locally, to other parts of the computation where other threads are waiting to process them.
+
+There is a general mechanism to let a thread to subscribe to different events.
 
 Look at this:
 
@@ -702,30 +727,28 @@ Would print:
 
 `newEVar` will create a new EVar. All the EVar continuations are executed in parallel, unless the parallelism is limited with a `threads N` prefix. 
 
-For example, with 
+For example, with: 
 
 ```haskell
 threads 1 $ readEVar ... 
 ```
-the processing of the events will be sequential by each `readEVar`.
+In this case, if there are events queued,the processing of the events will be sequential.
 
 `cleanEVar` deletes all the subscriptors (readEVar's)  for this EVar. So they will not be invoked  by `writeEVar` anymore.
 
 EVars use unbounded  channels provided by [Control.Concurrent.STM.TChan](https://hackage.haskell.org/package/stm-2.4.4.1/docs/Control-Concurrent-STM-TChan.html)
 
-To elimitate the magic on that, essentially `readEVar`  is:
+To eliminate the magic on that, essentially `readEVar`  is:
 
 ```haskell
-readEVar evar = parallel . atomically $  readTChan (channel evar)
+readEVar evar = async . atomically $  readTChan (<channel of the evar>)
 ```
-
-
 
 Logging and recovery
 --------------------
 Logging is a very important effect. Here I mean not simply trace for debugging, but logging the intermediate results of computations so that a computation can be re-executed to recover the execution state. It allows the reproduction of bugs in another machine without the need of reproducing the environment. It allows also the re-execution after accidental or intended shutdown. In combination with continuations, it allows for transferring execution of programs among computers with different architectures.
 
-Currently only the last functionality is implemented. The logging implementation is very efficient since it drop intermediate results. Once a routine is completed, his log is simply the result, no matter the number of intermediate results it may have (It may have been running in many nodes).
+The logging implementation is very efficient since it drop intermediate results. Once a routine is completed, his log is simply the result, no matter the number of intermediate results it may have (It may have been running in many nodes).
 
 The basic primitive is `logged`:
 
@@ -735,7 +758,41 @@ logged :: TransIO a -> TransIO a
 
 It perform both tasks: logging and recovery. It transparently store in the state the result of the parameter, and recover the value if the value is already in the state. It also does whatever necessary for shortening the log when intermediate computations are finished. Also it manages the complexities associated with asynchronous and multi-threaded programs.
 
-Until the other applications of logging are developed, the current use of `logged` is in the form of cloud primitive `local` as you could see below:
+checkpoint, suspend and restore
+-------------------------------
+The last git release of Transient include these new primitives. If the execution is being logged, `suspend` will save the logs and finalize, `checkpoint` will save and continue, and `restore` will re-execute a program from the log written by `suspend`  and `checkpoint`.  
+
+Since the monad is multi-threaded many threads may have been logged within a single checkpoint. `restore` will continue execution of them from this point on. 
+
+The logs are deleted when re-executed. Make a copy if you want to keep them for debugging.
+
+
+```haskell
+import Transient.Base
+import Transient.Indeterminism
+import Transient.Move
+import Control.Monad.IO.Class
+
+main= keep $ restore  $ do
+     r <- logged $ choose [1..10 :: Int]
+     logged $ liftIO $ print ("hello",r)
+     suspend ()
+     logged $ liftIO $ print ("world",r)
+     checkpoint
+     logged $ liftIO $ print ("world22222",r)
+```
+
+If executed three times, this program will first print hello <number> as many times as they can until the first thread reach `suspend`, which will kill the threads and exit. 
+
+The second time, it will print "world" <number> and "world22222" <number> and will stop, but it will not exit.
+
+The third time that it is executed, it only present "world22222" <number> messages.
+
+In each step the previous logs are deleted and the program execute from the last checkpoints on.
+
+
+`logged` also can be used in cloud computing as you could see below:
+
 
 Remote execution : The Cloud monad
 ----------------------------------
@@ -758,6 +815,10 @@ atRemote something= do
 ```
 
 In that example  `teleport` is invoked two times; one translates the computation to the remote node, the other translates the result to the initial node again. The result is what we intended: the execution of `something` in the remote node and get the result back. 
+
+Whe the computation moves from a node to another, all the previous variables remain in scope. It is not necessary to pass the variables explicitly. `teleport` has no parameters. it transport the closure information and re-create it in the destination node. It is not in the scope of this to detail the mechanism. Just think about `teleport` as a translation of the execution state from one program in one machine to the same program in another one.
+
+subsequent teleports do not re create closures from scratch, but build upon the previous ones. They communication only transport what is new. Also, closures are reused to send different results at different times.
 
 The two primitives `wormhole` and `teleport` allow using a single connection to migrate code. It can migrate back and forth at different places without breaking composability reusing a single connection to this node across wormholes. This means that code that uses these two primitives is fully composable, for the first time in cloud computing!  
 
