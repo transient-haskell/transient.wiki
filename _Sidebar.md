@@ -13,7 +13,7 @@ Tutorial content
 | [Event variables: Publish Suscribe](https://github.com/agocorona/transient/wiki/Transient-tutorial#event-variables-publishsubscribe)
 | [Logging and recovery](https://github.com/agocorona/transient/wiki/Transient-tutorial#logging-and-recovery)
 | [<b>(New)</b> Checkpoints, suspend and restore](https://github.com/agocorona/transient/wiki/Transient-tutorial#checkpoint-suspend-and-restore)
-| <b>[Remote execution: The Cloud monad#](https://github.com/agocorona/transient/wiki/Transient-tutorial#remote-execution--the-cloud-monad)<b>
+| <b>[Remote execution: The Cloud monad](https://github.com/agocorona/transient/wiki/Transient-tutorial#remote-execution--the-cloud-monad)</b>
 | [Connecting](https://github.com/agocorona/transient/wiki/Transient-tutorial#connecting)
 | [Clustering: programming the cloud](https://github.com/agocorona/transient/wiki/Transient-tutorial#clustered-operations)
 | [Remote streaming](https://github.com/agocorona/transient/wiki/Transient-tutorial#remote-streaming)
