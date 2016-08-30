@@ -1,4 +1,5 @@
- <b>[Transient Web applications](https://github.com/agocorona/transient/wiki/Transient-tutorial#transient-in-the-web-browser)</b>
+<b>[Example Web Applications, GUI widgets in the browser](https://github.com/agocorona/transient/wiki/Transient-tutorial#web-programming-hplayground)</b><br>
+<b>[Transient Web applications](https://github.com/agocorona/transient/wiki/Transient-tutorial#transient-in-the-web-browser)</b>
 
 All Tutorial content
 ========
