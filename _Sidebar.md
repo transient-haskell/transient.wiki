@@ -1,4 +1,4 @@
- <b>[Transient Web applicatons](https://github.com/agocorona/transient/wiki/Transient-tutorial#transient-in-the-web-browser)</b>
+ <b>[Transient Web applications](https://github.com/agocorona/transient/wiki/Transient-tutorial#transient-in-the-web-browser)</b>
 
 All Tutorial content
 ========
