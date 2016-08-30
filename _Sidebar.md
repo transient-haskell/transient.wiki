@@ -13,7 +13,7 @@ Tutorial content
 | [Event variables: Publish Suscribe](https://github.com/agocorona/transient/wiki/Transient-tutorial#event-variables-publishsubscribe)
 | [Logging and recovery](https://github.com/agocorona/transient/wiki/Transient-tutorial#logging-and-recovery)
 | [Checkpoints, suspend and restore](https://github.com/agocorona/transient/wiki/Transient-tutorial#checkpoint-suspend-and-restore)
-| [Remote execution: The Cloud monad#](https://github.com/agocorona/transient/wiki/Transient-tutorial#remote-execution--the-cloud-monad)
+| <h3>[Remote execution: The Cloud monad#](https://github.com/agocorona/transient/wiki/Transient-tutorial#remote-execution--the-cloud-monad)<h3>
 | [Connecting](https://github.com/agocorona/transient/wiki/Transient-tutorial#connecting)
 | [Clustering: programming the cloud](https://github.com/agocorona/transient/wiki/Transient-tutorial#clustered-operations)
 | [Remote streaming](https://github.com/agocorona/transient/wiki/Transient-tutorial#remote-streaming)
@@ -22,6 +22,6 @@ Tutorial content
 | [Connectionless primitives](https://github.com/agocorona/transient/wiki/Transient-tutorial#connectionless-primitives)
 | [Remote installation](https://github.com/agocorona/transient/wiki/Transient-tutorial#remote-installation-of-services)
 | [Distributed computing: map-reduce](https://github.com/agocorona/transient/wiki/Transient-tutorial#distributed-computing-map-reduce)
-| [Transient in the web browser#: browser nodes](https://github.com/agocorona/transient/wiki/Transient-tutorial#transient-in-the-web-browser)
+| <h3>[Transient in the web browser: browser nodes](https://github.com/agocorona/transient/wiki/Transient-tutorial#transient-in-the-web-browser)</h3>
 | [Node initialization](https://github.com/agocorona/transient/wiki/Transient-tutorial#recommended-for-node-initialization)
-| <b>[GUI widgets in the browser](https://github.com/agocorona/transient/wiki/Transient-tutorial#web-programming-hplayground)</b>
+| <h3>[GUI widgets in the browser](https://github.com/agocorona/transient/wiki/Transient-tutorial#web-programming-hplayground)</h3>
