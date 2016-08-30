@@ -5,6 +5,12 @@ This is a quick guide for programmers who want to use Transient. For a descripti
 
 Transient provides the heavy-lifting effects necessary for solving the problem at hand. Even a beginning Haskell programmer can concentrate on the problem. Without dealing with the Haskell language proper.
 
+For example the Haskell operator `<|>` is used to little more than to manage optional values (Maybe type). In transient you can also use it to express parallel of distributed computations or to create alternative menu items in a web application.
+
+Transient is general purpose. That means that the front-end web programmers may feel weird that it includes the server side in the same program. The server-side web programmers would be puzzled by the presence of console input primitives and distributed computing. the DC people that are message oriented may be uncomfortable with the availability of distributed map-reduce. The console programmers may be surprised by the fact that multiple threads can get input from the console. They may find strange that a primitive may return not one, but zero or many result.
+
+But the applications of tomorrow and today need all these components. Just get the components that you need. If you would create a new Facebook, you will need all of them. But for an ordinary application you would need many of them. All these weird effects are necessary for reducing code complexity and creating the most compact and high level code ever. A requirements-specification language that actually run.
+
 All effects can be combined freely: multi-threading, distributed computing, event handling, early termination, state management, Web interfaces, console IO, backtracking and anyone that you may need.
 
 Finalizations are a kind of generalization of exceptions for multi-threaded programs. Lately, logging  execution state to files and recovery of execution state from the log has been implemented. 
