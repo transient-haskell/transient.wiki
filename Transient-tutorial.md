@@ -754,7 +754,7 @@ Logging and recovery
 --------------------
 Logging is a very important effect. Here I mean not simply trace for debugging, but logging the intermediate results of computations so that a computation can be re-executed to recover the execution state. It allows the reproduction of bugs in another machine without the need of reproducing the environment. It allows also the re-execution after accidental or intended shutdown. In combination with continuations, it allows for transferring execution of programs among computers with different architectures.
 
-The logging implementation is very efficient since it drop intermediate results. Once a routine is completed, his log is simply the result, no matter the number of intermediate results it may have (It may have been running in many nodes).
+The logging implementation is very efficient since it drop intermediate results. Once a routine is completed, his log is simply a single entry: the result, no matter the number of intermediate results it may have (It may have been running in many nodes too).
 
 The basic primitive is `logged`:
 
@@ -1124,13 +1124,14 @@ In a certain way this allow an "actor model" of programming using Transient. But
 
 Connectionless primitives:
 -------------------------
-
+For 
 
 
 Remote installation of services
 -------------------------------
+Transient has a new feature: At run-time a program can demand a service, maybe in a remote machine. If this service is not installed, it is downloaded from git, it is compiled and executed. This has just been done and his definitive interface is not yet specified.  A service is identified by his git repository and the name of the executable.
 
-
+Soon I will add more details.
 
 
 Distributed Computing: Map-Reduce
