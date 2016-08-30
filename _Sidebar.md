@@ -24,4 +24,4 @@ Tutorial content
 | [Distributed computing: map-reduce](https://github.com/agocorona/transient/wiki/Transient-tutorial#distributed-computing-map-reduce)
 | [Transient in the web browser#: browser nodes](https://github.com/agocorona/transient/wiki/Transient-tutorial#transient-in-the-web-browser)
 | [Node initialization](https://github.com/agocorona/transient/wiki/Transient-tutorial#recommended-for-node-initialization)
-| [GUI widgets in the browser](https://github.com/agocorona/transient/wiki/Transient-tutorial#web-programming-hplayground)
+| <b>[GUI widgets in the browser](https://github.com/agocorona/transient/wiki/Transient-tutorial#web-programming-hplayground)</b>
