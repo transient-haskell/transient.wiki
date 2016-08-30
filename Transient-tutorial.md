@@ -158,7 +158,7 @@ main = keep $ do                                                    -- thread 1
     liftIO $ print r                                                -- thread 2
 ```
 
-It produces the same result, but this time, the original thread (1) is the one that runs the IO computation of the second term. When 2 finishes, it completes the applicative and print the result.
+It produces the same result, but this time, the original thread (1) is the one that runs the IO computation of the second term. Since 1 find that the other operation has not finished, it dies in peace. When 2 finishes, it completes the applicative and print the result.
 
 Let's see what the difference with this other expression is:
 
