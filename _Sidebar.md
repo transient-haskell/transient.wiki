@@ -1,4 +1,4 @@
-<b>[Example Web Applications, GUI widgets in the browser](https://github.com/agocorona/transient/wiki/Transient-tutorial#web-programming-hplayground)</b><br>
+<b>[Example Web Applications](https://github.com/agocorona/transient/wiki/Transient-tutorial#web-programming-hplayground)</b><br>
 <b>[Transient Web applications](https://github.com/agocorona/transient/wiki/Transient-tutorial#transient-in-the-web-browser)</b>
 
 All Tutorial content
@@ -15,7 +15,7 @@ All Tutorial content
 | [Parallel non-determinism](https://github.com/agocorona/transient/wiki/Transient-tutorial#multi-threaded-non-determinism)
 | [Event variables: Publish Suscribe](https://github.com/agocorona/transient/wiki/Transient-tutorial#event-variables-publishsubscribe)
 | [Logging and recovery](https://github.com/agocorona/transient/wiki/Transient-tutorial#logging-and-recovery)
-| [<b>(New)</b> Checkpoints, suspend and restore](https://github.com/agocorona/transient/wiki/Transient-tutorial#checkpoint-suspend-and-restore)
+| [Checkpoints<b>(New)</b>, suspend and restore](https://github.com/agocorona/transient/wiki/Transient-tutorial#checkpoint-suspend-and-restore)
 | <b>[Remote execution: The Cloud monad](https://github.com/agocorona/transient/wiki/Transient-tutorial#remote-execution--the-cloud-monad)</b>
 | [Connecting](https://github.com/agocorona/transient/wiki/Transient-tutorial#connecting)
 | [Clustering: programming the cloud](https://github.com/agocorona/transient/wiki/Transient-tutorial#clustered-operations)
