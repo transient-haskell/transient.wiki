@@ -849,7 +849,13 @@ onAll :: TransIO a -> Cloud a
 
 A computation with `onAll` is executed in both nodes, the local and the remote one, when the computation pass trough `teleport`. Note that `onAll does not trigger a cloud operation. it means that the data is not logged.
 
-The nice and unique thing about these two primitives is that they produce composable components, as always in transient. It means that `runAt` can be combined with monadic, applicative and alternative combinators. `runAt` (also called `callTo`) [is in fact a composable primitive of transient](https://www.schoolofhaskell.com/user/agocorona/moving-haskell-processes-between-nodes-transient-effects-iv#forwarding-events-across-the-network).
+`localIO` and `lliftIO` execute an IO computation and log it in the Cloud monad:
+
+```haskell
+localIO, lliftIO :: Loggable a => IO a -> Cloud a
+```
+
+The nice and unique thing about these primitives is that they produce composable components, as always in transient. It means that `runAt` can be combined with monadic, applicative and alternative combinators. `runAt` (also called `callTo`) [is in fact a composable primitive of transient](https://www.schoolofhaskell.com/user/agocorona/moving-haskell-processes-between-nodes-transient-effects-iv#forwarding-events-across-the-network).
 
 For examaple, monadic composition can be used to orchestrate a process using different nodes:
 
