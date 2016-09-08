@@ -849,7 +849,7 @@ onAll :: TransIO a -> Cloud a
 
 A computation with `onAll` is executed in both nodes, the local and the remote one, when the computation pass trough `teleport`. 
 
-Note that `onAll does not trigger a cloud operation in all the nodes as its name may suggest (To do so see `clustered` or `mclustered`). it simply means that the data is not logged. 
+Note that `onAll` does not trigger a cloud operation in all the nodes as its name may suggest (To do so see `clustered` or `mclustered`). it simply means that the data is not logged. 
 
 `v <- onAll foo` means that if there is a remote call, the value will be obtained executing `foo` in each node since the remote call do not transport `v`.   while `v <- local foo`  means that if there is a remote call, `v` will be executed in the local node and will be transported and copied in the remote node.
 
