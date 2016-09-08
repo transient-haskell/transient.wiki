@@ -847,9 +847,15 @@ There are values that are not serializable, the Cloud monad can run it in the re
 onAll :: TransIO a -> Cloud a
 ```
 
-A computation with `onAll` is executed in both nodes, the local and the remote one, when the computation pass trough `teleport`. Note that `onAll does not trigger a cloud operation. it means that the data is not logged.
+A computation with `onAll` is executed in both nodes, the local and the remote one, when the computation pass trough `teleport`. 
 
-`localIO` and `lliftIO` execute an IO computation and log it in the Cloud monad:
+Note that `onAll does not trigger a cloud operation in all the nodes as its name may suggest (To do so see `clustered` or `mclustered`). it simply means that the data is not logged. 
+
+`v <- onAll foo` means that if there is a remote call, the value will be obtained executing `foo` in each node since the remote call do not transport `v`.   while `v <- local foo`  means that if there is a remote call, `v` will be executed in the local node and will be transported and copied in the remote node.
+
+`onAll` is not a good name, but I didn't find a better one in relation with `local` 
+
+`localIO` or `lliftIO` execute an IO computation and log it in the Cloud monad:
 
 ```haskell
 localIO, lliftIO :: Loggable a => IO a -> Cloud a
