@@ -1359,7 +1359,7 @@ Fot the above main program. the parameters can be given interactively or in the 
 
      myProgram -p start/myserver/2001/add/otherserver/2000/y
 
-it initializes the node as myserver:2001 y se connecta al cluster de otherserver:2000  
+it initializes the node as myserver:2001 and connects with otherserver:2000  
 
 Web Programming: HPlayground
 ----------------------------
