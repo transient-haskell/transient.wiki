@@ -1227,6 +1227,20 @@ The above example is available at [DistrbDataSets.hs](https://github.com/agocoro
 
 It uses a number of simulated nodes to calculate the frequency of words in a long text.
 
+**For a real example** of multinode map-reduce, use the [distributedApps.hs](https://github.com/agocorona/transient-universe/blob/master/examples/distributedApps.hs) example.
+
+It uses a Web interface  so compile it with:
+
+     ghcjs -i static/out  distributedApps.hs
+     ghc distributedApps.hs
+
+Run three instances, for example:
+
+     ./distributedApps  -p start/localhost/8080 &
+     ./distributedApps  -p start/localhost/8081/add/localhost/8080/y &
+     ./distributedApps  -p start/localhost/8082/add/localhost/8080/y &
+
+access to any of the three instances with a web browser and select the map-reduce option
 
 Transient in the Web Browser
 ----------------------------
