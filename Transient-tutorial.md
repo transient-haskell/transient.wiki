@@ -1231,8 +1231,10 @@ It uses a number of simulated nodes to calculate the frequency of words in a lon
 
 It uses a Web interface  so compile it with:
 
-     ghcjs -i static/out  distributedApps.hs
+     ghcjs -o static/out  distributedApps.hs
      ghc distributedApps.hs
+
+(Yes, transient can be used for web applications)
 
 Run three instances, for example:
 
