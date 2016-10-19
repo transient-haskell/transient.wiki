@@ -41,7 +41,6 @@ A cluster of three nodes will be started.
 
 ```shell
 agocorona:~/workspace/transientinstaller (master) $ ps  | grep distrib
-agocorona:~/workspace/transientinstaller (master) $ ps  | grep distrib
    3179 pts/1    00:00:00 distributedApps
    3180 pts/1    00:00:00 distributedApps
    3181 pts/1    00:00:00 distributedApps
