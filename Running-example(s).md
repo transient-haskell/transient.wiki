@@ -56,7 +56,7 @@ to enter in the third node:  @http://transienttest-youruser.c9users.io:8082
 
 All widgets execute in the cluster.  This means that chat messages are propagated to all the nodes and you can chat across browsers connected to any of the nodes. and map-reduce requests initiated in one of the nodes are executed in the three nodes.
 
-**Warning:**  This example is at the limit of the capacity of the free cloud9 instance. Please do not send big queries to map-reduce. this will shut down the conections and will be no response. kill the processes and restart them again with `init.hs`
+**Warning:**  *This example is at the limit of the capacity of the free cloud9 instance. Please do not send big queries to map-reduce. this will shut down the conections and will be no response. kill the processes and restart them again with `init.hs`*
 
 
 if you want to compile it:
