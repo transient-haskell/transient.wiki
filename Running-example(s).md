@@ -40,11 +40,11 @@ Known nodes:
 A cluster of three nodes will be started.
 
 ```shell
-agocorona:~/workspace/transientinstaller (master) $ ps -aux | grep distrib
-ubuntu      3179  0.0  0.0 1073772364 7628 pts/1 S    17:56   0:00 ./distributedApps -p start/localhost/8080
-ubuntu      3180  0.0  0.0 1073772364 6976 pts/1 S    17:56   0:00 ./distributedApps -p start/localhost/8081/add/localhost/8080/y
-ubuntu      3181  0.0  0.0 1073772364 7016 pts/1 S    17:56   0:00 ./distributedApps -p start/localhost/8082/add/localhost/8080/y
-ubuntu      3222  0.0  0.0  10556  1560 pts/1    S+   18:20   0:00 grep --color=auto distrib
+agocorona:~/workspace/transientinstaller (master) $ ps  | grep distrib
+agocorona:~/workspace/transientinstaller (master) $ ps  | grep distrib
+   3179 pts/1    00:00:00 distributedApps
+   3180 pts/1    00:00:00 distributedApps
+   3181 pts/1    00:00:00 distributedApps
 ```
 
 Connect with the first node at port 8080 by pointing the browser to:  
