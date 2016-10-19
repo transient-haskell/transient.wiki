@@ -1,12 +1,12 @@
 [Transient](https://github.com/agocorona/transient) is a general purpose library whose salient features are distributed processing and Web programming, where everithing is composable using standard haskell classes and operators (Applicative, Alternative, Monad). 
 
-People asked me for a complete distributed transient application example running network communications among different processes.
+People asked me for a complete distributed transient application example which may run network communications among different processes.
 
 This is a runnable example at: https://ide.c9.io/agocorona/transienttest
 
 It is a distributed program with N nodes (independen processes) that is accessed with a Web interface made of widgets using many of the primitives of the transient stack. It shows three different distributed applications: **A map-reduce** widget which count the words in a text, **a federated chat server** and a **node monitor** which display the nodes connected.
 
-The source code of the example (less than 200 lines of code including browser interface!):
+The source code of the example has less than 200 lines of code including browser interface!:
 
 https://github.com/agocorona/transient-universe/blob/master/examples/distributedApps.hs
 
@@ -14,11 +14,9 @@ https://github.com/agocorona/transient-universe/blob/master/examples/distributed
 
 ![transientt2](https://cloud.githubusercontent.com/assets/522634/19530757/6e085530-9635-11e6-9f3d-4a65dfae9ded.png)
 
-It is necessary to sign in in Cloud9. Then, clone this project.
+It is necessary to sign in in Cloud9. Then, clone this project. Then you may be able to run your own copy within your own personal cloud9 instance.
 
-In the console, execute three nodes with `init.sh`:
-
-
+In the bash console, execute three application nodes with `init.sh`:
 
 ````shell
 agocorona:~/workspace $ cd transientinstaller
