@@ -35,7 +35,7 @@ main = do
         print n
 ```
 
-This program prints your name ten times. It uses the IO monad. That means that the do block runs IO computations. Haskell has no loop keywords so `forM` is a normal routine. It takes ten integers in succession and calls a function with each one of the values.
+This program prints your name ten times. It uses the IO monad. That means that the do block runs IO computations. Haskell has no loop keywords so `forM` is a normal routine. It takes ten integers in succession and calls an expression (an action in Haskell terms, since it perform IO) with each one of the values.
 
 Neither `[1..10]` is a language construction. It is a list of one to ten Integers.
 
@@ -60,13 +60,13 @@ Almost exactly the same. Since the do block now run the Transient monad, I use `
 keep :: TransIO a -> IO a
 ```
 
-`input` is a Transient primitive for console IO. It uses a validation expression (`const True`), meaning that it accepts any string. But I will talk about it later.
+`input` is a Transient primitive for console IO. It uses a validation expression (`const True`), meaning that it accepts any string. You will read more about it later.
 
 Since `print` and all the rest of the computations run in the IO monad, I must use `liftIO` to lift them to the Transient monad.
 
 I had no advantage using `TransIO` here. It is a chain of liftings and un-liftings between TransIO and IO to do things that IO could do alone. 
 
-What if I wanted to run the ten lines in parallel?
+What if I wanted to run the loop in ten parallel threads?
 
 ```haskell
 import Transient.Base
@@ -93,11 +93,11 @@ main= do
            exit "hello"
    print r 
 ```
-That is the way to escape the keep block.  This solution is not definitive since is not type safe, but it is simple.
+That will print "hello" and finish.  This solution is not definitive since is not type safe, but it is simple.
 
 Asynchronous primitives
 -----------------------
-Asynchronicity is at the heart of Transient. It was explicitly done to allow full composability in presence of asynchronous input-output. That means that you don't have to break your program in pieces, just because it receives asynchronous inputs like events, network requests, hardware interrupts or console input.
+Asynchronicity is at the heart of Transient. It was explicitly done to allow full composability in presence of asynchronous  or blocking IO. That means that you don't have to break your program in pieces, just because it receives asynchronous inputs like events, network requests, hardware interrupts or console input or because you have blocking IO calls.
 
 How is `choose` defined?  It uses `async`.  To get an idea of what `async` does, look at this program:
 
