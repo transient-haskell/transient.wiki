@@ -8,6 +8,8 @@ https://github.com/agocorona/transient-universe/blob/master/examples/distributed
 
 ![transientt](https://cloud.githubusercontent.com/assets/522634/19530536/8a0fbf4e-9634-11e6-92fd-8f2a85006395.png)
 
+![transientt2](https://cloud.githubusercontent.com/assets/522634/19530757/6e085530-9635-11e6-9f3d-4a65dfae9ded.png)
+
 It is necessary to sign in in Cloud9  and clone it.
 
 In the console, execute three nodes  by:
