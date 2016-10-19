@@ -56,6 +56,8 @@ to enter in the third node:  @http://transienttest-youruser.c9users.io:8082
 
 All widgets execute in the cluster.  This means that chat messages are propagated to all the nodes and you can chat across browsers connected to any of the nodes. and map-reduce requests initiated in one of the nodes are executed in the three nodes.  The node list is updated when a node is added or deleted.
 
+To know what each element of the program does, the best option is to take a look at the [tutorial](github.com/agocorona/transient/wiki/Transient-tutorial). There are a lot of unconventional things going there in order to preserve composability, so be patient. This is not simple to understand, but it is simple to use. I will expand the documentation as soon as I can.
+
 **Warning:**  *This example is at the limit of the capacity of the free cloud9 instance. Please do not send big queries to map-reduce. this will shut down the conections and will be no response. kill the processes and restart them again with `init.hs`*
 
 
