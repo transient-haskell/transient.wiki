@@ -75,3 +75,5 @@ to run nodes, use init.hs as  example. It run three nodes and connect them:
     ./distributedApps  -p start/localhost/8082/add/localhost/8080/y & 
 
 **There are ephimeral instances running now at**: http://transienttest-agocorona.c9users.io  for 24h aprox from this notice to play with them if you don't want to clone and run your own.
+
+Drop me a line in the chat. I will be connected.
