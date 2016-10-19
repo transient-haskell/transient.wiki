@@ -1,6 +1,10 @@
+[Transient](https://github.com/agocorona/transient) is a general purpose library whose salient features are distributed processing and Web programming, where everithing is composable using standard haskell classes and operators (Applicative, Alternative, Monad). 
+
+People asked me for a complete distributed transient application example running network communications among different processes.
+
 This is a runnable example at: https://ide.c9.io/agocorona/transienttest
 
-It is a distributed program with N nodes that is accessed with a web interface made of widgets using the transient stack. It show three different distributed applications: **A map-reduce** widget which count the words in a text, **a federated chat server** and a **node monitor** which display the nodes connected.
+It is a distributed program with N nodes (independen processes) that is accessed with a Web interface made of widgets using many of the primitives of the transient stack. It shows three different distributed applications: **A map-reduce** widget which count the words in a text, **a federated chat server** and a **node monitor** which display the nodes connected.
 
 The source code of the example (less than 200 lines of code including browser interface!):
 
