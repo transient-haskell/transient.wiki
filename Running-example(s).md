@@ -2,10 +2,11 @@ This is a runnable example at: https://ide.c9.io/agocorona/transienttest
 
 It is a distributed program with N nodes and that is accessed with a web interface made of widgets using the transient stack. It show three different distributed applications: **A map-reduce** widget which count the words in a text, **a federated chat server** and a **node monitor** which display the nodes connected.
 
-The source code of the example (less than 200 lines of code including browser interface!!!!):
+The source code of the example (less than 200 lines of code including browser interface!):
 
 https://github.com/agocorona/transient-universe/blob/master/examples/distributedApps.hs
 
+![transientt](https://cloud.githubusercontent.com/assets/522634/19530536/8a0fbf4e-9634-11e6-92fd-8f2a85006395.png)
 
 It is necessary to sign in in Cloud9  and clone it.
 
