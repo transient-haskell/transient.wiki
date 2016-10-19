@@ -59,7 +59,7 @@ All widgets execute in the cluster.  This means that chat messages are propagate
 **Warning:**  *This example is at the limit of the capacity of the free cloud9 instance. Please do not send big queries to map-reduce. this will shut down the conections and will be no response. kill the processes and restart them again with `init.hs`*
 
 
-if you want to compile it:
+if you want to compile it in your machine:
 
       > stack install ghcjs-hplay  --compiler ghcjs-0.2.0.9006020_ghc-7.10.3
       > stack install ghcjs-hplay
