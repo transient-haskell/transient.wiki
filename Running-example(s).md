@@ -14,12 +14,32 @@ It is necessary to sign in in Cloud9  and clone it.
 
 In the console, execute three nodes  by:
 
-    > cd transientinstaller
-    > ./init.sh
+````shell
+agocorona:~/workspace $ cd transientinstaller
+agocorona:~/workspace/transientinstaller (master) $ ./init.sh
+
+Executing: "start/localhost/8081/add/localhost/8080/y"
+Executing: "start/localhost/8080"
+Executing: "start/localhost/8082/add/localhost/8080/y"
+.. more messages ...
+Known nodes: 
+[("localhost",8082,[]),("localhost",8080,[]),("localhost",8081,[])]
+````
 
 A cluster of three nodes will be started.
 
-connect with the first node at port 8080 by pointing the browser to:  
+```shell
+agocorona:~/workspace/transientinstaller (master) $ ps
+PID TTY          TIME CMD
+1081 pts/1    00:00:00 bash
+1082 pts/1    00:00:00 bash
+2927 pts/1    00:00:37 distributedApps
+2928 pts/1    00:00:00 distributedApps
+2929 pts/1    00:00:00 distributedApps
+3132 pts/1    00:00:00 ps
+```
+
+Connect with the first node at port 8080 by pointing the browser to:  
 
 http://transienttest-youruser.c9users.io/
 
