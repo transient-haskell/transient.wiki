@@ -10,12 +10,19 @@ https://github.com/agocorona/transient-universe/blob/master/examples/distributed
 
 ![transientt2](https://cloud.githubusercontent.com/assets/522634/19530757/6e085530-9635-11e6-9f3d-4a65dfae9ded.png)
 
-It is necessary to sign in in Cloud9  and clone it.
+It is necessary to sign in in Cloud9. Then, clone this project.
 
-In the console, execute three nodes  by:
+In the console, execute three nodes with `init.sh`:
+
+
 
 ````shell
 agocorona:~/workspace $ cd transientinstaller
+agocorona:~/workspace/transientinstaller (master) $ cat init.sh 
+./distributedApps  -p start/localhost/8080 &
+./distributedApps  -p start/localhost/8081/add/localhost/8080/y &
+./distributedApps  -p start/localhost/8082/add/localhost/8080/y & 
+
 agocorona:~/workspace/transientinstaller (master) $ ./init.sh
 
 Executing: "start/localhost/8081/add/localhost/8080/y"
@@ -67,4 +74,4 @@ to run nodes, use init.hs as  example. It run three nodes and connect them:
     ./distributedApps  -p start/localhost/8081/add/localhost/8080/y &
     ./distributedApps  -p start/localhost/8082/add/localhost/8080/y & 
 
-**There are ephimeral instances running now at**: http://transienttest-agocorona.c9users.io  for 24h aprox from this notice to play with them if you don't want to clone and run your own copy.
+**There are ephimeral instances running now at**: http://transienttest-agocorona.c9users.io  for 24h aprox from this notice to play with them if you don't want to clone and run your own.
