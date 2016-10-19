@@ -1,6 +1,6 @@
 This is a runnable example at: https://ide.c9.io/agocorona/transienttest
 
-It is a distributed program with N nodes and that is accessed with a web interface made of widgets using the transient stack. It show three different distributed applications: **A map-reduce** widget which count the words in a text, **a federated chat server** and a **node monitor** which display the nodes connected.
+It is a distributed program with N nodes that is accessed with a web interface made of widgets using the transient stack. It show three different distributed applications: **A map-reduce** widget which count the words in a text, **a federated chat server** and a **node monitor** which display the nodes connected.
 
 The source code of the example (less than 200 lines of code including browser interface!):
 
