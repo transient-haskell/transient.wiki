@@ -78,6 +78,33 @@ to run nodes, use init.hs as  example. It run three nodes and connect them:
 
 Drop me a line in the chat!. I will be connected.
 
-The examples represent different distributed computing architectures: The chat example represent the Erlang-akka-cloud haskell actor model where messages are transmitted by mailboxes. But the composability is preserved since there is no blocking.  The map-reduce implements a spark-like dataflow:
+The examples represent different distributed computing architectures: The chat example represent the Erlang-akka-cloud haskell actor model where messages are transmitted by mailboxes. But the composability is preserved since there is no blocking and because remote execution of remote closure can be done at any place of the code. They do not need to be static closures neither the binaries should be identical. This allows communication between browser and server using the same cloud primitives.
+
+The chat example uses local subscriptions and broadcasting (`clustered`) to have the effect of subscription to the network. It is possible to create an abstraction to hide these details but I consider that this would be less flexible.
+
+This subscribe to the events produced in  the local node:
+
+     resp <-  local $ getMailbox chatMessages
+
+but each message is written in all the nodes:
+
+     clustered $ local $ putMailbox chatMessages (showPrompt nick node ++ text )  >> empty :: Cloud ()
+
+`clustered` executes his argument in all the nodes connected. Since I'm not interested in the responses, I avoid receiving extra messages back from all the nodes by adding `empty` which stop the threads executing the remote calls.
+
+But clustered only broadcast to the server nodes. Since the program start in the browser node and there is a communication with the server opened by `wormhole` at `initNode`, to start watching for messages in the server node it is necessary to move to it with  `atRemote`
+
+    resp <- atRemote .  {- now in the server -} local $ getMailbox chatMessages
+
+To make sure that there is only a single subscription running despite the multiple executions of of the chat option, it is necessary to use `single`.
+
+    resp <- atRemote . local . single $ getMailbox chatMessages
+
+
+The map-reduce implements a spark-like dataflow:
 
 ![exection of the map-reduce example for counting words in thre nodes](http://xiaochongzhang.me/blog/wp-content/uploads/2013/05/MapReduce_Work_Structure.png)
+
+All the flow is executed in three nodes in this case. the same nodes perform the mapping, the suffling and the reduction. 
+
+The node monitor is watching the list of nodes by means of `sample` each second. When it changes, it return the new list, which is forwarded to the browser.
