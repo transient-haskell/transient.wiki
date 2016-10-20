@@ -105,6 +105,8 @@ The map-reduce implements a spark-like dataflow:
 
 ![exection of the map-reduce example for counting words in thre nodes](http://xiaochongzhang.me/blog/wp-content/uploads/2013/05/MapReduce_Work_Structure.png)
 
-All the flow is executed in three nodes in this case. the same nodes perform the mapping, the suffling and the reduction. 
+All the flow is executed in three nodes in this case. the same nodes perform the mapping, the suffling and the reduction.
+
+The data is obtained from the text box in the browser. `atRemote` perform the map-reduction in the server of the browser, that act as master in the distributed computation. Finally `atRemote` return the result to the browser again, which render the results.
 
 The node monitor is watching the list of nodes by means of `sample` each second. When it changes, it return the new list, which is forwarded to the browser.
