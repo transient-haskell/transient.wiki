@@ -77,3 +77,7 @@ to run nodes, use init.hs as  example. It run three nodes and connect them:
 **There are ephemeral instances running now at**: http://transienttest-agocorona.c9users.io  for 24h aprox from this notice to play with them if you don't want to clone and run your own.
 
 Drop me a line in the chat!. I will be connected.
+
+The examples represent different distributed computing architectures: The chat example represent the Erlang-akka-cloud haskell actor model where messages are transmitted by mailboxes. But the composability is preserved since there is no blocking.  The map-reduce implements a spark-like dataflow:
+
+![exection of the map-reduce example for counting words in thre nodes](http://xiaochongzhang.me/blog/wp-content/uploads/2013/05/MapReduce_Work_Structure.png)
