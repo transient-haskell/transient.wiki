@@ -87,15 +87,22 @@ This subscribe to the events produced in  the local node:
 
      resp <-  local $ getMailbox chatMessages
 
+     getMailbox :: Text -> TransIO a
+     local :: TransIO a -> Cloud a
+
 but each message is written in all the nodes:
 
      clustered $ local $ putMailbox chatMessages (showPrompt nick node ++ text )  >> empty :: Cloud ()
+
+     clustered :: Loggable a => Cloud a -> Cloud a
 
 `clustered` executes his argument in all the nodes connected. Since I'm not interested in the responses, I avoid receiving extra messages back from all the nodes by adding `empty` which stop the threads executing the remote calls.
 
 But clustered only broadcast to the server nodes. Since the program start in the browser node and there is a communication with the server opened by `wormhole` at `initNode`, to start watching for messages in the server node it is necessary to move to it with  `atRemote`
 
     resp <- atRemote .  {- now in the server -} local $ getMailbox chatMessages
+
+    atRemote :: Loggable a => Cloud a -> Cloud a
 
 To make sure that there is only a single subscription running despite the multiple executions of of the chat option, it is necessary to use `single`.
 
