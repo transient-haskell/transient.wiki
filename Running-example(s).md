@@ -102,7 +102,7 @@ To make sure that there is only a single subscription running despite the multip
 
 The map-reduce implements a spark-like dataflow:
 
-![exection of the map-reduce example for counting words in thre nodes](http://xiaochongzhang.me/blog/wp-content/uploads/2013/05/MapReduce_Work_Structure.png)
+![execution of the map-reduce example for counting words in thre nodes](http://xiaochongzhang.me/blog/wp-content/uploads/2013/05/MapReduce_Work_Structure.png)
 
 All the flow is executed in three nodes in this case. the same nodes perform the mapping, the suffling and the reduction.
 
