@@ -1,4 +1,6 @@
 [Transient](https://github.com/agocorona/transient) is a general purpose library whose salient features are distributed processing and Web programming, where everithing is composable using standard haskell classes and operators (Applicative, Alternative, Monad). 
+  
+(You can access to the Transient tutorial on the right of this page)
 
 People asked me for a complete distributed transient application example which may run network communications among different processes.
 
