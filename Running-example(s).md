@@ -88,7 +88,7 @@ This subscribe to the events produced in  the local node:
      resp <-  local $ getMailbox chatMessages
 
      getMailbox :: Text -> TransIO a
-     local :: TransIO a -> Cloud a
+     local :: Loggable a => TransIO a -> Cloud a
 
 but each message is written in all the nodes:
 
