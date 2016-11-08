@@ -29,14 +29,14 @@ This is the same in Transient: A message is sent to the receiver print "ping" in
 
 ```haskell
     pingPong receiver=  
-      wormhole receiver $ atRemote pingPong'
+      wormhole receiver pingPong'
 
     pingPong'= do
           teleport
           localIO $ print "ping"
           teleport
           localIO $ print "pong"
-          pinPong'
+          pingPong'
 ```
 
 You see that the ping and the pong are composed "monadically" in a single piece of code. The flow is quite understandable.
@@ -57,7 +57,7 @@ This other program stream integers from a remote node from 1 in increasing order
 
 I can compose both distributed programs:
 
-```
+```haskell
     composed node =  do
          r <-  (pingPong node >> return 0) <|>  streamFrom node
          lliftIO $ case r of
@@ -66,3 +66,13 @@ I can compose both distributed programs:
 ```
 
 `composed` print the numbers received and the "pong" messages followed by "pong was received" in the console of the caller.
+
+It is possible, however, to communicate in Transient using the actor model and still maintain composability.  Mailboxes exist in transient and can be read by any thread in the node. Mailboxes permits a thread to communicate with other threads across the node and across different nodes. To write in the mailbox of other node:
+
+```haskell
+putRemoteMailBox mbox node dat= wormhole node . atRemote $ putMailBox mbox dat 
+```
+
+`atRemote` is defined as a "sandwitch" of teleports with the remote action in the middle. 
+
+[This example](https://github.com/transient-haskell/transient-universe/blob/master/examples/distributedApps.hs#L106-L134) is a chat that uses mailboxes.
