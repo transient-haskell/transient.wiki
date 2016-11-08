@@ -29,11 +29,14 @@ This is the same in Transient: A message is sent to the receiver print "ping" in
 
 ```haskell
     pingPong receiver=  
-      wormhole receiver $ do
+      wormhole receiver $ atRemote pingPong'
+
+    pingPong'= do
           teleport
-          lliftIO $ print "ping"
+          localIO $ print "ping"
           teleport
-          lliftIO $ print "pong"
+          localIO $ print "pong"
+          pinPong'
 ```
 
 You see that the ping and the pong are composed "monadically" in a single piece of code. The flow is quite understandable.
