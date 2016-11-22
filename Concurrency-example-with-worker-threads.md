@@ -17,14 +17,14 @@ Indeed this last point also avoid a subtle problem introduced by lazyness and an
 
 Although this kind of problem is not as critical at it seems, since, in this context, the usual processing of a worker are IO computations, that are eagerly executed. But even a IO bound computations may leave unevaluated thunks. 
 
-In this snippet, since `printResult` run in each thread of the worker, this problems does not happens. This permits the exhaustive execution of the task within the desired thread. Accumulation of processing work in the coordinating threads may be an issue in packages like `async` that have no monadic composability with multi-threading.
+In this snippet, since `printResult` run in each thread of the workers, this problems does not happens. This permits the exhaustive execution of the task within the desired thread. Accumulation of processing work in the coordinating thread may be an issue in packages like `async` that have no monadic composability with multi-threading.
 
-Oops: this creates another problem: printing under linux does not block by default at the line level. Since `printResult` run here under each working thread, this mix the output and produces a mess. TO avoid mixing lines in the output, LineBuffering has been set.
+Oops: this creates another problem: printing under linux does not block by default at the line level. Since `printResult` run here under each working thread, this mix the output and produces a mess. TO avoid mixing lines in the output, `LineBuffering` has been set.
 
 Moreover:
 
-- Under `keep`, **it is possible to compose this program with other parallel programs** using monadic/applicative/alternative operators, since threading in transient is first class.
-- **It is possible to convert the program into a distributed and/or web application** with little effort (example pending) since distributed/web computing is also first class.
+- Under `keep`, **it is possible to compose this program with other parallel programs** using monadic/applicative/alternative operators, since threading in the TransIO monad is first class.
+- **It is possible to convert the program into a distributed and/or web application** with little effort (example pending) since distributed and web computing is also first class.
 
 Thank to the wonderful work of the FPcomplete people, the program is runnable in the command line if you have stack installed.
 
