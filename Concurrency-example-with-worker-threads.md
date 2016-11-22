@@ -44,7 +44,8 @@ maxDelay = 750000 --                  == 0.75 seconds
 
 worker requestChan workerId = do
       -- run a parallel thread for each worker
-      -- `parallel` return `empty` to the invoking thread and spawn working threads
+      -- `parallel` return `empty` to the invoking thread and execute his parameter
+      -- in an internal loop, spawning threads when results are returned
       -- since `threads` impose a limit of 1, parallel will perform the work with one thread
       r <- threads 1 $ parallel $ do
             delay <- randomRIO (minDelay, maxDelay)
@@ -53,7 +54,7 @@ worker requestChan workerId = do
             case mint of
                 -- stop the thread when the channel is closed
                 Nothing -> return SDone
-                Just int -> return$ SMore(workerId, int, int * int)
+                Just int -> return $ SMore(workerId, int, int * int)
       case r of
          SDone -> empty  -- no response, stop further actions
          SMore r -> return r
