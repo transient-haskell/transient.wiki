@@ -15,7 +15,7 @@ You will see some differences:
 
 Indeed this last point also avoid a subtle problem introduced by lazyness and an excessive thread compartimentation, that sometimes can be the result of the lack of composability of the IO monad when there are multiple threads.  The problem is mentioned [here] (https://www.reddit.com/r/haskell/comments/5e97sq/comparative_concurrency_with_haskell_fp_complete/daauk64/): The result of each worker is not evaluated, since it is pure. Instead, it is `printResults`, in a single thread, the one that perform all the work. This destroy the intended parallelism
 
-Although this kind of problem is not as critical at it seems, since the usual processing of a worker are IO computations that are eagerly executed. But also thee IO bound computations may also leave thunks. 
+Although this kind of problem is not as critical at it seems, since, in this context, the usual processing of a worker are IO computations, that are eagerly executed. But even a IO bound computations may leave unevaluated thunks. 
 
 In this snippet, since `printResult` run in each thread of the worker, this problems does not happens. This permits the exhaustive execution of the task within the desired thread. accumulation of processing work in complex programs may be an issue when there are no monadic composability with threads that continue the execution.
 
