@@ -10,7 +10,7 @@ You will see some differences:
 - Exceptions treatment is explicit and in the hands of the programmer.
 - Threading is first class. there are no special combinators for threading
 - Number of threads to assign to each worker is explicit and in the hands of the programmer
-- The changes are minimally intrusive, only in order to add functionality. No reinvention of the weel
+- The changes are minimally intrusive, only in order to add functionality. No reinvention of the wheel
 - No result channel is necessary: it is substituted by monadic composition:  `printResult` get each result directly from each worker thread. This is the only major change necessary since it is how a transient programmer would leverage the capability of sequencing computations in presence of the multithreading effect.
 
 Indeed this last point also avoid a subtle problem introduced by lazyness and an excessive thread compartimentation, that sometimes can be the result of the lack of composability of the IO monad when there are multiple threads.  The problem is mentioned [here] (https://www.reddit.com/r/haskell/comments/5e97sq/comparative_concurrency_with_haskell_fp_complete/daauk64/): The result of each worker is not evaluated, since it is pure. Instead, it is `printResults`, in a single thread, the one that perform all the work. This destroy the intended parallelism.
