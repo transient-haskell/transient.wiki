@@ -13,6 +13,8 @@ You will see some differences:
 - The changes are minimally intrusive, only in order to add functionality. No reinvention of the weel
 - No result channel is necessary: it is substituted by monadic composition:  `printResult` get each result directly from each worker thread. This is the only major change necessary since it is how a transient programmer would leverage the capability of sequencing computations in presence of the multithreading effect.
 
+Indeed this last point also avoid a subtle problem introduced by lazyness and excessive thread compartimentation due to lack of composability: as is mentioned [here] (https://www.reddit.com/r/haskell/comments/5e97sq/comparative_concurrency_with_haskell_fp_complete/daauk64/) the result of each worker is not evaluated in the original snippet, so is `printResults` in a single thread, the one that perform all the work, destroying parallelism. On the contrary, since `printResult` in this snippet run in each thread of the worker, this problems does not happens.
+
 Moreover:
 
 - Under `keep`, **it is possible to compose this program with other parallel programs** using monadic/applicative/alternative operators, since threading in transient is first class.
