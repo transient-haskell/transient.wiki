@@ -16,7 +16,7 @@ You will see some differences:
 Moreover:
 
 - Under `keep`, **it is possible to compose this program with other parallel programs** using monadic/applicative/alternative operators, since threading in transient is first class.
-- **It is possible to convert the program into a distributed and/or web application with little effort (example pending) since distributed/web computing is also first class**.
+- **It is possible to convert the program into a distributed and/or web application** with little effort (example pending) since distributed/web computing is also first class.
 
 Thank to the wonderful work of the FPcomplete people, the program is runnable in the command line if you have stack installed.
 
