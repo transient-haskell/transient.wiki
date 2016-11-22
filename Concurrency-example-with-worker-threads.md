@@ -78,7 +78,7 @@ main =  keep $ do   -- run the Transient monad
             -- all the workers will be initiated
             foldr  (<|>) empty $ map (worker requestChan) [1..workerCount]
             -- Workers are all done, so close the response channel
---            atomically $ closeTBMChan responseChan
+--            atomically $ closeTBMChan responseChan -- not needed
 
         -- Fill up the request channel, exactly the same as before
         fillRequests = do
