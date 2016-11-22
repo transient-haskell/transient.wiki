@@ -46,7 +46,8 @@ worker requestChan workerId = do
       -- run a parallel thread for each worker
       -- `parallel` return `empty` to the invoking thread and execute his parameter
       -- in an internal loop, spawning threads when results are returned
-      -- since `threads` impose a limit of 1, parallel will perform the work with one thread
+      -- since `threads` impose a limit of 1, the worker will perform the work 
+      -- with one thread
       r <- threads 1 $ parallel $ do
             delay <- randomRIO (minDelay, maxDelay)
             threadDelay delay
