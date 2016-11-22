@@ -6,17 +6,17 @@ The code is as close as possible to the original. The original is a canonical ex
 
 You will see some differences:
 
-- There are no loops
-- Exceptions treatment is explicit and in the hands of the programmer
+- _There are no loops!_
+- Exceptions treatment is explicit and in the hands of the programmer.
 - Threading is first class. there are no special combinators for threading
-- Threading strategy is explicit and in the hands of the programmer
+- Threading strategy: thread pooling is explicit and in the hands of the programmer
 - The changes are minimally intrusive, only to add functionality. No reinvention of the weel
 - No result channel is necessary: it is substituted by monadic composition:  `printResult` get each result directly from each worker thread. 
 
 Moreover:
 
-- Under `keep`, it is possible to combine this program with other parallel programs using monadic/applicative/alternative operators, since threading in transient is first class.
-- It is possible to convert the program into a distributed and/or web application with little effort (example pending) since distributed/web computing is also first class.
+- Under `keep`, **it is possible to compose this program with other parallel programs** using monadic/applicative/alternative operators, since threading in transient is first class.
+- **It is possible to convert the program into a distributed and/or web application with little effort (example pending) since distributed/web computing is also first class**.
 
 Thank to the wonderful work of the FPcomplete people, the program is runnable in the command line if you have stack installed.
 
