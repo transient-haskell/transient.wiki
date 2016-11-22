@@ -11,7 +11,7 @@ You will see some differences:
 - Threading is first class. there are no special combinators for threading
 - Threading strategy: thread pooling is explicit and in the hands of the programmer
 - The changes are minimally intrusive, only to add functionality. No reinvention of the weel
-- No result channel is necessary: it is substituted by monadic composition:  `printResult` get each result directly from each worker thread. This is the major change since it is how a transient programmer would make use of his capability of sequencing of computations in presence of the multithreading effect.
+- No result channel is necessary: it is substituted by monadic composition:  `printResult` get each result directly from each worker thread. This is the only major change necessary since it is how a transient programmer would leverage the capability of sequencing computations in presence of the multithreading effect.
 
 Moreover:
 
