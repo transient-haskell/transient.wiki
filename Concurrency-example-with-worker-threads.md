@@ -1,4 +1,4 @@
-This is a translation of the las snippet of code of the article [Comparative Concurrency  with  Haskell](https://www.fpcomplete.com/blog/2016/11/comparative-concurrency-with-haskell). 
+This is a translation of the last snippet of code of the article [Comparative Concurrency  with  Haskell](https://www.fpcomplete.com/blog/2016/11/comparative-concurrency-with-haskell). 
 
 The code is as close as possible to the original but follows the transient philosophy. The original is a canonical example of multi-threading created by @snoyberg to teach programmers coming from languages like Go or Elixir to program with multi-threading and channels in Haskell. 
 
