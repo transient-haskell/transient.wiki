@@ -1,8 +1,8 @@
 This is a translation of the las snippet of code of the article [Comparative Concurrency  with  Haskell](https://www.fpcomplete.com/blog/2016/11/comparative-concurrency-with-haskell). 
 
-The program spawn a number of worker threads which will each sleep for a random period of time, grab an integer off of a shared work queue, square it, and put the result back on a result queue. Meanwhile, a master thread will fill up the work queue with integers, and read and print results.
+The code is as close as possible to the original but follows the transient philosophy. The original is a canonical example of multi-threading created by @snoyberg to teach haskell newcomers from languages like Go or Elixir to programs with multi-threading and channels in Haskell. 
 
-The code is as close as possible to the original. The original is a canonical example of multi-threading created by @snoyberg to teach haskell newcomers from languages like Go or Elixir to programs with multi-threading and channels in Haskell. 
+The program spawn a number of worker threads which will each sleep for a random period of time, grab an integer off of a shared work queue, square it, and put the result back on a result queue. Meanwhile, a master thread will fill up the work queue with integers, and read and print results.
 
 You will see some differences:
 
@@ -11,7 +11,7 @@ You will see some differences:
 - Threading is first class. there are no special combinators for threading
 - Threading strategy: thread pooling is explicit and in the hands of the programmer
 - The changes are minimally intrusive, only to add functionality. No reinvention of the weel
-- No result channel is necessary: it is substituted by monadic composition:  `printResult` get each result directly from each worker thread. 
+- No result channel is necessary: it is substituted by monadic composition:  `printResult` get each result directly from each worker thread. This is the major change since it is how a transient programmer would make use of his capability of sequencing of computations in presence of the multithreading effect.
 
 Moreover:
 
