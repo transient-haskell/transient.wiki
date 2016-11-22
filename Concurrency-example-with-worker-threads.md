@@ -117,8 +117,8 @@ main =  keep $ do   -- run the Transient monad
     onFinish (\(Just (e :: SomeException)) -> killChilds)
     
     -- Now that we've defined our actions, we can use the alternative operator to
-    -- run all of them. it forks a thread for each action and waits for all threads to exit
-    -- successfully. `printResult` is executed for each worker output. `fillRequest` does not
+    -- run all of them. The alternative operator run the worker threads and `fillRequests. 
+    -- `printResult` is executed for each worker output. `fillRequest` does not
     -- return anything to be printed since it finalizes with `empty`
     r <- runWorkers <|> fillRequests 
     printResult r
