@@ -127,3 +127,22 @@ main =  keep $ do   -- run the Transient monad
     return ()
 
 ```
+
+Additionally, The runWorkers could be collapsed into a single `parallel` block with all the threads assigned to it
+and using the thread identifier as the worker identifier:
+
+```haskell
+runWorkers = do
+      r <- threads workerCount $ parallel $ do
+            delay <- randomRIO (minDelay, maxDelay)
+            threadDelay delay
+            mint <- atomically $ readTBMChan requestChan
+            case mint of
+                -- stop the thread when the channel is closed
+                Nothing -> return SDone
+                Just int ->  do
+                      workerId <- myThreadId
+                      return$ SMore(workerId, int, int * int)
+      case r of
+         SDone -> empty  -- no response, stop further actions
+         SMore r -> return r
