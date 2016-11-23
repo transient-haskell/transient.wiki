@@ -746,8 +746,11 @@ EVars use unbounded  channels provided by [Control.Concurrent.STM.TChan](https:/
 To eliminate the magic on that, essentially `readEVar`  is:
 
 ```haskell
-readEVar evar = async . atomically $  readTChan (<channel of the evar>)
+readEVar (EVar chan) = waitEvents . atomically $  readTChan chan
 ```
+There are a variety of channel libraries in Haskell for different needs. All of them than be used with transient using `parallel` primitives. 
+
+This example summarizes very well many of what you have read upto now: [concurrency example with worker threads](https://github.com/transient-haskell/transient/wiki/Concurrency-example-with-worker-threads)
 
 Logging and recovery
 --------------------
