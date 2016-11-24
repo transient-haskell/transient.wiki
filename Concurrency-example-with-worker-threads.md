@@ -8,7 +8,7 @@ You will see some differences:
 
 - _There are no loops!_
 - Exceptions treatment is explicit and in the hands of the programmer.
-- Threading is first class. there are no special combinators or primitives for multi-threading
+- Threading is first class. there are no special combinators or primitives for multi-threading. It is an effect in the TransIO monad.
 - Number of threads to assign to each worker is explicit and in the hands of the programmer
 - The changes are minimally intrusive, only in order to add functionality. No reinvention of the wheel
 - No result channel is necessary: it is substituted by monadic composition:  `printResult` get each result directly from each worker thread. This is the only major change necessary since it is how a transient programmer would leverage the capability of sequencing computations in presence of the multithreading effect.
