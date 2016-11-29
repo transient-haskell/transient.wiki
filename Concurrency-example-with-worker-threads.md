@@ -43,6 +43,7 @@ import Control.Concurrent.STM.TBMChan (readTBMChan, writeTBMChan, newTBMChan, cl
 import System.Random (randomRIO)
 import Control.Applicative
 import Control.Monad.IO.Class
+import System.IO
 
 workerCount = 250
 workloadCount = 10000 :: Int
