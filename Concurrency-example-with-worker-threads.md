@@ -113,7 +113,7 @@ main =  keep $ do   -- run the Transient monad
     -- If any thread dies with an exception, the other threads are killed 
     -- and the exception also will execute al other finalization actions if present.
     -- `killChilds` will kill all the child threads created below
-    -- this sentence could also retry the process if `noFinish` is added
+    -- this sentence could also retry the process if instead of `killChilds`, `killChilds >> noFinish` is added
     onFinish (\(Just (e :: SomeException)) -> killChilds)
     
     -- Now that we've defined our actions, we can use the alternative operator to
