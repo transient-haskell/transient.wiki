@@ -26,7 +26,7 @@ Consider this program, written in Haskell:
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc  --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc  --package transient 
 import Control.Monad (forM_)
 
 main = do
@@ -46,7 +46,7 @@ Let's look at how this program should be with the Transient monad:
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad (forM_)
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
@@ -74,7 +74,7 @@ What if I wanted to run the loop in ten parallel threads?
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Transient.Indetermism
@@ -110,7 +110,7 @@ How is `choose` defined?  It uses `async`.  To get an idea of what `async` does,
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Control.Concurrent
@@ -130,7 +130,7 @@ main = keep $ do
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Control.Applicative
 import Transient.Base
@@ -164,7 +164,7 @@ what if, in the above composition, one of the `async` statements were suppressed
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Control.Applicative
 import Transient.Base
@@ -182,7 +182,7 @@ Let's see what the difference with this other expression is:
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Control.Concurrent
@@ -207,7 +207,7 @@ But if we suppress the second async (and put `liftIO`, which has the same type):
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Control.Concurrent
@@ -242,7 +242,7 @@ Failure in the alternative computation is expressed with `empty`. `stop` is a sy
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 main = keep $ do
      liftIO $ print "hello"
@@ -254,7 +254,7 @@ never prints "world"
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 
@@ -275,7 +275,7 @@ prints
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Control.Concurrent(treadDelay)
 import Transient.Base
@@ -345,7 +345,7 @@ Thread control
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Control.Concurrent(threadDelay)
 import Transient.Base
@@ -370,7 +370,7 @@ To allow composability and multi-threading, console input must be non-blocking. 
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 main = keep $ do
@@ -392,7 +392,7 @@ The second line is the default option, introduced by `keep` to end the keep bloc
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Control.Applicative ((<|>))
@@ -409,7 +409,7 @@ So this code:
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Control.Applicative ((<|>))
@@ -448,7 +448,7 @@ What happens if in the previous example I add  `<|> return ""`  to the first opt
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Control.Applicative ((<|>))
@@ -486,7 +486,7 @@ This is a Haskell "boutade":
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Control.Applicative 
@@ -526,7 +526,7 @@ You can define your own data types, store them  using `setData` and read them la
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Data.Typeable
@@ -634,7 +634,7 @@ Backtracking in Transient is within monadic code.  The example below illustrate 
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Transient.Backtrack
@@ -713,7 +713,7 @@ onFinish :: (FinishReason ->TransIO ()) -> TransIO ()
 
 ``` haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Transient.Backtrack
@@ -753,7 +753,7 @@ Any example of non-determinism that works for the list monad can run in the Tran
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Transient.Indeterminism
@@ -794,7 +794,7 @@ Look at this:
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class(liftIO)
 import Control.Applicative
 import Transient.Base
@@ -870,7 +870,7 @@ The logs are deleted when re-executed. Make a copy if you want to keep them for 
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class(liftIO)
 import Transient.Base
 import Transient.Indeterminism
