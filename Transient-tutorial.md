@@ -25,6 +25,8 @@ Consider this program, written in Haskell:
 
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc  --package transient --package stm-chans
 import Control.Monad (forM_)
 
 main = do
@@ -43,6 +45,8 @@ Let's look at how this program should be with the Transient monad:
 
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
 import Control.Monad (forM_)
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
@@ -69,6 +73,9 @@ I had no advantage using `TransIO` here. It is a chain of liftings and un-liftin
 What if I wanted to run the loop in ten parallel threads?
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Transient.Indetermism
 
@@ -102,6 +109,9 @@ Asynchronicity is at the heart of Transient. It was explicitly done to allow ful
 How is `choose` defined?  It uses `async`.  To get an idea of what `async` does, look at this program:
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Control.Concurrent
 
@@ -112,13 +122,17 @@ main = keep $ do
         threadDelay 1000000
         return "hello"
     th' <- liftIO  myThreadId
-    print th'
-    print r
+    liftIO $ print th'
+    liftIO $ print r
 ```
 
 `async` stops the initial thread and spawns another that runs what is after it. This includes his parameter (an IO computation) and continues with the rest of the computation. The great advantage of `async` is that it is composable:
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Control.Applicative
 import Transient.Base
 import Control.Concurrent
 
@@ -149,6 +163,10 @@ async :: IO a -> TransIO a
 what if, in the above composition, one of the `async` statements were suppressed?
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Control.Applicative
 import Transient.Base
 import Control.Concurrent
 
@@ -163,6 +181,9 @@ It produces the same result, but this time, the original thread (1) is the one t
 Let's see what the difference with this other expression is:
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Control.Concurrent
 import Control.Applicative ((<|>))
@@ -185,6 +206,9 @@ Notice that there are two responses instead of one. I included the thread IDs to
 But if we suppress the second async (and put `liftIO`, which has the same type):
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Control.Concurrent
 import Control.Applicative ((<|>))
@@ -217,6 +241,9 @@ Note that in the alternative operator `<|>` by definition, if the first term doe
 Failure in the alternative computation is expressed with `empty`. `stop` is a synonym. It interrupts the current execution sequence. An internal Maybe monad does this.
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
 main = keep $ do
      liftIO $ print "hello"
      stop
@@ -226,6 +253,11 @@ main = keep $ do
 never prints "world"
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Transient.Base
+
 main = keep $
     do liftIO $ print "hello"
        stop
@@ -242,6 +274,10 @@ prints
 `async` is a form of asynchronous execution. But there are more asynchronous primitives. `waitEvents` performs async repeatedly:
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Control.Concurrent(treadDelay)
 import Transient.Base
 
 main = keep $ do
@@ -308,6 +344,12 @@ Thread control
 `choose` spawns a thread for each entry. That may be not optimal in case of cheap work, like in the examples above. To limit the number of threads, use `threads`:
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Control.Concurrent(threadDelay)
+import Transient.Base
+import Transient.Indeterminism
 main = keep $ do
     name <- input (const True) "What is your name?" :: TransIO String
     n <- threads 2 $ choose [1..10 ::Int] 
@@ -327,23 +369,34 @@ Console Input/Output
 To allow composability and multi-threading, console input must be non-blocking. This is a characteristic of the transient input primitives. You saw `input`, which waits for one string. `option` is another input primitive:
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Transient.Base
 main = keep $ do
     r <- option "op" "choose this option"
-    print r
+    liftIO $ print r
 ```
 
 which outputs
 
-    press "op"  to: choose this option"
+    Enter "op"  to: choose this option"
+    Enter "end" to: exit
     >op
-    op chosen
-    op
+    "op" chosen
+    "op"
 
-The second line is the input, the second tells that "op" has been detected and the third is the result.
+The second line is the default option, introduced by `keep` to end the keep block. The third is the input, the fourth tells that "op" has been detected and the last is the result.
 
 `option` can be composed:
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Transient.Base
+import Control.Applicative ((<|>))
+
 main = keep $ do
     r <- option "op1"  "op1" <|>  option "op2" "op2"
     liftIO $ print r
@@ -355,6 +408,12 @@ you can enter either of the two options. If you do't enter either of them, the c
 So this code:
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Transient.Base
+import Control.Applicative ((<|>))
+
 main = keep $ do
     option "ops" "see the two options"
     r <- option "op1" "op1" <|> option "op2" "op2"
@@ -362,7 +421,7 @@ main = keep $ do
 ```
 shows the two options only if you enter "ops":
 
-    Press end to exit
+    Enter  "end"    to: exit
     Enter  "ops"    to: see the two options
     >ops
     "ops" chosen
@@ -388,6 +447,12 @@ oneThread $ option1 <|> option2 <|> option3....
 What happens if in the previous example I add  `<|> return ""`  to the first option?
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Transient.Base
+import Control.Applicative ((<|>))
+
 main = keep $ do
     option "ops" "see the two options" <|> return ""
     r <- option "op1" "op1" <|> option "op2" "op2"
@@ -420,7 +485,13 @@ option :: (Typeable b, Show b, Read b, Eq b) => b -> String -> TransientIO b
 This is a Haskell "boutade":
 
 ```haskell
- keep $ do
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Transient.Base
+import Control.Applicative 
+
+main= keep $ do
    r<- foldl  (<|>) empty [option (i :: Int) ("return this number")| i<- [1..5 :: Int]]
    liftIO $ print r
 ```
@@ -432,10 +503,9 @@ when `input` is invoked, it ask for an expression until it validates, but once i
 ```haskell
 input :: (Typeable a, Read a) => (a -> Bool) -> String -> TransIO a
 ```
-As any transient primitive, it is not blocking. While input is running the  `option`s are active and watching, so you can interrupt the current branch by activating an `option`.
+As any transient primitive, it is not blocking. While `input` is running the  `option`s are active and watching, so you can interrupt the current branch by activating an `option`.
 
 You can enter two or more inputs for `option` and `input` in the same line using the character slash as separator:
-
 
     this/is/an/example
 
@@ -452,11 +522,12 @@ This program uses `option` and input to read the command line. Since these primi
 
 Programmer defined State
 ------------------------
-
-You can define your own data types, store them  using `setData` and read them later using `getSData`. Session state is handled like the state in a state monad, but you can store and retrieve as many kinds of data as you like. The session data management uses the type of the data to discriminate among them. But the semantic is the same. This means that if you add or update some session data, the change is available for the next sentences in the execution, but not in the previous ones.
+You can define your own data types, store them  using `setData` and read them later using `getSData`. Session state is handled like the state in a state monad (so state is **pure**), but you can store and retrieve as many kinds of data as you like. The session data management uses the type of the data to discriminate among them. But the semantic is the same. This means that if you add or update some session data, the change is available for the next sentences in the execution, but not in the previous ones. state in transient is pure. *There is no global state at all*.
 
 ```haskell
-
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Data.Typeable
 
@@ -562,8 +633,13 @@ Imagine that you do make a reservation, open a file, update a database or whatev
 Backtracking in Transient is within monadic code.  The example below illustrate a typical problem: a product is reserved, then a second database is updated, and then, the payment is performed. But the payment fail. Then it executes `undo`. this initiates backtracking. This execute the `onUndo` sections of the previous sentences in reverse order. first, the database update is undone, and second, the product is un-reserved.
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Transient.Base
+import Transient.Backtrack
 
-transaction= do
+main= keep $ do
        productNavigation
        reserve
        updateDB
@@ -636,13 +712,20 @@ onFinish :: (FinishReason ->TransIO ()) -> TransIO ()
 `finish` can be called normally or with some Exception as parameter. In the future `FinishReason` will be a Either value to allow different kinds of finalizations. But it is better not to over-enginneer things.
 
 ``` haskell
-do
-  onFinish $ \mx -> liftIO $ print "finish called, reason: " ++ show mx
-  doSomething
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
+import Transient.Base
+import Transient.Backtrack
+
+main= keep $ do
+  onFinish $ \mx -> liftIO $ print $ "finish called, reason: " ++ show mx
+  liftIO $ print "hello"
   finish Nothing
+  return ()
 ```
 the above program print the message:
-
+    "hello"
     finish called, reason: Nothing
 
 `finish` invoke any other  `onFinish` registered previously in reverse order. To isolate it, call `initFinish` before `onFinish`.
@@ -669,15 +752,18 @@ Multi-threaded non-determinism
 Any example of non-determinism that works for the list monad can run in the Transient monad. (For newcomers: Think in non-determinism and the list monad as a kind of routine that return many results instead of a single one)
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class (liftIO)
 import Transient.Base
-import Transient.Nondeterminism
+import Transient.Indeterminism
 import Control.Concurrent
 
-main=  do
-      x <- choose  [1,2,3]
-      y <- choose  [4,5,6]
+main=  keep $ do
+      x <- choose  [1,2,3 :: Int]
+      y <- choose  [4,5,6 :: Int]
       th <- liftIO myThreadId
-      return (x,y,ThreadId)
+      liftIO $ print (x,y,th)
 ```
 
 This prints all the combinations of `x` and `y` and the thread that produced the output.
@@ -707,18 +793,23 @@ There is a general mechanism to let a thread to subscribe to different events.
 Look at this:
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class(liftIO)
+import Control.Applicative
+import Transient.Base
 import Transient.EVars
 
 main= keep $ do
   var <- newEVar
-  comp1 <|>  comp2
+  comp1 var <|>  comp2 var
   liftIO $ putStrLn "world"
 
-comp1= do
+comp1 var= do
    r <- readEVar var
    liftIO $ putStrLn r
 
-comp2= writeEVar var "hello"
+comp2 var= writeEVar var "hello" >> empty
 
 ```
 
@@ -728,6 +819,8 @@ Would print:
    hello
    world
 ```
+What happens If i remove `empty` (== `stop`) from `comp2`?
+
 `EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all the branches that are reading that EVar -with `readEVar`- are executed. 
 
 `newEVar` will create a new EVar. All the EVar continuations are executed in parallel, unless the parallelism is limited with a `threads N` prefix. 
@@ -776,9 +869,12 @@ The logs are deleted when re-executed. Make a copy if you want to keep them for 
 
 
 ```haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package stm-chans
+import Control.Monad.IO.Class(liftIO)
 import Transient.Base
 import Transient.Indeterminism
-import Transient.Move
+import Transient.Logged
 import Control.Monad.IO.Class
 
 main= keep $ restore  $ do
