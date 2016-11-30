@@ -37,11 +37,11 @@ main = do
         print n
 ```
 
-This program prints your name ten times. It uses the IO monad. That means that the do block runs IO computations. Haskell has no loop keywords so `forM` is a normal routine. It takes ten integers in succession and calls an expression (an action in Haskell terms, since it perform IO) with each one of the values.
+This program prints your name ten times. It uses the IO monad. That means that the do block runs IO computations. Haskell has no loop keywords so `forM` is a normal routine. It takes ten integers in succession and calls an expression (an action, since it performs IO) with each one of the values.
 
 Neither `[1..10]` is a language construction. It is a list of one to ten Integers.
 
-Let's look at how this program should be with the Transient monad:
+Let's look at how this program should look like using the Transient monad:
 
 
 ```haskell
