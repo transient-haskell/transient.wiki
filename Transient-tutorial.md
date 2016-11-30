@@ -21,7 +21,7 @@ You will understand and appreciate *composability* as soon as you read this tuto
 
 Transient does not emphasize the purity of Haskell. It tries to fulfill the promise of Haskell as the finest imperative language. Ninety percent of computer engineering is about programming effects (except number crunching). Transient is for these kinds of problems (and for number crunching too).
 
-Consider this program, written in Haskell:
+Consider this program, written in Haskell:  (if you [have stack installed](https://haskell-lang.org/get-started), you can paste it to a file and execute it in the command line)
 
 
 ```haskell
