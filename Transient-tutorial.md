@@ -1011,12 +1011,6 @@ runCloud :: Cloud a -> TransIO a
 
 Is the opposite type of `local` . Actually, a Cloud computation is a transient one, with a thin layer that makes the type system force either logging each action with `local`, or being aware that the action will be executed in the other node with `onAll`.
 
-How is a Cloud computation executed? With `runCloudIO`:
-
-
-```haskell
-runCloudIO :: Cloud a => IO a
-```
 
 A process that only watches for remote request using `listen`:
 
@@ -1035,42 +1029,46 @@ The above snippets of code won't work if we don't connect to the nodes in the fi
 For debugging purposes, we can simulate two or more nodes in the same program:
 
 ``` haskell
-runNodes nodes= do
-    onAll $ addNodes nodes
-    foldl (<|>) empty (map listen nodes) <|> return()
-
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc   --package transient --package transient-universe
+import Control.Monad.IO.Class (liftIO)
+import Control.Applicative
+import Transient.Base
+import Transient.Move
+import Transient.Move.Utils
 
 main= do
      let numNodes = 2
-         ports = [2000 .. 2000 + numNodes - 1]
-         createLocalNode = createNode "localhost"
-         nodes = map createLocalNode ports
-     
-     runCloudIO $ do
-        runNodes nodes
-        x <- runAt (nodes !! 0) calc
-        y <- runAt (nodes !! 1) calc2
-        ....
+     keep . runCloud $ do
+        runTestNodes [2000 .. 2000 + numNodes - 1]
+        nodes <- local getNodes
+        result <- (,) <$> (runAt (nodes !! 0) $ local getMyNode) <*>  (runAt (nodes !! 1) $ local getMyNode) 
+        localIO $ print result
 ```
+will print:
 
-Note the strange combination: the alternative operator (<|>) is used, as we saw above, to compose parallel threads in Transient. 
+    (("localhost",2001,[]),("localhost",2000,[]))
 
-If you know how  foldl works, you can deduce that, for two nodes:
+`runTestNodes` uses a fold of <|> with `listen` sentences If you know how  foldl works, you can deduce that, for two nodes:
 
 
 ``` haskell
-foldl (<|>) empty (map listen nodes) <|> return() 
+runTestNodes ports= do
+    nodes <- onAll $  mapM (\p -> liftIO $ createNode "localhost" p) ports
+    foldl (<|>) empty (map listen nodes) <|> return()
 ```
 
-is the same than:
+in this case, the second line is the same than:
 
 ``` haskell
   listen (nodes !! 0) <|> listen (nodes !! 1) <|> return ()
 ```
 
-That means that there are three threads: two are `listen`'ing and a third is the original thread, according with what we talked about parallel composition. That last one runs the `runAt` sentences. These sentences wake up the `listen`'ing threads, and they run the calculations "remotely". They return the results and run the continuations. All is run in the same program, but the communications, serialization, deserialization and socket operations take place as if they were distributed.
+Since there are only two nodes.
 
-In fact, the way to connect with real remote nodes is either manually, if you know the hostnames and the ports of the remote nodes, or with `connect`.
+That means that `runTestNodes` create three threads: two are `listen`'ing and a third is the original thread, according with what we talked about parallel composition. That last one runs the `runAt` sentences. These sentences wake up the `listen`'ing threads, and they run the calculations "remotely". They return the results and run the continuations. All is run in the same program, but the communications, serialization, deserialization and socket operations take place as if they were distributed.
+
+The way to connect with real remote nodes is either manually, if you know the hostnames and the ports of the remote nodes, or you can ask for them with `connect`.
 
 ```haskell
 connect ::  Node ->  Node -> Cloud ()
@@ -1083,7 +1081,7 @@ Simple, but is not as simple as it seems, since `connect` return the list of nod
 After `connect` is executed the list of nodes is received. To get the list of nodes, use `getNodes`. It includes at least the local node and the remote node that we connected to.
 
 ```haskell
-main= runCloudIO $ do
+main= keep . runCloud $ do
     connect  (createNode "myhost.organization.com" 8000)  
              (createNode "cloudMaster.organization.com" 8000)
     
@@ -1142,7 +1140,7 @@ If you  looked at the parallelism section you would know that `waitEvents` `choo
 If you run this program in different nodes, this program forwards what you enter in the remote console to the display of the local console:
 
 ```Haskell
-callTo remoteNode ( local $ waitEvents getLine) >>= lliftIO . print
+runAt remoteNode ( local $ waitEvents getLine) >>= lliftIO . print
 ```
 
 This is equivalent to:
@@ -1209,9 +1207,7 @@ Mailboxes
 Threads in a node can communicate through EVars. But there is a well-known EVar initialized by `listen`, that can be used for communication among all the threads spawned by it.
 
 ```haskell
-sendNodeEvent :: Typeable a => a -> TransIO ()
 
-waitNodeEvents :: Typeable a => TransIO a
 
 newMailBox :: MonadIO m => m String
 
@@ -1234,7 +1230,7 @@ In a certain way this allow an "actor model" of programming using Transient. But
 
 Connectionless primitives:
 -------------------------
-For 
+
 
 
 Remote installation of services
@@ -1481,7 +1477,7 @@ Web Programming: HPlayground
 
 Transient computations can create reactive widgets in the browser using HPlayground. the package is called [ghcjs-hplay](http://github.com/agocorona/ghcjs-hplay).
 
-HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this onlide IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can run full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications.
+HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this online IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can run full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications.
 
 See [This issue](https://github.com/agocorona/ghcjs-hplay/issues/9) for how to transform a client side Hplayground application to a full stack ghcjs-hplay application.
 
@@ -1561,6 +1557,8 @@ demo= do
 
 fs= fromString
 ```
+
+
 HTML rendering
 ==============
 In this code, the `atRemote` computation has a non-deterministic primitive, `choose` that produces the ten first Fibonacci numbers. As you saw under the paragraph "thread control", the `threads 1` and the `threadDelay 1000000` modifies the `choose` block to return a number each second.
