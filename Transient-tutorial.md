@@ -117,7 +117,7 @@ import Control.Concurrent
 
 main = keep $ do
     th <- liftIO myThreadId
-    print th
+    liftIO $ print th
     r <- async $ do
         threadDelay 1000000
         return "hello"
