@@ -1706,7 +1706,7 @@ For example:
 lr= local . render
 
 do  x <- lr w1 ; lr $ w2 x
-```haskell
+```
 
 In the above case, an event in w1 would return a new x, so  w2 x will have a new rendering that will be refreshed.
 But w1  where the event has happened, will not be refreshed.
@@ -1723,6 +1723,7 @@ lr $ w1 <> w2        -- results of w1 and w2 are appended
 
 in the above case both widgets are independent no refresh of one happens if the other has an event.
 
+In the examples below shows more complicated combinations where you can see that updates are only performed when necessary
 
 ```haskell
 do x <- lr $ w1 <|> w2 ; lr $ w3 x       -- w3 will be updated if either w1 or w2 have events
@@ -1732,3 +1733,4 @@ do   x <- lr w1
 
 ```
 
+As you know, `empty` stop the execution of the monad
