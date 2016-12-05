@@ -1731,7 +1731,7 @@ In the examples below shows more complicated combinations where you can see that
 do x <- lr $ w1 <|> w2 ; lr $ w3 x       -- w3 will be updated if either w1 or w2 have events
 
 do   x <- lr w1
-      if x==a then empty else lr $ w2 x  -- w2 will be changed only if the result of w1 is different from w2
+     if x==a then empty else lr $ w2 x  -- w2 will be changed only if the result of w1 is different from w2
 
 ```
 
