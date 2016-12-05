@@ -1693,4 +1693,42 @@ There is also `<<<` that encloses an active element within a "container" perch t
 
 Encloses both active elements within a div. The operator is transparent in relation with the result returned `r`. This way to mix rendering and computation assures the possibility to create complex widgets with complex behaviours that are fully self contained and can be inserted anywhere using the standard haskell operators. These components can be full stack applications.
 
-(To be continued)
+Events and rendering
+====================
+The good news is that transient rendering in the browser does not need the virtual dom, since it only refresh the zone of the screen being modified locally by the event. Other frameworks use the React mechanism: It bubbles up all events to the top. So the events loose locality. They do not treat the event locally, so they need to  basically re-execute everithing and use a virtual DOM to determine the zones of the page that need an update.
+
+In transient rendering, nested widgets composed monadically will be updated trough all the path trough which the event trigger modifications. 
+
+The dependencies are defined directly by your monadic code, since it is supposed that, if you connect widgets in a do sequecen, it means that events at step N affect the display of widget at the next step. If that is not your desire, you can avoid such dependency easily using  <|> or <*>  to connect them, in whose case they will be independent. 
+
+For example:
+```haskell
+lr= local . render
+
+do  x <- lr w1 ; lr $ w2 x
+```haskell
+
+In the above case, an event in w1 would return a new x, so  w2 x will have a new rendering that will be refreshed.
+But w1  where the event has happened, will not be refreshed.
+
+```haskell
+lr $ w1 <|> w2       -- w1 and w2 are independent, w1 and w2 compose in the Widget monad
+
+lr w1 <|> lr w2      -- w1 and w2 are independent, compose in the Cloud monad
+
+lr $ w1 <> w2        -- results of w1 and w2 are appended
+
+(,) <$> w1 <*> w2    -- generates a 2-tuple with the values of w1 and w2 widgets when an event in w1 or w2 happens
+```
+
+in the above case both widgets are independent no refresh of one happens if the other has an event.
+
+
+```haskell
+do x <- lr $ w1 <|> w2 ; lr $ w3 x       -- w3 will be updated if either w1 or w2 have events
+
+do   x <- lr w1
+      if x==a then empty else lr $ w2 x  -- w2 will be changed only if the result of w1 is different from w2
+
+```
+
