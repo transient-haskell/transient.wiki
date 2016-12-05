@@ -1742,4 +1742,4 @@ The Transient monads
 ====================
 The three monad are basically the same. The only purpose of having three monads is to force the programmer to call `render` to display widgets and to force it to log all actions if he need to invoque remote primitives:
 
-Widget monad -----> `render/norender` ------>  TransIO monad ------> `local/onAll`  ------>  Cloud monad
+Widget monad --> `render/norender` -->  TransIO monad --> `local/onAll`  -->  Cloud monad
