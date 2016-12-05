@@ -1699,7 +1699,7 @@ The good news is that transient rendering in the browser does not need the virtu
 
 In transient rendering, nested widgets composed monadically will be updated trough all the path trough which the event trigger modifications. 
 
-The dependencies are defined directly by your monadic code, since it is supposed that, if you connect widgets in a do sequecen, it means that events at step N affect the display of widget at the next step. If that is not your desire, you can avoid such dependency easily using  <|> or <*>  to connect them, in whose case they will be independent. 
+The dependencies are defined directly by your monadic code, since it is supposed that, if you connect widgets in a do sequeced, it means that events at step N affect the display of the widgets at the next steps. If that is not your desire, you can avoid such dependency easily using  <|> or <*>  to connect them, in whose case they will be independent. 
 
 For example:
 ```haskell
@@ -1709,7 +1709,9 @@ do  x <- lr w1 ; lr $ w2 x
 ```
 
 In the above case, an event in w1 would return a new x, so  w2 x will have a new rendering that will be refreshed.
-But w1  where the event has happened, will not be refreshed.
+But w1, where the event has happened, will not be refreshed.
+
+The same happens if after w2 there is an w3 and so on.
 
 ```haskell
 lr $ w1 <|> w2       -- w1 and w2 are independent, w1 and w2 compose in the Widget monad
@@ -1734,3 +1736,10 @@ do   x <- lr w1
 ```
 
 As you know, `empty` stop the execution of the monad
+
+
+The Transient monads
+====================
+The three monad are basically the same. The only purpose of having three monads is to force the programmer to call `render` to display widgets and to force it to log all actions if he need to invoque remote primitives:
+
+Widget monad -----> `render/norender` ------>  TransIO monad ------> `local/onAll`  ------>  Cloud monad
