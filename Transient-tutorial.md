@@ -1774,14 +1774,14 @@ So you can have pretty independent widgets arranged in hierrarchies:
           where w1= w3 <|> w4...
                     w2= w5 <|> w6...
 ```
-while can interact off-band by modifying content or attributes mutually without refreshing everithing.
+while they can interact off-band by modifying content or attributes mutually from/to any level without refreshing everything.
 
 It is possible also to put the rendering of a widget `at` any location:
 
 ```haskell
-local $ render $ at "#elemid"  $  do   -- widget rendering to be inserted  at #elemid  (Widget code, not Perch code)
+local $ render $ at "#elemid"  Append $  do   -- widget rendering 
 ```
-This is another way, more powerful, of modifing DOM elements located at any place on the page by inserting Widgets, not only Perch code.
+This is another way, more powerful, of modifying DOM elements located at any place on the page by inserting Widgets, not only Perch code.
 
 The Transient monads
 ====================
