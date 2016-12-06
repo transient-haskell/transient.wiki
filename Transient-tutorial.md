@@ -1742,11 +1742,13 @@ As you know, `empty` stop the execution of the monad
 
 The Transient monads
 ====================
-The three monad are basically the same. The only purpose of having three monads is to force the programmer to call `render` to display widgets and to force it to log all actions if he need to invoque remote primitives:
+The three monad are basically the same. The only purpose of having three monads is to force the programmer to call `render` to display widgets and to force it to log all actions if he need to invoque remote primitives.
 
 Widget monad --> `render/norender` -->  TransIO monad --> `local/onAll`  -->  Cloud monad
 
-             <--  `Widget`         <--                <--  `runCloud`    <--
+
+Widget monad <-- `   Widget      ` <--  TransIO monad <-- ` runCloud  `  <--  Cloud monad
+
 
 The only difference is how Applicative is executed in the Widget monad, which has a separate definition.
 
