@@ -1695,9 +1695,11 @@ Encloses both active elements within a div. The operator is transparent in relat
 
 Events and rendering
 ====================
-The good news is that transient rendering in the browser does not need something like the virtual DOM, since it only refresh the zone of the screen being modified locally by each event. Other frameworks use the React mechanism: It bubbles up all events to the top. So the events loose locality. They do not treat the event locally, so they need to  basically re-execute everithing and use a virtual DOM to determine the zones of the page that need an update. They also lack a notion of sequence. In Transient, rendering and computation results flow from one widget to another in clear and composable ways that are defined by the programmer.
+The good news is that transient rendering in the browser does not need something like the virtual DOM, since it only refresh the zone of the screen being modified locally by each event. 
 
-The dependencies are defined directly by your monadic code, since it is supposed that, if you connect widgets in a do sequece, it means that events at step N affect the display of the widgets at the next steps since they receive the results of the previous steps and recompute their rendering. If that is not your desire, you can avoid such dependency easily using  the operations `<>` `<|>` or `<*>`  to connect them, in whose case they will be independent and no refreshing will occur when the adjacent widgets combined in such ways have events. 
+Other client-side frameworks use the React mechanism: It bubbles up all events to the top. So the events loose locality. They do not treat the event locally, so they need to  re-execute everithing and use a virtual DOM to determine the zones of the page that need an update. They also lack a notion of sequence. In Transient, rendering and results of the computation flows from one widget to another in clear and composable ways that are defined by the programmer.
+
+The dependencies are defined directly by your monadic code. It is supposed that, if you connect widgets in a do sequence, it means that events at step N affect the display of the widgets at the next steps. The next widget receive the results of the previous steps and recompute their rendering. If that is not your desire, you can avoid such dependency easily using  the operations `<>` `<|>` or `<*>`  to connect them, instead of do (the sintactic sugar of >>= and >>). In whose case, they will be independent and no refreshing will occur when the adjacent widgets have events. 
 
 For example:
 ```haskell
@@ -1744,4 +1746,8 @@ The three monad are basically the same. The only purpose of having three monads 
 
 Widget monad --> `render/norender` -->  TransIO monad --> `local/onAll`  -->  Cloud monad
 
-The only difference is how Applicative is executed in the Widget monad, which has a separate definition
+The only difference is how Applicative is executed in the Widget monad, which has a separate definition.
+
+There is a fourth monad: `Perch`, used for rendering DOM elements. 
+
+`rawHtml` accept any expression in the Perch monad. Thee are also operators like `++>` and `<++`  in order to prepend and append short DOM expressions to widgets.
