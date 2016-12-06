@@ -1739,6 +1739,49 @@ do   x <- lr w1
 
 As you know, `empty` stop the execution of the monad
 
+Aha ok.. I did not mention something more. `Perch` can do off-the-flow modifications to any DOM element.
+This is important when we need small modifications in a widget somewhere else instead of a redraw of it.
+
+if you have this somewhere
+
+```haskell
+rawHtml  div ! id "elemid"  $ do
+                           p "content"
+                           .....
+```
+
+You can modify it from whatever other widget with this:
+
+```haskell
+rawHtml $  forElem "#elemid" $ this ! atr "attribute" "newvalue"
+```
+
+That will change the attribute of the  element/s  that match the selector  "#elemid".  Just like JQuery
+
+This code can add child elements to it
+
+```haskell
+rawHtml $  forElem "#elemid" $ this $ do
+                                   p "new paragrah".
+                                   p "Another new paragraph"
+```
+
+So you can have pretty independent widgets arranged in hierrarchies:
+
+```haskell
+          w1 <|> w2...
+
+          where w1= w3 <|> w4...
+                    w2= w5 <|> w6...
+```
+while can interact off-band by modifying content or attributes mutually without refreshing everithing.
+
+It is possible also to put the rendering of a widget `at` any location:
+
+```haskell
+local $ render $ at "#elemid"  $  do   -- widget rendering to be inserted  at #elemid  (Widget code, not Perch code)
+```
+This is another way, more powerful, of modifing DOM elements located at any place on the page by inserting Widgets, not only Perch code.
 
 The Transient monads
 ====================
