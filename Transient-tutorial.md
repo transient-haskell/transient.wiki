@@ -1695,11 +1695,9 @@ Encloses both active elements within a div. The operator is transparent in relat
 
 Events and rendering
 ====================
-The good news is that transient rendering in the browser does not need the virtual dom, since it only refresh the zone of the screen being modified locally by the event. Other frameworks use the React mechanism: It bubbles up all events to the top. So the events loose locality. They do not treat the event locally, so they need to  basically re-execute everithing and use a virtual DOM to determine the zones of the page that need an update.
+The good news is that transient rendering in the browser does not need something like the virtual DOM, since it only refresh the zone of the screen being modified locally by each event. Other frameworks use the React mechanism: It bubbles up all events to the top. So the events loose locality. They do not treat the event locally, so they need to  basically re-execute everithing and use a virtual DOM to determine the zones of the page that need an update. They also lack a notion of sequence. In Transient, rendering and computation results flow from one widget to another in clear and composable ways that are defined by the programmer.
 
-In transient rendering, nested widgets composed monadically will be updated trough all the path trough which the event trigger modifications. 
-
-The dependencies are defined directly by your monadic code, since it is supposed that, if you connect widgets in a do sequeced, it means that events at step N affect the display of the widgets at the next steps. If that is not your desire, you can avoid such dependency easily using  <|> or <*>  to connect them, in whose case they will be independent. 
+The dependencies are defined directly by your monadic code, since it is supposed that, if you connect widgets in a do sequece, it means that events at step N affect the display of the widgets at the next steps since they receive the results of the previous steps and recompute their rendering. If that is not your desire, you can avoid such dependency easily using  the operations `<>` `<|>` or `<*>`  to connect them, in whose case they will be independent and no refreshing will occur when the adjacent widgets combined in such ways have events. 
 
 For example:
 ```haskell
@@ -1708,10 +1706,13 @@ lr= local . render
 do  x <- lr w1 ; lr $ w2 x
 ```
 
-In the above case, an event in w1 would return a new x, so  w2 x will have a new rendering that will be refreshed.
-But w1, where the event has happened, will not be refreshed.
+suppose that w1 is a text input box that is triggered each time a key is entered (`OnKeyDown`) In the above case, each event in w1 would return a new x which will be the content of the text box. Therefore, w2  will be executed with the new value of `x` as his parameter. Suppose that w2 display the value of x with some formatting. This new rendering that will be refreshed. This means that the previous value will be deleted and the new one will be displayed.
+
+But w1, where the event has happened, will not be refreshed (except the input entered).
 
 The same happens if after w2 there is an w3 and so on.
+
+in the cases below both widgets are independent; No refresh of one happens if the other has an event.
 
 ```haskell
 lr $ w1 <|> w2       -- w1 and w2 are independent, w1 and w2 compose in the Widget monad
@@ -1723,9 +1724,8 @@ lr $ w1 <> w2        -- results of w1 and w2 are appended
 (,) <$> w1 <*> w2    -- generates a 2-tuple with the values of w1 and w2 widgets when an event in w1 or w2 happens
 ```
 
-in the above case both widgets are independent no refresh of one happens if the other has an event.
 
-In the examples below shows more complicated combinations where you can see that updates are only performed when necessary
+The examples below shows more complicated combinations. You can see that updates are only performed when necessary
 
 ```haskell
 do x <- lr $ w1 <|> w2 ; lr $ w3 x       -- w3 will be updated if either w1 or w2 have events
