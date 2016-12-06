@@ -238,7 +238,7 @@ If you know how to manage folds, now you can imagine how to define `choose` with
 
 Note that in the alternative operator `<|>` by definition, if the first term does not fail, the second never runs. `async` forces the failure of the current executing thread so it gives the opportunity to run the second. This allows `<|>` to compose an arbitrary number of `async` computations.
 
-Failure in the alternative computation is expressed with `empty`. `stop` is a synonym. It interrupts the current execution sequence. An internal Maybe monad does this.
+Failure in the alternative computation is expressed with `empty`. `stop` is a synonym. It interrupts the current execution sequence. This effect is called "early termination"
 
 ```haskell
 #!/usr/bin/env stack
