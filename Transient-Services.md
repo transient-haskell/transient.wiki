@@ -19,8 +19,8 @@ This snippet update the register in the remote database and receive a response w
 
 ```haskell
   do reg <- … 
-    reg’ <- callService database reg
-    localIO $ putStr “register changed :” >> print reg
+     reg’ <- callService database reg
+     localIO $ putStr “register changed :” >> print reg
 ```
 
 So transient services permits to split an application in independent distributed pieces without loosing power and composability and make fully reactive architectures.
