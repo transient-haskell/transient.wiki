@@ -27,7 +27,7 @@ So transient services permits to split an application in independent distributed
 
 Currently this functionality is under development.
 
-(*Note: A REST service with webhooks can be transformed as a transient service by inverting the callback using [`react`](http://hackage.haskell.org/package/transient-0.4.2/docs/Transient-Base.html#v:react).
+*Note: A REST service with webhooks can be transformed as a transient service by inverting the callback using [`react`](http://hackage.haskell.org/package/transient-0.4.2/docs/Transient-Base.html#v:react.
 
 The main primitive is callService:
 
