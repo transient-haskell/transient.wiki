@@ -15,6 +15,14 @@ A program can invoke services  which are completely different programs. So the s
 
 The interaction is with all the effects of the transient monad: It can stream in both directions. A transient service, for example a database, when called by a program, can send messages reactively to the calling program whenever a record is updated. This is not possible with REST services, if not with special web callbacks ([webhooks](https://en.wikipedia.org/wiki/Webhook))(*) that must be set at installation time. This generates a callback hell at the distributed level that precludes composability.
 
+This snippet update the register in the remote database and receive a response whenever any node modify it as well:
+
+```haskell
+  do reg <- … 
+    reg’ <- callService database reg
+    localIO $ putStr “register changed :” >> print reg
+```
+
 So transient services permits to split an application in independent distributed pieces without loosing power and composability and make fully reactive architectures.
 
 Currently this functionality is under development.
@@ -26,6 +34,7 @@ The main primitive is callService:
 ```haskell
 callService:: (Loggable a, Loggable b) => String -> Service -> a  -> Cloud b
 callService ident service params 
+```
 
 `Service` contains the git repository and executable. If this service is running in a know node, it will invoke it. If it is not, It will ask the monitor service (a service in the local machine at a well known port)  to install it or to ask the monitor of other node to do it. This depends on the permissions of the node and the `ident` string. This is a temporal key that must match. It is intended for open cloud environments where people can create ad-hoc clouds weakly coupled.
 
