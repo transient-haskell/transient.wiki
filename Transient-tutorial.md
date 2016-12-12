@@ -638,21 +638,24 @@ will set the continuation of react as handler, using  the `addCallback`  provide
 
 The second parameter `return ()`  is just in case addCallback need some return value. That happens with HTML DOM events, which need  `true` of `false` to either stop propagating the event or not.
 
-This is real code used by transient-universe to process incoming messages to the browser from the server. It uses the [GHCJS callback framework](https://github.com/ghcjs/ghcjs-base/blob/master/GHCJS/Foreign/Callback.hs):
+This is real code used by transient-universe to process incoming messages to the browser from the server. It uses the [GHCJS callback framework](https://github.com/ghcjs/ghcjs-base/blob/master/GHCJS/Foreign/Callback.hs) and the websocket API for javascript:
 
 ```haskell
 wsRead :: Loggable a => WebSocket  -> TransIO  a
 wsRead ws= do
   dat <- react (hsonmessage ws) (return ())
   case JM.getData dat of
-    JM.StringData str  ->  return (read' $ JS.unpack str)
-                  !> ("Browser webSocket read", str)  
+    JM.StringData str  ->  return (read' $ JS.unpack str)                
     ...
 
 hsonmessage ::WebSocket -> (MessageEvent ->IO()) -> IO ()
 hsonmessage ws hscb= do
   cb <- makeCallback MessageEvent hscb
   js_onmessage ws cb
+
+foreign import javascript safe
+    "$1.onmessage =$2;"
+   js_onmessage :: WebSocket  -> JSVal  -> IO ()
 ```
 
 Backtracking
