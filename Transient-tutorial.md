@@ -621,8 +621,39 @@ This assures that the remote code has the user data. In the first case, it is a 
 
 De-inverting callbacks
 ----------------------
-With the `react` primitive
 
+With the `react` primitive:
+
+
+```haskell
+    do
+       ....
+       x <- react  addCallback  (return ())
+       continue x
+       more continue
+       etc
+```
+
+will set the continuation of react as handler, using  the `addCallback`  provided by the callback framework. `x` is the parameter passed to the callback.  
+
+The second parameter `return ()`  is just in case addCallback need some return value. That happens with HTML DOM events, which need  `true` of `false` to either stop propagating the event or not.
+
+This is real code used by transient-universe to process incoming messages to the browser from the server. It uses the [GHCJS callback framework](https://github.com/ghcjs/ghcjs-base/blob/master/GHCJS/Foreign/Callback.hs):
+
+```haskell
+wsRead :: Loggable a => WebSocket  -> TransIO  a
+wsRead ws= do
+  dat <- react (hsonmessage ws) (return ())
+  case JM.getData dat of
+    JM.StringData str  ->  return (read' $ JS.unpack str)
+                  !> ("Browser webSocket read", str)  
+    ...
+
+hsonmessage ::WebSocket -> (MessageEvent ->IO()) -> IO ()
+hsonmessage ws hscb= do
+  cb <- makeCallback MessageEvent hscb
+  js_onmessage ws cb
+```
 
 Backtracking
 ------------
