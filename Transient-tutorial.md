@@ -634,11 +634,11 @@ With the `react` primitive:
        etc
 ```
 
-will set the continuation of react as handler, using  the `addCallback`  provided by the callback framework. `x` is the parameter passed to the callback.  
+Will set the continuation of react as handler, using  the `addCallback`  provided by the library (substitute it by your real primitive name). `x` is the parameter passed to the callback and becomes what `react`return to the continuation.
 
 The second parameter `return ()`  is just in case addCallback need some return value. That happens with HTML DOM events, which need  `true` of `false` to either stop propagating the event or not.
 
-This is real code used by transient-universe to process incoming messages to the browser from the server. It uses the [GHCJS callback framework](https://github.com/ghcjs/ghcjs-base/blob/master/GHCJS/Foreign/Callback.hs) and the websocket API for javascript:
+This is real code used by transient-universe to process incoming messages to the browser from the server. It uses the [GHCJS callback framework](https://github.com/ghcjs/ghcjs-base/blob/master/GHCJS/Foreign/Callback.hs) and the websocket API for javascript, which, as always, is callback-based:
 
 ```haskell
 wsRead :: Loggable a => WebSocket  -> TransIO  a
