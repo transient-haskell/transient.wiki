@@ -77,7 +77,7 @@ What if I wanted to run the loop in ten parallel threads?
 -- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
-import Transient.Indetermism
+import Transient.Indeterminism
 
 main = keep $ do
     name <- input (const True) "What is your name? " :: TransIO String
