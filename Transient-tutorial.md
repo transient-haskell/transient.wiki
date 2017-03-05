@@ -514,7 +514,7 @@ Command-line input
 
 The initialization primitives also read the command line and takes the -p option as the path that contains the first inputs for the program. This is a real example:
 
-   > ./transient-universe/examples/distributedApps.exe  -p start/8080/add/localhost/2000/y/add/localhost/2001/y
+   > ./distributedApps.hs -p start/localhost/8080/add/localhost/2000/y/add/localhost/2001/y
 
 it start the example program, initializes the server in the port 8080. Then it connects with two nodes at ports 2000 and 20001 respectively. [Video](https://www.livecoding.tv/agocorona/videos/M5axK-testing-webcloud-computing-library-2)
 
@@ -713,9 +713,35 @@ undo= back ()
 retry = forward ()
 ```
 
-Finalization: better than exceptions
+Exception handling
 ------------------------------------
-In a heavily multithreaded program, exceptions are of little help since a number of other threads may need to receive it. this hard to do with exceptions.
+In a heavily multithreaded program, exceptions are of little help since a number of other threads may need to receive it. this hard to do with exceptions. Or at least with the exception mechanism.
+
+`onException` was added in the last release. it uses the backtracking mechanism and the data type are normal exceptions. the `liftIO` call is defined in the Transient Monad so that if the IO computation produce an exception, it triggers the backtracking mechansim, so any `onException` for that exception type will be executed.
+
+```haskell
+onException $ \(e :: IOError) -> handler...
+rest of
+the code
+```
+
+Any exception in any thread of the continuation of type `IOError` will execucute the handler.
+
+This pseudocode is used in Transient.Move to rise up a node in case it does not respond:
+
+```haskell
+  do
+     onException $ \ (e :: ConnectionError) {restart_the_node; continue}
+     connect node
+     ...
+
+`continue` abort the execution of further exception handlers and resume the execution, so it tries to connect again
+
+As always happens with backtracking, `onException` handlers can not escape the main execution flow. Once all exception handlers have been executed, if there is no `continue` in any of them, the thread stop. This is a guarantee that avoid exception hell. 
+
+Finalizations
+=============
+This feature probably will be deprecated in favor of `onException`
 
 There is an special type of backtracking  triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called.
 
@@ -743,7 +769,7 @@ initFinish= backCut (Nothing :: FinishReason)
 onFinish :: (FinishReason ->TransIO ()) -> TransIO ()
 
 ```
-`finish` can be called normally or with some Exception as parameter. In the future `FinishReason` will be a Either value to allow different kinds of finalizations. But it is better not to over-enginneer things.
+`finish` can be called normally or with some Exception as parameter. 
 
 ``` haskell
 #!/usr/bin/env stack
@@ -766,13 +792,7 @@ the above program print the message:
 
 ´noFinish` would stop executing finalizations and will return to narmal execution from this point on. If in the previos example we insert `noFinish` in the `onFinish` parameter, the result will be an infinite loop where `doSomething` will be executed continuously.
 
-This pseudocode is used in Transient.Move to rise up a node in case it does not respond:
 
-```haskell
-  do
-     onFinish $ \ e -> when (e is connection error) {run_the_node; noFinish}
-     connect node
-     ...
 ```
 
 it will run the node and re-execute `connect` if the first invocation failed.
@@ -934,7 +954,7 @@ In each step the previous logs are deleted and the program execute from the last
 
 Remote execution : The Cloud monad
 ----------------------------------
-Some technical detail: transient cloud computing currently is implemented in the "transient-universe" package. it uses heavily all the above transient primitives for thread scheduling, HTTP and socket message parsing, event propagation, closure serialization, closure management and finalization. It has no major dependency but Transient, so having cloud computing working is the best test of all the above primitives.
+Some technical detail: transient cloud computing currently is implemented in the "transient-universe" package. it uses heavily all the above transient primitives for thread scheduling, HTTP and socket message parsing, event propagation, closure serialization, closure management and exception handling. It has no major dependency but Transient, so having cloud computing working is the best test of all the above primitives.
 
 The basic primitives of Transient cloud computing are `wormhole`  and `teleport`.  The first opens a connection with a remote node. The second uses this opened connection to translate the computation back and forth between the local and remote nodes. Each time that `teleport` is called, the computation changes from a node to the other.
 
@@ -1046,7 +1066,7 @@ runCloud :: Cloud a -> TransIO a
 Is the opposite type of `local` . Actually, a Cloud computation is a transient one, with a thin layer that makes the type system force either logging each action with `local`, or being aware that the action will be executed in the other node with `onAll`.
 
 
-A process that only watches for remote request using `listen`:
+A process watches for remote request using `listen`:
 
 ```haskell
 listen ::  Node ->  Cloud ()
@@ -1100,7 +1120,7 @@ in this case, the second line is the same than:
 
 Since there are only two nodes.
 
-That means that `runTestNodes` create three threads: two are `listen`'ing and a third is the original thread, according with what we talked about parallel composition. That last one runs the `runAt` sentences. These sentences wake up the `listen`'ing threads, and they run the calculations "remotely". They return the results and run the continuations. All is run in the same program, but the communications, serialization, deserialization and socket operations take place as if they were distributed.
+That means that `runTestNodes` create three threads: two are `listen`'ing and a third is the original thread, according with what we talked about parallel composition. That last one runs the `runAt` sentences. These sentences wake up the `listen`'ing threads, and they run the calculations "remotely". They return the results and run the continuations. All is run in the same program, but the communications, serialization, deserialization and socket operations take place as if they were distributed. In the last version, local nodes do not need serialization neither communications.
 
 The way to connect with real remote nodes is either manually, if you know the hostnames and the ports of the remote nodes, or you can ask for them with `connect`.
 
@@ -1184,12 +1204,12 @@ wormhole remoteNode $ do
     teleport
     r <- local $ waitEvents getLine
     teleport
-    lliftIO $ print r
+    localIO $ print r
 ```
-`lliftIO` runs an IO computation in the local node.
+`localIO` runs an IO computation in the local node.
 
 ```haskell
-lliftIO = local . liftIO
+localIO = local . liftIO
 ```
 
 What if I want the other way around, to forward from my *local* console to a remote console?
@@ -1243,21 +1263,20 @@ Threads in a node can communicate through EVars. But there is a well-known EVar 
 ```haskell
 
 
-newMailBox :: MonadIO m => m String
+putMailbox :: Typeable a =>   a -> TransIO ()
+putMailbox' :: Typeable a =>  Int -> a -> TransIO ()
 
-putMailBox name dat= sendNodeEvent (name, dat)
+getMailbox :: Typeable a =>  TransIO a
+getMailbox' :: Typeable a => Int -> TransIO a
 
-getMailBox :: Typeable a => String -> TransIO a
 ```
 
 The mailbox primitives can be used when there are different groups of data to be interchanged. The semantics are the one of EVars (since it use EVars in the background). This means, that the `get*` primitives run immediately, once the `set*` primitives run and the type of data/mailbox identifier matches.
 
-Writing to a mailbox is a local operation. How to write in the mailbox of another node?
-
-With runAt:
+Writing to a mailbox is a local operation. How to write in the mailbox of another node? With runAt:
 
 ```haskell
-putRemoteMailBox node mbox value= runAt node $ local putMailBox mbox value
+putRemoteMailBox node mbox value= runAt node $ local putMailBox mbox value >> empty
 ```
 
 In a certain way this allow an "actor model" of programming using Transient. But getMailBox is much more flexible since it can be at any place in a computation and can be composed, while in conventional actor models they are not composable. They are event handlers.
@@ -1276,6 +1295,9 @@ Soon I will add more details.
 
 Distributed Computing: Map-Reduce
 ---------------------------------
+
+An example of distributed map-reduce  is at  [DistribDataSets.hs](https://github.com/transient-haskell/transient-examples/blob/master/DistrbDataSets.hs) and can be executed directly from source if docker is installed.
+
 
 For best use of cloud resources, not only the program must be distributed, but also the data. The processing is done in each node with each portion of data. To allow this, a kind of structure for distributed data is necessary. The data can be seen in the Cloud monad as a single entity.
 
@@ -1350,15 +1372,9 @@ Additionally a web node can present the data analysis results of map-reduce requ
 
 However, the execution of map-reduce with a full [shuffle](http://spark.apache.org/docs/latest/programming-guide.html#shuffle-operations) stage is a complex choreography. It tests almost all the transient primitives and I'm quite satisfied with the results. Since map and reduce primitives are first class, that is, they're simple haskell primitives in a monadic computation, it is easy to port algorithms. Like algorithms made for single haskell nodes for other monads in other packages.
 
-The above example is available at [DistrbDataSets.hs](https://github.com/agocorona/transient-universe/blob/master/examples/DistrbDataSets.hs) that you can execute with:
+**For a real example** of multinode map-reduce, use the [distributedApps.hs](https://github.com/transient-haskell/transient-examples/blob/masters/distributedApps.hs) example.
 
-> runghc ./examples/DistrbDataSets.hs
-
-It uses a number of simulated nodes to calculate the frequency of words in a long text.
-
-**For a real example** of multinode map-reduce, use the [distributedApps.hs](https://github.com/agocorona/transient-universe/blob/master/examples/distributedApps.hs) example.
-
-It uses a Web interface  so compile it with:
+It can be executed directly from source using a docker image. Otherwise, if you have installed ghc and ghcjs you can compile the program with the two compilers:
 
      ghcjs -o static/out  distributedApps.hs
      ghc distributedApps.hs
@@ -1371,24 +1387,34 @@ Run three instances, for example:
      ./distributedApps  -p start/localhost/8081/add/localhost/8080/y &
      ./distributedApps  -p start/localhost/8082/add/localhost/8080/y &
 
-access to any of the three instances with a web browser and select the map-reduce option
+access to any of the three instances with a web browser and select the map-reduce option.
+
+[Here you can see how](https://github.com/transient-haskell/transient/wiki/Running-example(s)) to run it in the cloud9 environment.
 
 Transient in the Web Browser
 ----------------------------
-transient nodes running in a Web browser are fully functional, and they can run the same primitives. This is thanks to the completeness of the GHCJS compiler.
+transient nodes running in a Web browser are fully functional, and they can run the same primitives thanks to the completeness of the GHCJS compiler.
 
 How is the application setup to run in in a Web Browser? You have to compile it too with the GHCJS compiler with the option `-o ./static/out` . The static folder must be in the same folder where the program is executed.
 
 By default `listen port`, when invoked with the HTTP protocol, tries to find the javascript sources in the folder "./static.out.jsexe"  . If they are there, the browser loads them and runs a new transient node. This node may connect with the server using normal transient connection primitives like `connect`, `wormhole` etc.
 
-
-
-One way to initialize a server node that accepts deliver browser nodes and allows transient server/client distributed primitives is  
+One way to initialize a server node that accepts browser nodes and allows transient server/client distributed primitives is  
 
 ```haskell
-  simpleWebApp port app
+  simpleWebApp port app :: IO ()
 ```
+
+
 `app` is the  `Cloud` expression with `wormholes`, `teleports` etc.
+
+
+An even simpler way to use simpleWebApp is `initNode`
+
+```haskell
+initNode app
+```
+`initNode` ask the user to start, then ask for the hostname and the port using `option` and `input`. More on that below.
 
 simpleWebApp relies on cloud primitives:
 
@@ -1662,7 +1688,7 @@ data EventData= EventData{ evName :: JSString, evData :: Dynamic} deriving (Show
 
 Input elements
 ==============
-An example using the main input elements running contained in the file [widgets.hs](https://github.com/agocorona/transient-universe/blob/8060fc29561ad0681e585d7fd68bced5f3ff0bba/examples/widgets.hs)
+An example using the main input elements running contained in the file [widgets.hs](https://github.com/transient-haskell/transient-examples/blob/master/widgets.hs)
 
 ```haskell
 main= simpleWebApp 8081 $ onBrowser $ local $   buttons  <|> linksample
@@ -1725,13 +1751,13 @@ There is also `<<<` that encloses an active element within a "container" perch t
    dosomething r
 ```
 
-Encloses both active elements within a div. The operator is transparent in relation with the result returned `r`. This way to mix rendering and computation assures the possibility to create complex widgets with complex behaviours that are fully self contained and can be inserted anywhere using the standard haskell operators. These components can be full stack applications.
+Encloses both active elements within a div. The operator is transparent in relation with the result returned `r`. This way to mix rendering and computation assures the possibility to create complex widgets with complex behaviours that are fully self contained and can be inserted anywhere using the standard haskell operators. Each one of these components can be a full stack application.
 
 Events and rendering
 ====================
 The good news is that transient rendering in the browser does not need something like the virtual DOM, since it only refresh the zone of the screen being modified locally by each event. 
 
-Other client-side frameworks use the React mechanism: It bubbles up all events to the top. So the events loose locality. They do not treat the event locally, so they need to  re-execute everithing and use a virtual DOM to determine the zones of the page that need an update. They also lack a notion of sequence. In Transient, rendering and results of the computation flows from one widget to another in clear and composable ways that are defined by the programmer.
+Other client-side frameworks use the React mechanism: Since they bubbles up all events to the top, the events loose locality. They do not treat the event locally, so they need to  re-execute everithing and use a virtual DOM to determine the zones of the page that need an update. They also lack a notion of sequence. In Transient, rendering and results of the computation flows from one widget to another in clear and composable ways that are defined by the programmer.
 
 The dependencies are defined directly by your monadic code. It is supposed that, if you connect widgets in a do sequence, it means that events at step N affect the display of the widgets at the next steps. The next widget receive the results of the previous steps and recompute their rendering. If that is not your desire, you can avoid such dependency easily using  the operations `<>` `<|>` or `<*>`  to connect them, instead of do (the sintactic sugar of >>= and >>). In whose case, they will be independent and no refreshing will occur when the adjacent widgets have events. 
 
@@ -1742,7 +1768,7 @@ lr= local . render
 do  x <- lr w1 ; lr $ w2 x
 ```
 
-suppose that w1 is a text input box that is triggered each time a key is entered (`OnKeyDown`) In the above case, each event in w1 would return a new x which will be the content of the text box. Therefore, w2  will be executed with the new value of `x` as his parameter. Suppose that w2 display the value of x with some formatting. This new rendering that will be refreshed. This means that the previous value will be deleted and the new one will be displayed.
+suppose that w1 is a text input box that is triggered once a key is entered (`OnKeyDown`) In the above case, each event in w1 would return a new x which will be the content of the text box. Therefore, w2  will be executed with the new value of `x` as his parameter. Suppose that w2 display the value of x with some formatting. This new rendering that will be refreshed. This means that the previous rendering of w2 will be deleted and the new one will be displayed.
 
 But w1, where the event has happened, will not be refreshed (except the input entered).
 
@@ -1774,7 +1800,7 @@ do   x <- lr w1
 As you know, `empty` stop the execution of the monad
 
 Aha ok.. I did not mention something more. `Perch` can do off-the-flow modifications to any DOM element.
-This is important when we need small modifications in a widget somewhere else instead of a redraw of it.
+This is important when we need small modifications in a widget somewhere else instead of a complete redraw.
 
 if you have this somewhere
 
@@ -1792,7 +1818,7 @@ rawHtml $  forElem "#elemid" $ this ! atr "attribute" "newvalue"
 
 That will change the attribute of the  element/s  that match the selector  "#elemid".  Just like JQuery
 
-This code can add child elements to it
+This code can add child elements to it:
 
 ```haskell
 rawHtml $  forElem "#elemid" $ this $ do
@@ -1810,16 +1836,30 @@ So you can have pretty independent widgets arranged in hierrarchies:
 ```
 while they can interact off-band by modifying content or attributes mutually from/to any level without refreshing everything.
 
-It is possible also to put the rendering of a widget `at` any location:
+It is possible also to put the rendering of a widget `at` some location:
 
 ```haskell
-local $ render $ at "#elemid"  Append $  do   -- widget rendering 
+local $ render $ at "#elemid"  Append $  do   -- widget rendering is appended 
 ```
 This is another way, more powerful, of modifying DOM elements located at any place on the page by inserting Widgets, not only Perch code.
 
+Templates:
+==========
+
+A new addition of ghcjs-hplay support templates. Up to now the rendering was generated dinamically in the web browser using `Perch`. Now there is a mechanism for adding static HTML code that enable the edition of that rendering. This works as follows: 
+
+You need to do a page with a lot of static content but it ha some interactive code and you don´t want to program perch cod to create it all, you prefer to create it with an editor. No problem. You program just the interactive widgets with no static content. Then add `editW` to the widget:
+
+```haskell
+main= initNode $ editW $ widgets
+```
+
+This launch the widget under the browser in a editor context, in which you can enrich the page with your static content. Don´t delete the code created by the widget. Then you save the page.  Then this content will be presented to the user when he access that URL. Now you can create wathever static content with this mechanism.
+
+
 The Transient monads
 ====================
-The three monad are basically the same. The only purpose of having three monads is to force the programmer to call `render` to display widgets and to force it to log all actions if he need to invoque remote primitives.
+The three monadd: `TransIO`, `Cloud` and `Widget` are basically the same. The only purpose of having three monads is to force the programmer to call `render` to display widgets and to force it to log all actions if he need to invoque remote primitives.
 
 Widget monad --> `render/norender` -->  TransIO monad --> `local/onAll`  -->  Cloud monad
 
@@ -1832,3 +1872,5 @@ The only difference is how Applicative is executed in the Widget monad, which ha
 There is a fourth monad: `Perch`, used for rendering DOM elements. 
 
 `rawHtml` accept any expression in the Perch monad. Thee are also operators like `++>` and `<++`  in order to prepend and append short DOM expressions to widgets.
+
+
