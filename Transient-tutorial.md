@@ -738,7 +738,7 @@ This pseudocode is used in Transient.Move to rise up a node in case it does not 
      ...
 ```
 
-`continue` abort the execution of further exception handlers and resume the execution, so it tries to connect again
+`continue` abort the execution of further exception handlers and resume the execution, so it tries to connect again.
 
 As always happens with backtracking, `onException` handlers can not escape the main execution flow. Once all exception handlers have been executed, if there is no `continue` in any of them, the thread stop. This is a guarantee that avoid exception hell. 
 
@@ -782,7 +782,7 @@ This feature probably will be deprecated in favor of `onException`
 
 There is an special type of backtracking  triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called.
 
-finalizations are based on the backtracking mechanism described above.
+finalizations use the backtracking mechanism described above.
 
 ```haskell
 type FinishReason= Maybe SomeException
