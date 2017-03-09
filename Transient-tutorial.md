@@ -522,7 +522,9 @@ This program uses `option` and input to read the command line. Since these primi
 
 Programmer defined State
 ------------------------
-You can define your own data types, store them  using `setData` and read them later using `getSData`. Session state is handled like the state in a state monad (so state is **pure**), but you can store and retrieve as many kinds of data as you like. The session data management uses the type of the data to discriminate among them. But the semantic is the same. This means that if you add or update some session data, the change is available for the next sentences in the execution, but not in the previous ones. state in transient is pure. *There is no global state at all*.
+You can define your own data types, store them  using `setData` (or the synonym `setState`) and read them later using `getSData` (or `getState`). 
+
+Session state is handled like the state in a state monad (so state is **pure**), but you can store and retrieve as many kinds of data as you like. The session data management uses the type of the data to discriminate among them. But the semantic is the same. This means that if you add or update some session data, the change is available for the next sentences in the execution, but not in the previous ones. state in transient is pure. *There is no global state at all*.
 
 ```haskell
 #!/usr/bin/env stack
@@ -734,10 +736,45 @@ This pseudocode is used in Transient.Move to rise up a node in case it does not 
      onException $ \ (e :: ConnectionError) {restart_the_node; continue}
      connect node
      ...
+```
 
 `continue` abort the execution of further exception handlers and resume the execution, so it tries to connect again
 
 As always happens with backtracking, `onException` handlers can not escape the main execution flow. Once all exception handlers have been executed, if there is no `continue` in any of them, the thread stop. This is a guarantee that avoid exception hell. 
+
+The state is not rolled back when backtracking is done, so you have the state as was when the exception was raised:
+
+``` Haskell
+#!/usr/bin/env stack
+-- stack --install-ghc --resolver lts-6.23 runghc  --package transient 
+
+{-# LANGUAGE ScopedTypeVariables #-}
+import Transient.Base
+import Control.Applicative
+import Control.Monad.IO.Class
+
+import Control.Exception hiding (onException)
+
+main= keep' $ do
+    setState "hello"
+    oldState <- getState
+    onException $ \(e:: ErrorCall) -> do
+                          newState <- getState <|> return "no state!"
+                          liftIO $ putStrLn newState
+                          liftIO $ putStrLn oldState
+                          exit()
+    
+    setState "world"
+    liftIO $ error "some error"
+    return ()
+```
+
+This program would print  "world" and then "hello". If you want the backtracked state, put it in a variable and use it inside the handler, like `oldState`.
+
+Note that:
+   -  `onException` from Control.Exception is hidden.
+   -  the expression that produces the error is inside `liftIO`. This latter set the exception handler, that trigger the backtracking when the exception is produced.
+
 
 Finalizations
 =============
