@@ -1569,14 +1569,14 @@ Fot the above main program. the parameters can be given interactively or in the 
 
 it initializes the node as myserver:2001 and connects with otherserver:2000  
 
-Web Programming: HPlayground
+Web Programming: Axiom
 ----------------------------
 
-Transient computations can create reactive widgets in the browser using HPlayground. the package is called [ghcjs-hplay](http://github.com/agocorona/ghcjs-hplay).
+Transient computations can create reactive widgets in the browser using HPlayground. the package is called [ghcjs-hplay](http://github.com/agocorona/ghcjs-hplay). The Web functionality of transient will be called **Axiom**, like the cruise starship of Wall-e. Axiom is made to let you navigate the universe of nodes in the cloud trough your browser while you are comfortably seated in your [hoverchair](https://www.youtube.com/watch?v=uOL2W9JQmo8).
 
-HPlayground ran previously using the Haste compiler and ran purely client based applications. [See this online IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient it can run full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications.
+Axiom is based on HPlayground, a client side framwork that run using the Haste compiler and ran purely client based applications. [See this online IDE/Demo](http://tryplayg.herokuapp.com/) for some examples and to try hplayground. Now with transient, it can run full Haskell client and server applications using GHCJS in the client. It will be ported to Haste too, since Haste produces shorter code that is convenient for some applications.
 
-See [This issue](https://github.com/agocorona/ghcjs-hplay/issues/9) for how to transform a client side Hplayground application to a full stack ghcjs-hplay application.
+See [This issue](https://github.com/agocorona/ghcjs-hplay/issues/9) for how to transform a client side Hplayground application to a full stack Axiom (formerly called ghcjs-hplay) application.
 
 A widget can have browser and Server code, and being fully composable at the same time. A full-stack "widget" may be a complete application. It can utilize distributed computing and map-reduce. And it will will be ever composable. 
 
