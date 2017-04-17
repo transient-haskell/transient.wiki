@@ -401,7 +401,7 @@ main = keep $ do
     r <- option "op1"  "op1" <|>  option "op2" "op2"
     liftIO $ print r
 ```
-you can enter either of the two options. If you do't enter either of them, the computation does not progress.
+you can enter either of the two options. If you don't enter either of them, the computation does not progress.
 
 `option`uses `waitEvents` and it is fed by a background thread spawned by `keep`.
 
