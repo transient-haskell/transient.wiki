@@ -1011,7 +1011,7 @@ atRemote something= do
 
 In that example  `teleport` is invoked two times; one translates the computation to the remote node, the other translates the result to the initial node again. The result is what we intended: the execution of `something` in the remote node and get the result back. 
 
-Whe the computation moves from a node to another, all the previous variables remain in scope. It is not necessary to pass the variables explicitly. `teleport` has no parameters. it transport the closure information and re-create it in the destination node. It is not in the scope of this to detail the mechanism. Just think about `teleport` as a translation of the execution state from one program in one machine to the same program in another one.
+When the computation moves from a node to another, all the previous variables remain in scope. It is not necessary to pass the variables explicitly. `teleport` has no parameters. it transport the closure information and re-create it in the destination node. It is not in the scope of this to detail the mechanism. Just think about `teleport` as a translation of the execution state from one program in one machine to the same program in another one.
 
 subsequent teleports do not re create closures from scratch, but build upon the previous ones. They communication only transport what is new. Also, closures are reused to send different results at different times.
 
