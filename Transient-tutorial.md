@@ -1096,7 +1096,7 @@ It takes the first response whatever node it comes from, and discards the second
 
 To make also the first call resilient, simply add another alternative node that returns "hello".
 
-```haskell`
+```haskell
 runCloud :: Cloud a -> TransIO a
 ```
 
