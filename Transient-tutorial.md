@@ -1,4 +1,5 @@
 ![](http://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Orca_pod_southern_residents.jpg/300px-Orca_pod_southern_residents.jpg)
+
 Introduction
 ------------
 This is a quick guide for programmers who want to use Transient. For a description of the internals for haskellers, see the [README](https://github.com/agocorona/transient/blob/master/README.md)
@@ -238,7 +239,9 @@ If you know how to manage folds, now you can imagine how to define `choose` with
 
 Note that in the alternative operator `<|>` by definition, if the first term does not fail, the second never runs. `async` forces the failure of the current executing thread so it gives the opportunity to run the second. This allows `<|>` to compose an arbitrary number of `async` computations.
 
-Failure in the alternative computation is expressed with `empty`. `stop` is a synonym. It interrupts the current execution sequence. This effect is called "early termination"
+Failure in the alternative computation is expressed with `empty`. 
+
+`stop` is a synonym. It interrupts the current execution sequence. This effect is called "early termination"
 
 ```haskell
 #!/usr/bin/env stack
@@ -282,15 +285,17 @@ import Transient.Base
 
 main = keep $ do
     r <- waitEvents $ do
-        threadDelay 1000000
-        print "hi"
+             threadDelay 1000000
+             return "hi"
     liftIO $ print r
 ```
 prints "hi" once each second. 
 
-For example, imagine how `waitEvents` could be used to spawn blocking IO calls that wait for input coming through a communication channel.
+imagine how `waitEvents` could be used to spawn blocking IO calls that wait for input coming through a communication channel.
 
-The general form of parallelism is `parallel`. All the asynchronous primitives use `parallel`. Let's see for example how an implementation of `choose` is implemented in terms of `parallel`:
+The general form of parallelism is `parallel`. All the asynchronous primitives use `parallel`. 
+
+Let's see for example how an implementation of `choose` is implemented in terms of `parallel`:
 
 ```haskell
 import Transient.Base
@@ -311,7 +316,7 @@ choose xs = do
         SLast x -> x
 ```
 
-`parallel` creates threads that continue the monadic sequence, like `waitEvents`. But it also tells the computation if the current thread is the last, or if there are more. It also may signal errors or the "done" condition. In the above example, only "more" and "last" are used. The types are:
+`parallel` creates threads that continue the monadic sequence, like `waitEvents`. But it also tells the computation if the current result is the last, or if there are more. It also may signal errors or the "done" condition. In the above example, only "more" and "last" are used. The types are:
 
 ```haskell
 parallel :: IO (StreamData b) -> TransientIO (StreamData b)
@@ -323,7 +328,7 @@ data StreamData a = SMore a | SLast a | SDone | SError String deriving (Typeable
 
 In the other side, a `SMore` result forces the re-execution of the IO computation. Parallel re-execute the IO computation either in a new thread or when a previous thread finishes his work. That depend on the limit of threads that you have assigned to the branch (see thread management). 
 
-`SMore` latter can be used for streaming asynchronous inputs (events) in the computation. Now you may understand the definition of `choose` above. 
+Now you may understand the definition of `choose` above. 
 
 On the other hand, `waitEvents` spawns the IO computation endlessly:
 
@@ -334,14 +339,14 @@ waitEvents io = do
     return r
 ```
 
-Since asynchronicity in transient is not based on a data structure that must be passed on to finally wait for the result (a promise), transient is endlessly composable. Promises-based components can not be combined to create bigger units.
+Since asynchronicity in transient is not based on a mutable data structure that must be passed on to finally wait for the result (a promise), transient is endlessly composable. Promises-based components can not be combined to create bigger units.
 
 To summarize: when called, a transient component can return zero or more responses in different threads that continue the execution after the call. But also can reuse a single thread for many responses. This can be controlled with thread primitives.
 
 Thread control
 --------------
 
-`choose` spawns a thread for each entry. That may be not optimal in case of cheap work, like in the examples above. To limit the number of threads, use `threads`:
+`choose` spawns a thread for each entry. That may be not optimal in case of light work, like in the above examples. It may be good to use `choose` to process a list of values with moderate parallelism, without spawning a thread for each result . To limit the number of threads, use `threads`:
 
 ```haskell
 #!/usr/bin/env stack
@@ -361,12 +366,12 @@ main = keep $ do
 
 You can see how the number of threads change the way the results are printed: With no thread limit, all threads spawn at the same time. After a second, all the results are presented simultaneously. With `threads 1` you'll have one result each second and so on.
 
-A different thread control primitive is `oneThread`: If a new thread is spawned, it kills all the living threads that were spawned previously by the current computation and all their children. It has a reasonable use with `parallel` and `waitEvents` rather than with `choose`, since the latter produces bursts of threads. They would try to kill between themselves, while the former ones produce them in sequence.
+A different thread control primitive is `oneThread`: If a new thread is spawned, it kills all the living threads that were spawned previously by the current computation and all their children. It has a reasonable use with `parallel` and `waitEvents` rather than with `choose`, since the latter produces bursts of threads that would try to kill between themselves, while the former ones produce them in sequence.
 
 Console Input/Output
 --------------------
 
-To allow composability and multi-threading, console input must be non-blocking. This is a characteristic of the transient input primitives. You saw `input`, which waits for one string. `option` is another input primitive:
+To allow composability and multi-threading in console applications, console input must be non-blocking. This is a characteristic of the transient input primitives. You saw `input`, which waits for one string. `option` is another input primitive:
 
 ```haskell
 #!/usr/bin/env stack
@@ -401,11 +406,11 @@ main = keep $ do
     r <- option "op1"  "op1" <|>  option "op2" "op2"
     liftIO $ print r
 ```
-you can enter either of the two options. If you don't enter either of them, the computation does not progress.
+you can enter either of the two options. If you don't enter either of them, the computation does not continue.
 
-`option`uses `waitEvents` and it is fed by a background thread spawned by `keep`.
+`option`uses `waitEvents` and it is feeded by a background thread spawned by `keep`.
 
-So this code:
+options can create menus and sub-menus. This code:
 
 ```haskell
 #!/usr/bin/env stack
@@ -438,9 +443,12 @@ shows the two options only if you enter "ops":
     Enter  "op1"    to: op1
     Enter  "op2"    to: op2
 
-But also note that whenever you enter "ops" the two options are displayed again. And note that all the options are active simultaneously. If you have complex trees and you want to make active a single branch, use `oneThread` associated with the alternative expression. It disables (kills) the options that don't correspond with the current branch.
+But also note that whenever you enter "ops" the two options are displayed again. 
+
+Note that all the options are active simultaneously. If you have complex trees and you want to make active a single branch, use `oneThread` associated with the alternative expression. It disables (kills) the options that don't correspond with the current branch that is being executed. Remember that `option` and other repetitive asynchronous primitives like `waitEvents`, never die, so each time you press `ops` two new `option` process are created that superpose with the older ones. That is the reason `oneThread` is necessary when options are in cascade.
 
 ```haskell
+oneThread $ option "ops" "see the  options"
 oneThread $ option1 <|> option2 <|> option3....
 ```
 
@@ -454,7 +462,7 @@ import Transient.Base
 import Control.Applicative ((<|>))
 
 main = keep $ do
-    option "ops" "see the two options" <|> return ""
+    option "ops" "see the two options again" <|> return ""
     r <- option "op1" "op1" <|> option "op2" "op2"
     liftIO $ print r
 ```
@@ -462,7 +470,7 @@ main = keep $ do
 Yes, the three options are displayed at the first shot, since `return ""` makes the computation progress beyond the first option:
 
     Press end to exit
-    Enter  "ops"    to: see the two options
+    Enter  "ops"    to: see the two options again
     Enter  "op1"    to: op1
     Enter  "op2"    to: op2
     >op1
@@ -508,6 +516,8 @@ As any transient primitive, it is not blocking. While `input` is running the  `o
 You can enter two or more inputs for `option` and `input` in the same line using the character slash as separator:
 
     this/is/an/example
+
+In future versions, space will also behave as separator and double quotes are used to  scape spaces and slashes
 
 Command-line input
 -------------------
