@@ -729,7 +729,7 @@ Exception handling
 ------------------------------------
 In a heavily multithreaded program, exceptions are of little help since a number of other threads may need to receive it. this hard to do with exceptions. Or at least with the exception mechanism.
 
-`onException` was added in the last release. it uses the backtracking mechanism and the data type are normal exceptions. the `liftIO` call is defined in the Transient Monad so that if the IO computation produce an exception, it triggers the backtracking mechansim, so any `onException` for that exception type will be executed.
+`onException` was added in the last release. it uses the backtracking mechanism and the data type are normal exceptions. the `liftIO` call is defined in the Transient Monad so that if the IO computation produce an exception, it triggers the backtracking mechansim described above, so any `onException` for that exception type will be executed in reverse sequence.
 
 ```haskell
 onException $ \(e :: IOError) -> handler...
@@ -788,7 +788,7 @@ Note that:
 
 Finalizations
 =============
-This feature probably will be deprecated in favor of `onException`
+*Note This feature probably will be modified since it mix finalizations and exceptions* 
 
 There is an special type of backtracking  triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called.
 
@@ -837,10 +837,7 @@ the above program print the message:
 
 `finish` invoke any other  `onFinish` registered previously in reverse order. To isolate it, call `initFinish` before `onFinish`.
 
-´noFinish` would stop executing finalizations and will return to narmal execution from this point on. If in the previos example we insert `noFinish` in the `onFinish` parameter, the result will be an infinite loop where `doSomething` will be executed continuously.
-
-
-```
+`noFinish` would stop executing finalizations and will return to narmal execution from this point on. If in the previos example we insert `noFinish` in the `onFinish` parameter, the result will be an infinite loop where `doSomething` will be executed continuously.
 
 it will run the node and re-execute `connect` if the first invocation failed.
 
