@@ -6,7 +6,9 @@ This is a quick guide for programmers who want to use Transient. For a descripti
 
 Transient provides the heavy-lifting effects necessary for solving the problem at hand. Even a beginning Haskell programmer can concentrate on the problem. Without dealing with the Haskell language proper.
 
-For example the Haskell operator `<|>` is used to little more than to manage optional values (`Maybe` type). In transient you can also use it to express parallel of distributed computations or to create alternative menu items in a Web application or the same thing in console application.
+For example the Haskell operator `<|>` is used to little more than to manage optional values (`Maybe` type). In transient you can also use it to express parallel of distributed computations or to create alternative menu items in a Web application or the equivalent functionality in a console application.  
+
+<small>*Note: This does no mean that the nature of `<|>` has been changed, simply, a coherent behaviour  has been added when there are multiple threads.*</small>
 
 Transient is general purpose. That means that the front-end web programmers may feel weird that it includes the server side in the same program. The server-side web programmers would be puzzled by the presence of console input primitives and distributed computing. the DC people that are message oriented may be uncomfortable with the availability of distributed map-reduce. The console programmers may be surprised by the fact that multiple threads can get input from the console. They may find strange that a primitive may return not one, but zero or many result.
 
