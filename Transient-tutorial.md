@@ -771,13 +771,14 @@ main= keep' $ do
     setState "hello"
     oldState <- getState
     onException $ \(e:: ErrorCall) -> do
+                          liftIO $ print e
                           newState <- getState <|> return "no state!"
                           liftIO $ putStrLn newState
                           liftIO $ putStrLn oldState
                           exit()
     
     setState "world"
-    liftIO $ error "some error"
+    liftIO $ print $ head ([] :: [String])
     return ()
 ```
 
