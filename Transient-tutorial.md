@@ -674,11 +674,11 @@ foreign import javascript safe
 
 Backtracking
 ------------
-using backtracking for Undoing actions was one of the first effects that I programmed in Transient, and I gave not much attention since then. I did not realize how good and general it is until you need it. 
+Using backtracking for undoing actions was one of the first effects that I programmed in Transient, and I gave not much attention since then. I did not realize how good and general it is until you need it. 
 
 Imagine that you do make a reservation, open a file, update a database or whatever you need to do before doing another action, but this action either fails or it is not finally performed. Imagine that there is not one but n actions of this kind that you must undo, since step n+1 is aborted by whatever reason internal or external to the program. Then is when the powerful mechanism of transient backtracking can be used.
 
-Backtracking in Transient is within monadic code.  The example below illustrate a typical problem: a product is reserved, then a second database is updated, and then, the payment is performed. But the payment fail. Then it executes `undo`. this initiates backtracking. This execute the `onUndo` sections of the previous sentences in reverse order. first, the database update is undone, and second, the product is un-reserved.
+Backtracking in Transient is within monadic code.  The example below illustrate a typical problem: a product is reserved, then a second database is updated, and then, the payment is performed. But the payment fail. Then it executes `undo`. This initiates backtracking. This execute the `onUndo` sections of the previous sentences in reverse order. first, the database update is undone, and second, the product is un-reserved.
 
 ```haskell
 #!/usr/bin/env stack
@@ -715,7 +715,7 @@ The execution of further undoing actions can be stopped in any undoing action if
 
 This has application not only for undoing IO actions but also for freeing resources at finalization, or it can emulate a generalized form of exception management. 
 
-In the las version `undo`, `onUndo`, `retry` and `undoCut` have a generalized form which receive and additional parameter of a programmer-defined type: these generalizations are called `onBack`, `back`, `forward`, `backCut` respectively.  
+In the last version `undo`, `onUndo`, `retry` and `undoCut` have a generalized form which receive and additional parameter of a programmer-defined type: these generalizations are called `onBack`, `back`, `forward`, `backCut` respectively.  
 
 By managing different parameter types it is possible to manage different kinds of backtracking and the `onBack` method can be informed about the  reason of the backtracking action.
 
@@ -729,7 +729,7 @@ retry = forward ()
 
 Exception handling
 ------------------------------------
-In a heavily multithreaded program, exceptions are of little help since a number of other threads may need to receive it. this hard to do with exceptions. Or at least with the exception mechanism.
+In a heavily multithreaded program, exceptions are of little help since a number of other threads may need to receive it. This is hard to do with exceptions. Or at least with the exception mechanism.
 
 `onException` was added in the last release. it uses the backtracking mechanism and the data type are normal exceptions. the `liftIO` call is defined in the Transient Monad so that if the IO computation produce an exception, it triggers the backtracking mechansim described above, so any `onException` for that exception type will be executed in reverse sequence.
 
