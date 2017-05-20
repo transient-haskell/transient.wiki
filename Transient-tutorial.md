@@ -387,13 +387,16 @@ main = keep $ do
 
 which outputs
 
+    Enter  "ps"     to: show threads
+    Enter  "log"    to: inspect the log of a thread
+    Enter  "end"    to: exit
     Enter "op"  to: choose this option"
-    Enter "end" to: exit
     >op
-    "op" chosen
+
+    option: "op"
     "op"
 
-The second line is the default option, introduced by `keep` to end the keep block. The third is the input, the fourth tells that "op" has been detected and the last is the result.
+The first three lines are default options, introduced by `keep` to end the keep block. The fifth is the input, the seventh tells that "op" has been detected and the last is the result.
 
 `option` can be composed:
 
