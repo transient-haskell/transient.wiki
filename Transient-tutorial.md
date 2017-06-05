@@ -6,11 +6,11 @@ This is a quick guide for programmers who want to use Transient. For a descripti
 
 Transient provides the heavy-lifting effects necessary for solving the problem at hand. Even a beginning Haskell programmer can concentrate on the problem. Without dealing with the Haskell language proper.
 
-For example the Haskell operator `<|>` is used to to manage optional values (`Maybe` type). In transient you can also use it to express parallel or distributed computations. You can use it also to compose widgets in a Web application. In a console application, you can compose two programs that use console IO.
+For example the Haskell operator `<|>` is used to to manage optional values (`Maybe` types). In transient you can also use it to express parallel or distributed computations. You can use it also to compose widgets in a Web application. Or, in a console application, you can use this operator to compose programs that use console IO.
 
-<small>*Note: This does no mean that the nature of `<|>` has been changed, simply, a coherent behaviour  has been added when there are multiple threads.*</small>
+<small>*Note: This does no mean that the nature of `<|>` has been changed. It only menas that an appropriate behaviour  has been added to the operator when there are multiple threads, nodes etc.*</small>
 
-Transient is general purpose. That means that the front-end web programmers may feel weird that it includes the server side in the same program. The server-side web programmers would be puzzled by the presence of console input primitives and distributed computing. the DC people that are message oriented may be uncomfortable with the availability of distributed map-reduce. The console programmers may be surprised by the fact that multiple threads can get input from the console. They may find strange that a primitive may return not one, but zero or many result.
+Transient is general purpose. That means that front-end web programmers may feel weird that it includes the server side in the same program. The server-side web programmers would be puzzled by the presence of console input primitives and distributed computing. the DC people that are message oriented may be uncomfortable with the availability of distributed map-reduce. The console programmers may be surprised by the fact that multiple threads can get input from the same console input. They may find strange that a primitive may return not one, but zero or many result.
 
 But the applications of tomorrow and today need all these components. Just get the components that you need. If you would create a new Facebook, you will need all of them. But for an ordinary application you would need many of them. All these weird effects are necessary for reducing code complexity and creating the most compact and high level code ever. A requirements-specification language that actually run.
 
