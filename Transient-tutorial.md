@@ -10,17 +10,15 @@ For example the Haskell operator `<|>` is used to to manage optional values (`Ma
 
 <small>*Note: This does no mean that the nature of `<|>` has been changed. It only menas that an appropriate behaviour  has been added to the operator when there are multiple threads, nodes etc.*</small>
 
-Transient is general purpose. That means that front-end web programmers may feel weird that it includes the server side in the same program. The server-side web programmers would be puzzled by the presence of console input primitives and distributed computing. the DC people that are message oriented may be uncomfortable with the availability of distributed map-reduce. The console programmers may be surprised by the fact that multiple threads can get input from the same console input. They may find strange that a primitive may return not one, but zero or many result.
+Transient is general purpose. That means that front-end web programmers may feel weird that it includes the server side in the same program. The server-side web programmers would be puzzled by the presence of console input primitives and distributed computing. the DC people that are message oriented may be uncomfortable with the availability of distributed map-reduce. The console programmers may be surprised by the fact that multiple threads can get input from the same console input. All of them may find strange that a primitive may return not one, but zero or many result.
 
 But the applications of tomorrow and today need all these components. Just get the components that you need. If you would create a new Facebook, you will need all of them. But for an ordinary application you would need many of them. All these weird effects are necessary for reducing code complexity and creating the most compact and high level code ever. A requirements-specification language that actually run.
 
-All effects can be combined freely: multi-threading, distributed computing, event handling, early termination, state management, Web interfaces, console IO, backtracking and anyone that you may need.
+All effects can be combined freely: multi-threading, distributed computing, event handling, early termination, state management, Web interfaces, console IO, backtracking. Other effects can be created.
 
 Finalizations are a kind of generalization of exceptions for multi-threaded programs. Lately, logging  execution state to files and recovery of execution state from the log has been implemented. 
 
-Transient is not a domain specific language. It does not encapsulate effects to restrict the programmer to a single domain. It is general-purpose and probably enables the highest level of programming ever. Even though the code has very little overhead and everything is composable. However you can restrict it to generate your own EDSL using common Haskell techniques.
-
-You will understand and appreciate *composability* as soon as you read this tutorial.
+Since Transient is not a domain specific language, it does not encapsulate effects to restrict the programmer to a single domain. It is general-purpose. However you can restrict it to generate your own EDSL using common Haskell techniques.
 
 Transient does not emphasize the purity of Haskell. It tries to fulfill the promise of Haskell as the finest imperative language. Ninety percent of computer engineering is about programming effects (except number crunching). Transient is for these kinds of problems (and for number crunching too).
 
@@ -757,7 +755,10 @@ This pseudocode is used in Transient.Move to rise up a node in case it does not 
 
 As always happens with backtracking, `onException` handlers can not escape the main execution flow. Once all exception handlers have been executed, if there is no `continue` in any of them, the thread stop. This is a guarantee that avoid exception hell. 
 
+Another nice feature is that it works with multithreading. It means that the continuation can spawn threads and all of them will backtrack.  Also the handler can initiate threads. 
+
 The state is not rolled back when backtracking is done, so you have the state as was when the exception was raised:
+
 
 ``` Haskell
 #!/usr/bin/env stack
@@ -791,38 +792,37 @@ Note that:
    -  `onException` from Control.Exception is hidden.
    -  the expression that produces the error is inside `liftIO`. This latter set the exception handler, that trigger the backtracking when the exception is produced.
 
+to exit the execution flow  and execute an alternative one `catcht` was added in latter versions. It has the semantics of `catch` but it works in the Transient monad, so, like `onException` it works with multithreading and other transient effects. 
+
+`throwt` was also added to trigger an exception. 
 
 Finalizations
 =============
-*Note This feature probably will be modified since it mix finalizations and exceptions* 
 
-There is an special type of backtracking  triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called.
+There is an special type of backtracking  triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called. It may be used to close resources after a process. It does not mean to be an error or an exception so it has separate interface to make the code more readable.
 
 finalizations use the backtracking mechanism described above.
 
+In the latest versions, finish has been defined in terms of exceptions:
+
 ```haskell
-type FinishReason= Maybe SomeException
+newtype Finish= Finish String deriving Show
 
-finish :: FinishReason -> TransIO ()
-finish x= back x
+instance Exception Finish
+
+finish :: String -> TransIO ()
+finish reason= throwt $ Finish reason <|> return ()
 ```
+After executing all the `onFinish` handlers, the execution resumes normally.
 
-`finish` is used internally by transient to release resources. You can invoke `onFinish` to finalize computations and free your own resources too with "onFinish". 
+`finish` is used internally by transient to release resources. You can invoke `onFinish` to finalize computations and free your own resources too. 
 
-Unless you create a new and isolated finish event with `initFinish` your finalization logic will be called when the communication is finalized normally or anormally (A parameter of type `FinishReason` carries out the finalization condition). 
+Unless you create a new and isolated finish event with `initFinish` your finalization logic will be called when the communication is finalized normally or anormally (The string parameter can carry on such information). 
 
-When `initFinish` is called, any finish events will not bubble up beyond that, so the above `onFinish` will not be executed. So you can reuse  the finalization mechanism as much as you like for local treatments.
+`onFinish` handlers above `initFinish` will not be executed. So you can reuse  the finalization mechanism as much as you like for local treatments.
 
- `initFinish` is an specialization of `backCut`
-
-``` Haskell
-
-initFinish= backCut (Nothing :: FinishReason)
-
-onFinish :: (FinishReason ->TransIO ()) -> TransIO ()
 
 ```
-`finish` can be called normally or with some Exception as parameter. 
 
 ``` haskell
 #!/usr/bin/env stack
@@ -832,9 +832,9 @@ import Transient.Base
 import Transient.Backtrack
 
 main= keep $ do
-  onFinish $ \mx -> liftIO $ print $ "finish called, reason: " ++ show mx
+  onFinish $ \Finish reason -> liftIO $ print $ "finish called, reason: " ++ show reason
   liftIO $ print "hello"
-  finish Nothing
+  finish "ok"
   return ()
 ```
 the above program print the message:
@@ -847,7 +847,7 @@ the above program print the message:
 
 it will run the node and re-execute `connect` if the first invocation failed.
 
-Note that the execution model is different from exceptions: it run across different threads transparently. It is raised for all the code that continues the execution after `onFinish`, it backtrack to previous `onFinish` and this backtracking can be stopped and reversed.
+Note that the execution model of backtracking -used for exceptions and finalizations- is different from the normal treatment of exceptions in Haskell: it run across different threads transparently. It can be raised by any code that continues the execution, it backtrack to previous handlers automatically without the need of `throw` and this backtracking can be stopped and reversed.
 
 Multi-threaded non-determinism
 -----------------------------
@@ -965,7 +965,7 @@ It perform both tasks: logging and recovery. It transparently store in the state
 
 checkpoint, suspend and restore
 -------------------------------
-The last git release of Transient include these new primitives. If the execution is being logged, `suspend` will save the logs and finalize, `checkpoint` will save and continue, and `restore` will re-execute a program from the log written by `suspend`  and `checkpoint`.  
+The last versions of Transient include these new primitives. If the execution is being logged, `suspend` will save the logs and finalize, `checkpoint` will save and continue, and `restore` will re-execute a program from the log written by `suspend`  and `checkpoint`.  
 
 Since the monad is multi-threaded many threads may have been logged within a single checkpoint. `restore` will continue execution of them from this point on. 
 
@@ -1028,9 +1028,9 @@ When the computation moves from a node to another, all the previous variables re
 
 subsequent teleports do not re create closures from scratch, but build upon the previous ones. They communication only transport what is new. Also, closures are reused to send different results at different times.
 
-The two primitives `wormhole` and `teleport` allow using a single connection to migrate code. It can migrate back and forth at different places without breaking composability reusing a single connection to this node across wormholes. This means that code that uses these two primitives is fully composable, for the first time in cloud computing!  
+The two primitives `wormhole` and `teleport` allow using a single connection to migrate execution. It can migrate back and forth at different places without breaking composability reusing a single connection. This means that code that uses these two primitives is fully composable.  
 
-But there is more, it is possible to perform streaming in both directions. More on that later.
+But there is more: Since a transient routine can return many results at different times, it is possible to perform streaming in both directions. More on that later.
 
 `Cloud` is a monad on top of `TransIO` that I added just to force the programmer to log the results of the computations.
 `local` does this logging. 
@@ -1074,7 +1074,7 @@ do
    y <- runAt node2 calc2
 ```
 
-In the first example, there may be further teleport sentences, so the computation goes back and forth as many times as you like. Also, the body of a `wormhole` can invoke further wormholes to other nodes. So a process executing on the cloud can get as complex and use as many nodes as you may need. That means that `calc` and `calc2` in the above example could invoke computations in other nodes and so on. Isn't it nice?
+In the first example, there may be further teleport sentences, so the computation goes back and forth as many times as you like. Also, the body of a `wormhole` can invoke further wormholes to other nodes. So a process executing on the cloud can get as complex and use as many nodes as you may need. That means that `calc` and `calc2` in the above example could invoke computations in other nodes and so on. Nice. Isn't?
 
 Used with `runAt`, the applicative, monadic and alternative operators permit parallel and concurrent executions among different nodes. They can be combined to create complex cloud operations:
 
@@ -1336,12 +1336,67 @@ Connectionless primitives:
 
 
 
-Remote installation of services
--------------------------------
-Transient has a new feature: At run-time a program can demand a service, maybe in a remote machine. If this service is not installed, it is downloaded from git, it is compiled and executed. This has just been done and his definitive interface is not yet specified.  A service is identified by his git repository and the name of the executable.
+services
+--------
 
-Soon I will add more details.
+Up to now we have been talking about distributed programs that share the same codebase. Services are programs that communicate among them, but have completely different codebases. For example a program, maybe distributed among many machines, can communicate with a database, also distributed. The good thing about transient communications is that they are composable and seamless. and also reactive: Any side can send to the other and trigger the execution of code without special constructions. Ideally the communication among programs with different codebases would retain these properties. Ot would be good that the program could communicate with the database, but also that the database could send data to the program at any moment. For example, when a register is modified by another node. Services allows this kind of reactivity among completely different programs. That would reduce drastically the code necessary for many kind of interactive applications and also connecting programs with different codebases this way would allow reusability at the application level.
 
+```haskell
+do
+   reg <- newRegister
+   reg' <- callService database reg
+   liftIO $ "register changed, coming from database: ", reg'
+
+```
+
+look at this: each time that `newRegister` return a register `callService` is the primitive that invokes the database service and reactively return back  0, 1 or many, a stream of results to the calling program. If the database service return the registers modified of this type, both ways of the communication are done with a single call, as we intended.
+
+An special service is the monitor service. It is a service of services: It is in charge of installing and executing code in the computer when another program request it. This is a description of the monitor service:
+
+```
+monitorService= [("service","monitor")
+                ,("executable", "monitorService")
+                ,("package","https://github.com/transient-haskell/transient-universe")]
+ ```
+Any other service has similar description. A service can have the "docker" field too. If the executable is not found in the path, the monitor try to compile, install and execute it or execute the docker image.
+
+Let's see how a program request a service:
+
+```
+ [node1, node2] <- requestInstance "PIN1" service 2
+```
+
+the PIN is an one-of key, which is optional. Then is the service description and then the number of nodes requested. If the monitor is not running in the machine, `requestInstance` will spawn it. A monitor may be connected with the monitors of other machines. The monitor is started with:
+
+```
+monitorService -p start/localhost/3000
+$ monitorService.exe  -p start/localhost/3000
+Enter  "ps"     to: show threads
+Enter  "log"    to: inspect the log of a thread
+Enter  "end"    to: exit
+Enter  "start"  to: re/start node
+Executing: "start/localhost/3000"
+
+option: "start"
+hostname of this node (must be reachable) ("localhost"): "localhost"
+port to listen? (3000) 3000
+Enter  "auth"   to: add authorizations for users and services
+Enter  "add"    to: add a new monitor node
+```
+
+The last option allows the connection with monitors of other nodes. The monitor try to spread the instances among all machines that are connected by talking with the other monitors and asking for permissions. then the instances are executed and returned to the calling program.
+
+Once the program has the node instances it can call them with distributed primitives like `runAt` if they run the same program. if they run a different program, they use `callService'`.
+
+```haskell
+do
+   database <- requestInstance "" databaseService 1
+   reg <- newRegister
+   reg' <- callService' database reg
+   liftIO $ "register changed, coming from database: ", reg'
+```
+
+`callService'` invoke a node that implement the service directly while `callService`  (no quote) look for this service in the list of nodes, call the monitor if does not find it and wait until it is available. Then it uses `callService'` to invoke it.
 
 Distributed Computing: Map-Reduce
 ---------------------------------
@@ -1362,13 +1417,12 @@ Transformations of the data are done in memory. They can swapped to disk and can
 Like in the case of spark, reduce is the operation that runs everything, while map is declarative. Let's see an example:
 
 ```haskell
-   runCloud $ do
-        connect localnode remoteNode
+   runCloud $ initNode $ inputNodes <|> do
         r <- reduce  (+) . mapKeyB (\w -> (w, 1 :: Int))  $ getText  words text
         lliftIO $ putStrLn r
 ```
 
-This program gets a text and distributes it to all the nodes connected to `remotenode`. It then returns a list of words and the number of times that the word appear in the text, in a map, to the `localnode`.
+This program gets a text and distributes it to all the nodes connected . It then returns a list of words and the number of times that the word appear in the text, in a map, to the `localnode`. look here for a description of `initNode` and `inputNodes`
 
 For example, if text is `"hello world hello"`, the program prints:
 
