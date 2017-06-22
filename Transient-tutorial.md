@@ -1331,15 +1331,10 @@ putRemoteMailBox node mbox value= runAt node $ local putMailBox mbox value >> em
 
 In a certain way this allow an "actor model" of programming using Transient. But getMailBox is much more flexible since it can be at any place in a computation and can be composed, while in conventional actor models they are not composable. They are event handlers.
 
-Connectionless primitives:
--------------------------
-
-
-
 services
 --------
 
-Up to now we have been talking about distributed programs that share the same codebase. Services are programs that communicate among them, but have completely different codebases. For example a program, maybe distributed among many machines, can communicate with a database, also distributed. The good thing about transient communications is that they are composable and seamless. and also reactive: Any side can send to the other and trigger the execution of code without special constructions. Ideally the communication among programs with different codebases would retain these properties. Ot would be good that the program could communicate with the database, but also that the database could send data to the program at any moment. For example, when a register is modified by another node. Services allows this kind of reactivity among completely different programs. That would reduce drastically the code necessary for many kind of interactive applications and also connecting programs with different codebases this way would allow reusability at the application level.
+Up to now we have been talking about distributed programs that share the same codebase. Services are programs that communicate among them, but have completely different codebases. For example a program, maybe distributed among many machines, can communicate with a database, also distributed. The good thing about transient communications is that they are composable and seamless. and also reactive: Any side can send to the other and trigger the execution of code without special constructions. Ideally the communication among programs with different codebases would retain these properties. It would be good that the program could communicate with the database, but also that the database could send data to the program at any moment. For example, when a register is modified by another node. Services allows this kind of reactivity among completely different programs. That would reduce drastically the code necessary for many kind of interactive applications and also connecting programs with different codebases this way would allow reusability at the application level.
 
 ```haskell
 do
@@ -1358,7 +1353,7 @@ monitorService= [("service","monitor")
                 ,("executable", "monitorService")
                 ,("package","https://github.com/transient-haskell/transient-universe")]
  ```
-Any other service has similar description. A service can have the "docker" field too. If the executable is not found in the path, the monitor try to compile, install and execute it or execute the docker image.
+Any other distributed program or service has similar description. A service can have the "docker" field too. If the executable is not found in the path, the monitor try to compile, install and execute it or execute the docker image.
 
 Let's see how a program request a service:
 
@@ -1369,7 +1364,6 @@ Let's see how a program request a service:
 the PIN is an one-of key, which is optional. Then is the service description and then the number of nodes requested. If the monitor is not running in the machine, `requestInstance` will spawn it. A monitor may be connected with the monitors of other machines. The monitor is started with:
 
 ```
-monitorService -p start/localhost/3000
 $ monitorService.exe  -p start/localhost/3000
 Enter  "ps"     to: show threads
 Enter  "log"    to: inspect the log of a thread
@@ -1384,7 +1378,7 @@ Enter  "auth"   to: add authorizations for users and services
 Enter  "add"    to: add a new monitor node
 ```
 
-The last option allows the connection with monitors of other nodes. The monitor try to spread the instances among all machines that are connected by talking with the other monitors and asking for permissions. then the instances are executed and returned to the calling program.
+The last option allows the connection with monitors of other nodes. The monitor try to spread the instances among all machines that are connected by talking with the other monitors and asking for permissions. Then the instances are executed and returned to the calling program.
 
 Once the program has the node instances it can call them with distributed primitives like `runAt` if they run the same program. if they run a different program, they use `callService'`.
 
