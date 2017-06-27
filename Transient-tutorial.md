@@ -821,9 +821,6 @@ Unless you create a new and isolated finish event with `initFinish` your finaliz
 
 `onFinish` handlers above `initFinish` will not be executed. So you can reuse  the finalization mechanism as much as you like for local treatments.
 
-
-```
-
 ``` haskell
 #!/usr/bin/env stack
 -- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
@@ -837,13 +834,13 @@ main= keep $ do
   finish "ok"
   return ()
 ```
-the above program print the message:
+The above program print the message:
     "hello"
-    finish called, reason: Nothing
+    finish called, reason: "ok"
 
 `finish` invoke any other  `onFinish` registered previously in reverse order. To isolate it, call `initFinish` before `onFinish`.
 
-`noFinish` would stop executing finalizations and will return to narmal execution from this point on. If in the previos example we insert `noFinish` in the `onFinish` parameter, the result will be an infinite loop where `doSomething` will be executed continuously.
+`noFinish` would stop executing finalizations and will resume to normal execution from this point on. If in the previos example we insert `noFinish` in the `onFinish` parameter, the result will be an infinite loop where `doSomething` will be executed continuously.
 
 it will run the node and re-execute `connect` if the first invocation failed.
 
