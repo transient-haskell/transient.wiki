@@ -377,7 +377,7 @@ One of the good thing about transient is that it deals with asynchronicity using
 What this (fully executable) program do?
 
 ```haskell
-!/usr/bin/env stack
+#!/usr/bin/env stack
 -- stack --install-ghc  runghc  --package transient 
 
 import Transient.Base
