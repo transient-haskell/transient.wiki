@@ -372,7 +372,7 @@ A different thread control primitive is `oneThread`: If a new thread is spawned,
 
 Factoring out events and behaviours
 -----------------------------------
-The good thing about transient is that it deals with asynchronicity using the simple and intuitive model of normal, synchronous programs. The complexity that is saved for the programmer is ilustrated by this example:
+One of the good thing about transient is that it deals with asynchronicity using the simple and intuitive model of normal, synchronous programs. The complexity that is saved for the programmer is illustrated by this paragraph:
 
 What this snippet do?
 
