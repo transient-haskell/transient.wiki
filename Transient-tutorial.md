@@ -372,9 +372,11 @@ A different thread control primitive is `oneThread`: If a new thread is spawned,
 
 Factoring out events and behaviours
 -----------------------------------
-One of the good thing about transient is that it deals with asynchronicity using the simple and intuitive model of normal, synchronous programs. The complexity that is saved for the programmer is illustrated by this paragraph:
 
-What this (fully executable) program do?
+One of the good thing about transient is that it deals with asynchronicity using the simple and intuitive model of normal, synchronous programs. The complexity that is saved for the programmer is illustrated by this paragraph. If you know nothing abut FRP, please skip this paragraph. If you know and you are interested about the relation of transient with concepts of FRP, here it is the place to read:
+
+
+What this (complete, executable) program do?
 
 ```haskell
 #!/usr/bin/env stack
@@ -425,11 +427,12 @@ $ ./prog.hs
 (20,"dog")
 (21,"dog")
 (22,"dog")
+.......
 ```
 
-The program prints a stream of 2-tuples, since there are two `choose` expressions in an applicative expression that construct it. Since the first term give results every second but the other does it every five seconds, the whole expression does not produce any duple until both terms have results. this is after five seconds. Then, the first element continues producing results once every second. Conceptually the fastest term perform a sample of the slower one. This is enough to clarify what I want to say next:
+The program prints an infinite stream of 2-tuples, since there are two `choose` expressions within an applicative expression that construct such tuples. Since the first term give results every second but the other does it every five seconds, the whole expression does not produce any duple until both terms have results. this is after five seconds. Then, the first element continues producing results once every second. Conceptually the fastest term perform a sample of the slower one, which return the value of his last event. This is not all, but it is enough to clarify what I want to say next:
 
-In (discrete) Functional Reactive Programming, the elements that store and compute event values and arrival times are called `behaviours`. For performance reasons, it is a common optimisation to store and handle only the last value.  The Applicative operators of Transient behaves much like these kind of `behaviours`, but the program as a whole is not forced to change the execution model to another specialised for functional reactive programming. Transient does not use special data types to deal with events or behavours.
+In (discrete) Functional Reactive Programming, the elements that store and compute event values and arrival times are called `behaviours`. For performance reasons, it is a common optimisation to store and handle only the last value.  The Applicative operators of Transient behaves much like these kind of `behaviours`, since they store the last event value, but the program as a whole is not forced to change the execution model to another specialised for functional reactive programming. Transient does not use special data types to deal with events or behaviours.
 
 *The complication associated with the management of events and behaviours have been eliminated!*
 
