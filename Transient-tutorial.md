@@ -429,7 +429,7 @@ $ ./prog.hs
 
 The program prints a stream of 2-tuples, since there are two `choose` expressions in a applicative expression that construct it. Since the first term give results every second but the other does it every five seconds, the whole expression does not produce any duple until both terms have results. this is after five seconds. Then, the first element continues producing results once every second. Conceptually the fastest term perform a sample of the slower one.
 
-In (discrete) Functional Reactive Programming, the ability to store and compute event values and associated times is called `behaviours`. For performance reasons, it is a common optimisation to store and handle only the last value.  The Applicative operators of Transient behaves much like these kind of `behaviours`, but the program as a whole is not forced to change the execution model to another specialised for functional reactive programming. Transient does not use special data types to deal with events or behavours.
+In (discrete) Functional Reactive Programming, the elements that store and compute event values and associated times are called `behaviours`. For performance reasons, it is a common optimisation to store and handle only the last value.  The Applicative operators of Transient behaves much like these kind of `behaviours`, but the program as a whole is not forced to change the execution model to another specialised for functional reactive programming. Transient does not use special data types to deal with events or behavours.
 
 The complication associated with the management of events and behaviours have been eliminated!
 
