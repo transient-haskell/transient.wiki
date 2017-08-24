@@ -427,15 +427,15 @@ $ ./prog.hs
 (22,"dog")
 ```
 
-The program prints a stream of 2-tuples, since there are two `choose` expressions in a applicative expression that construct it. Since the first term give results every second but the other does it every five seconds, the whole expression does not produce any duple until both terms have results. this is after five seconds. Then, the first element continues producing results once every second. Conceptually the fastest term perform a sample of the slower one.
+The program prints a stream of 2-tuples, since there are two `choose` expressions in an applicative expression that construct it. Since the first term give results every second but the other does it every five seconds, the whole expression does not produce any duple until both terms have results. this is after five seconds. Then, the first element continues producing results once every second. Conceptually the fastest term perform a sample of the slower one. This is enough to clarify what I want to say next:
 
-In (discrete) Functional Reactive Programming, the elements that store and compute event values and associated times are called `behaviours`. For performance reasons, it is a common optimisation to store and handle only the last value.  The Applicative operators of Transient behaves much like these kind of `behaviours`, but the program as a whole is not forced to change the execution model to another specialised for functional reactive programming. Transient does not use special data types to deal with events or behavours.
+In (discrete) Functional Reactive Programming, the elements that store and compute event values and arrival times are called `behaviours`. For performance reasons, it is a common optimisation to store and handle only the last value.  The Applicative operators of Transient behaves much like these kind of `behaviours`, but the program as a whole is not forced to change the execution model to another specialised for functional reactive programming. Transient does not use special data types to deal with events or behavours.
 
-The complication associated with the management of events and behaviours have been eliminated!
+*The complication associated with the management of events and behaviours have been eliminated!*
 
-Note that the first two results appear simultaneously: First, the task is done with two threads: the main one, already running in the monad and the new one of `threads 1`. then there is a single thread for each  asynchronous `choose` sentence. 
+looking with more detail, note that the first two results appear simultaneously: First, the task is done with two threads: the main one, already running in the monad and the new one of `threads 1`. Then, there is a single thread for each  asynchronous `choose` sentence. 
 
-There are two sources of events that fire: When the first `cat` appears, it reads '4' in the  first term and return `(4,"cat")`. at the same time '5' arrives to the first term and read also `cat` from the second, so it return `(5, "cat")`. The same duplicity appears when both streams of events arrive simultaneously every five seconds. So not only the faster term samples the slowest one, but also the slowest term samples the fastest one.
+Therefore when `cat`is returned by the thread in the second term, it reads '4' in the  first term and return `(4,"cat")`. Simultaneously, '5' arrives to the first term and read also `cat` from the second, so it return `(5, "cat")`. The same duplicity appears when both streams of events arrive simultaneously every five seconds. So not only the faster term samples the slowest one, but also the slowest term samples the fastest one.
 
 
 Console Input/Output
