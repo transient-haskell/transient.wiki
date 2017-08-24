@@ -374,7 +374,7 @@ Factoring out events and behaviours
 -----------------------------------
 One of the good thing about transient is that it deals with asynchronicity using the simple and intuitive model of normal, synchronous programs. The complexity that is saved for the programmer is illustrated by this paragraph:
 
-What this snippet do?
+What this (fully executable) program do?
 
 ```haskell
 !/usr/bin/env stack
@@ -427,7 +427,7 @@ $ ./prog.hs
 (22,"dog")
 ```
 
-It print a stream of duples since there are two `choose` expressions in a applicative expression that construct it. Since the first term give results every second but the other does it every five seconds, the whole expression does not produce any duple until both terms have results. this is after five seconds. Then, the first element continues producing results once every second. Conceptually the fastest term perform a sample of the slower one.
+The program prints a stream of 2-tuples, since there are two `choose` expressions in a applicative expression that construct it. Since the first term give results every second but the other does it every five seconds, the whole expression does not produce any duple until both terms have results. this is after five seconds. Then, the first element continues producing results once every second. Conceptually the fastest term perform a sample of the slower one.
 
 In (discrete) Functional Reactive Programming, the ability to store and compute event values and associated times is called `behaviours`. For performance reasons, it is a common optimisation to store and handle only the last value.  The Applicative operators of Transient behaves much like these kind of `behaviours`, but the program as a whole is not forced to change the execution model to another specialised for functional reactive programming. Transient does not use special data types to deal with events or behavours.
 
