@@ -343,6 +343,8 @@ Since asynchronicity in transient is not based on a mutable data structure that 
 
 To summarize: when called, a transient component can return zero or more responses in different threads that continue the execution after the call. But also can reuse a single thread for many responses. This can be controlled with thread primitives.
 
+
+
 Thread control
 --------------
 
@@ -367,6 +369,72 @@ main = keep $ do
 You can see how the number of threads change the way the results are printed: With no thread limit, all threads spawn at the same time. After a second, all the results are presented simultaneously. With `threads 1` you'll have one result each second and so on.
 
 A different thread control primitive is `oneThread`: If a new thread is spawned, it kills all the living threads that were spawned previously by the current computation and all their children. It has a reasonable use with `parallel` and `waitEvents` rather than with `choose`, since the latter produces bursts of threads that would try to kill between themselves, while the former ones produce them in sequence.
+
+Factoring out events and behaviours
+-----------------------------------
+The good thing about transient is that it deals with asynchronicity using the simple and intuitive model of non-asynchronous programs. The complexity that is saved for the programmer is ilustrated by this example:
+
+What this snippet do?
+
+```haskell
+!/usr/bin/env stack
+-- stack --install-ghc  runghc  --package transient 
+
+import Transient.Base
+import Transient.Indeterminism
+import Control.Concurrent
+import Control.Monad.IO.Class (liftIO)
+
+fast  =  do 
+     r<- choose [1..]    
+     liftIO $ threadDelay 1000000
+     return r
+
+slow= do 
+     r<- choose $ mconcat $ repeat ["cat","dog"]   
+     liftIO $ threadDelay 5000000
+     return r
+
+main = keep' $ do
+    r <-  threads 1 $ (,) <$> fast <*>  slow
+    liftIO $ print r
+
+
+```
+```
+$ ./prog.hs
+(4,"cat")
+(5,"cat")
+(6,"cat")
+(7,"cat")
+(8,"cat")
+(9,"cat")
+(9,"dog")
+(10,"dog")
+(11,"dog")
+(12,"dog")
+(13,"dog")
+(14,"dog")
+(14,"cat")
+(15,"cat")
+(16,"cat")
+(17,"cat")
+(18,"cat")
+(19,"cat")
+(19,"dog")
+(20,"dog")
+(21,"dog")
+(22,"dog")
+```
+
+It print a stream of duples since there are two `choose` expressions in a applicative expression that construct it. Since the first term give results every second but the other does it every five seconds, the whole expression does not produce any duple until both terms have results. this is after five seconds. Then, the first element continues producing results once every second. Conceptually the fastest term perform a sample of the slower one.
+
+In (discrete) Functional Reactive Programming, the ability to store and compute event values and associated times is called `behaviours`. It is a common optimisation to store and handle only the last value for performance reasons.  The Applicative operators of Transient behaves like `behaviours`, but the program as a whole is not forced to change the execution model to another different specialised for functional reactive programming. Transient does not use special data types to deal with events neither with behavours.
+
+The complication associated with the management of events and behaviours have been eliminated!
+
+Note that the first two results appear simultaneously: First, the task is done with two threads: the main one, already running in the monad and the new one of `threads 1`. then there is a single thread for each  asynchronous `choose` sentence. There are two sources of events that fire one on each `choose`, when the first `cat` appears, it reads '4' in the  first term and return `(4,"cat")`. at the same time '5' arrives to the first term and read also `cat` from the secod, so it return `(5, "cat")`. The same duplicity appears when both streams of events arrive simultaneously every five seconds. So the faster term samples the slowest one, but also the slowest one samples the fastest one.
+
 
 Console Input/Output
 --------------------
@@ -868,7 +936,9 @@ main=  keep $ do
 ```
 
 This prints all the combinations of `x` and `y` and the thread that produced the output.
- 
+
+NOTE: be careful with  `choose` since it executes each result within a different thread. A very long list would generate an excessive number of threads that make the computation inefficient. To avoid this, see the thread control primitives paragrap below. 
+
 Each result is printed in a different line, unlike the case of the list monad.
 
 If you want the results all together in a list, `collect` does it:
