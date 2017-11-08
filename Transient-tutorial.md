@@ -1401,7 +1401,7 @@ putRemoteMailBox node mbox value= runAt node $ local putMailBox mbox value >> em
 
 In a certain way this allow an "actor model" of programming using Transient. But getMailBox is much more flexible since it can be at any place in a computation and can be composed, while in conventional actor models they are not composable. They are event handlers.
 
-services
+Services
 --------
 
 Up to now we have been talking about distributed programs that share the same codebase. Services are programs that communicate among them, but have completely different codebases. For example a program, maybe distributed among many machines, can communicate with a database, also distributed. The good thing about transient communications is that they are composable and seamless. and also reactive: Any side can send to the other and trigger the execution of code without special constructions. Ideally the communication among programs with different codebases would retain these properties. It would be good that the program could communicate with the database, but also that the database could send data to the program at any moment. For example, when a register is modified by another node. Services allows this kind of reactivity among completely different programs. That would reduce drastically the code necessary for many kind of interactive applications and also connecting programs with different codebases this way would allow reusability at the application level.
