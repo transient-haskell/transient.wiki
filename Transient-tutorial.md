@@ -1404,7 +1404,9 @@ In a certain way this allow an "actor model" of programming using Transient. But
 Services
 --------
 
-Up to now we have been talking about distributed programs that share the same codebase. Services are programs that communicate among them, but have completely different codebases. For example a program, maybe distributed among many machines, can communicate with a database, also distributed. The good thing about transient communications is that they are composable and seamless. and also reactive: Any side can send to the other and trigger the execution of code without special constructions. Ideally the communication among programs with different codebases would retain these properties. It would be good that the program could communicate with the database, but also that the database could send data to the program at any moment. For example, when a register is modified by another node. Services allows this kind of reactivity among completely different programs. That would reduce drastically the code necessary for many kind of interactive applications and also connecting programs with different codebases this way would allow reusability at the application level.
+Up to now we have been talking about distributed programs that share the same codebase. Services are programs that communicate among them, but have completely different codebases. For example a program, maybe distributed among many machines, can communicate with a database, also distributed. The good thing about transient communications is that they are composable and seamless. and also reactive: Any side can send to the other and trigger the execution of code without special constructions. Ideally the communication among programs with different codebases would retain these properties. It would be good that the program could communicate with the database, but also that the database could send data to the program at any moment. For example, when a register is modified by another node. 
+
+Services allows this kind of reactivity among completely different programs. That would reduce drastically the code necessary for many kind of interactive applications. Another goal is to keep strong composability at the application level, using the same haskell combinators.
 
 ```haskell
 do
@@ -1414,7 +1416,7 @@ do
 
 ```
 
-look at this: each time that `newRegister` return a register `callService` is the primitive that invokes the database service and reactively return back  0, 1 or many, a stream of results to the calling program. If the database service return the registers modified of this type, both ways of the communication are done with a single call, as we intended.
+look at this: each time that `newRegister` return a register `callService` is the primitive that invokes the database service and reactively return back  0, 1 or many, a stream of results to the calling program. If the database service return the new registers that match the query entered by other nodes, both ways of the communication are done with a single call, as we intended.
 
 An special service is the monitor service. It is a service of services: It is in charge of installing and executing code in the computer when another program request it. This is a description of the monitor service:
 
@@ -1423,7 +1425,7 @@ monitorService= [("service","monitor")
                 ,("executable", "monitorService")
                 ,("package","https://github.com/transient-haskell/transient-universe")]
  ```
-Any other distributed program or service has similar description. A service can have the "docker" field too. If the executable is not found in the path, the monitor try to compile, install and execute it or execute the docker image.
+Any other distributed program or service has a similar description. A service can have the "docker" field too. If the executable is not found in the path, the monitor try to compile, install and execute it or execute the docker image.
 
 Let's see how a program request a service:
 
