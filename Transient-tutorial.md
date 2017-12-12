@@ -8,7 +8,7 @@ Transient provides the heavy-lifting effects necessary for solving the problem a
 
 For example the Haskell operator `<|>` is used to to manage optional values (`Maybe` types). In transient you can also use it to express parallel or distributed computations. You can use it also to compose widgets in a Web application. Or, in a console application, you can use this operator to compose programs that use console IO.
 
-<small>*Note: This does no mean that the nature of `<|>` has been changed. It only menas that an appropriate behaviour  has been added to the operator when there are multiple threads, nodes etc.*</small>
+<small>*Note: This does no mean that the nature of `<|>` has been changed. It only means that an appropriate behaviour has been added to the operator when there are multiple threads, nodes etc.*</small>
 
 Transient is general purpose. That means that front-end web programmers may feel weird that it includes the server side in the same program. The server-side web programmers would be puzzled by the presence of console input primitives and distributed computing. the DC people that are message oriented may be uncomfortable with the availability of distributed map-reduce. The console programmers may be surprised by the fact that multiple threads can get input from the same console input. All of them may find strange that a primitive may return not one, but zero or many result.
 
