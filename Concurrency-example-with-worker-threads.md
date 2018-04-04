@@ -30,7 +30,7 @@ Thank to the wonderful work of the FPcomplete people, the program is runnable in
 
 ```haskell
 #!/usr/bin/env stack
-{- stack --install-ghc --resolver lts-6.23 runghc
+{- stack --install-ghc --resolver lts-8.3 runghc
     --package random --package transient --package stm-chans
 -}
 {-#LANGUAGE ScopedTypeVariables #-}
