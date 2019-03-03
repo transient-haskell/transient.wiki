@@ -22,7 +22,7 @@ To run a computation in a remote node and return back, `runAt` is defined as:
 runAt remotenode computation= wormhole node $ do 
                                  teleport
                                  result <- computation
-                                 teleport; 
+                                 teleport
                                  return result
 ```
 
