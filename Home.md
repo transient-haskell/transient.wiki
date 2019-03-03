@@ -21,3 +21,50 @@ For more detail, see the [Tutorial](https://github.com/agocorona/transient/wiki/
 [Slides](https://docs.google.com/presentation/d/1u8xC-0X9j-zes24j287r-r2GoeWR7FXOVWb6wWn33ZM/edit#slide=id.p) of the transient talk at [Lambda.World 2016](http://lambda.world)
 
 You can visit the [Transient-Transient-Universe-HPlay/Lobby lobby in gitter](https://gitter.im/Transient-Transient-Universe-HPlay/Lobby) for questions and support
+
+All wiki pages so far
+
+<ul class="m-0 p-0 list-style-none" data-filterable-for="wiki-pages-filter" data-filterable-type="substring">
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki">Home</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/Composing--distributed-Web-applications">Composing  distributed Web applications</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/Concurrency-example-with-worker-threads">Concurrency example with worker threads</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/Erlang-elixir-distributed-computing-model-versus-Transient-universe-model">Erlang elixir distributed computing model versus Transient universe model</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/History-of-software-composability">History of software composability</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/new-page">new page</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/Performance">Performance</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/Programming-at-the-specification-level">Programming at the specification level</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/Running-example(s)">Running example(s)</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/Transient-and--map-reduce-cloud-frameworks:--Spark-(Apache)-and-MBrace-(FSharp)">Transient and  map reduce cloud frameworks:  Spark (Apache) and MBrace (FSharp)</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/Transient-and-HAXL">Transient and HAXL</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/Transient-and-the-Actor-Model-(Erlang-OTP,-Cloud-Haskell,-Scala-Akka)">Transient and the Actor Model (Erlang OTP, Cloud Haskell, Scala Akka)</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/Transient-Services">Transient Services</a></strong>
+        </li>
+        <li class="Box-row">
+          <strong><a class="d-block" href="/transient-haskell/transient/wiki/Transient-tutorial">Transient tutorial</a></strong>
+        </li>
+    </ul>
