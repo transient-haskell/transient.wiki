@@ -12,9 +12,11 @@ Transient connect only on demand and a node may route request to other destinati
 
 4:30 Erlang send asynchronous messages between processes identified by a PID that is unique across the network. The send/receive is transparent. it means that serialization and deserialization is done by the OTP runtime. The ordering of messages between single nodes is guaranteed, but the delivery of every single message is not guaranteed (at most once). If two processes are sending to a third, the ordering of messages by time are not guaranteed.
 
-Transient uses a complete different mechanism. It does not use the concept of the process, considered as computation which run his own thread, which send and receive messages trough his mailbox. Although this can be simulated since transient-universe has mailboxes (see below),  Transient communications  are more like teleporting the computation from a node to another (in fact the primitive that does that is called `teleport`). what is transferred is not a message, but the local variables of the computation, in other words the stack, so the remote node continue the execution in that destination node until it executes another distributed primitive that translates this computation to some other node. One of these primitives is `teleport` which translate the computation to the remote node most recently connected. Then, the second teleport return the computation back to the calling node.  `wormhole node` is used to connect to this node:
+Transient uses a complete different mechanism. It does not use the concept of the process, considered as computation which run his own thread, which send and receive messages trough his mailbox. Although this can be simulated since transient-universe has mailboxes (see below),  Transient communications  are more like teleporting the computation from a node to another (in fact the primitive that does that is called `teleport`). what is transferred is not a message, but the local variables of the computation. In other words: the execution stack, the closure, the local variables or wathever you may want to call it. The remote node continue the execution until it executes another distributed primitive that translates this computation to some other node. 
 
-to run a computation in a remote node:
+One of these primitives is `teleport` which translate the computation to the remote node most recently connected. Then, the second teleport return the computation back to the calling node.  `wormhole node` is used to connect to this node:
+
+To run a computation in a remote node and return back, `runAt` is defined as:
 
 ```haskell
 runAt remotenode computation= wormhole node $ do teleport; computation; teleport
