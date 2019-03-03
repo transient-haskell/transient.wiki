@@ -19,7 +19,7 @@ The fundamental distributed primitive, is `teleport` which translate the computa
 To run a computation in a remote node and return back, `runAt` is defined as:
 
 ```haskell
-runAt remotenode computation= wormhole node $ do teleport; computation; teleport
+runAt remotenode computation= wormhole node $ do teleport; result <- computation; teleport; return result
 ```
 
 So a transient program is a "do" sequence where the program execution switch nodes back and forth without any notion of process being fixed in any particular place. In this sense the processes are created and destroyed in the nodes dynamically while the distributed computation is executed.
