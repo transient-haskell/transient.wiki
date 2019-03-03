@@ -26,7 +26,7 @@ runAt remotenode computation= wormhole node $ do
                                  return result
 ```
 
-So a transient program is a "do" sequence where the program execution switch nodes back and forth without any notion of process being fixed in any particular place. In this sense the processes are created and destroyed in the nodes dynamically while the distributed computation is executed.
+So a transient program is a "do" sequence where the program execution switch nodes back and forth without any notion of a process statically being run in any particular place sending and receiving messages. In this sense the processes are created and destroyed in the nodes dynamically while the distributed computation is executed.
 
 ```haskell
 do
@@ -35,11 +35,11 @@ do
    ...
 ```
 
-Don't think that transporting the computation context from node to node is heavy: basically the monad create and interpret REST-like paths which address the remote location where the code must continue and gives the parameters necessary. There are other optimizations: variables already sent are never being resent again.
+Don't think that transporting the computation context from node to node is heavy: basically the monad create and interpret REST-like paths which address the remote location where the code must continue in the remote node and gives the variable values necessary for such computation. There are other optimizations: variables already sent are never being resent again.
 
-Since the execution is synchronous by default, ordering of messages can be guaranteed. although, if required, asynchronous messages can be send too. if the remote computation executes `empty`, the computation never will return back. So it would be asynchronous.
+Since the execution is synchronous by default, ordering of messages can be guaranteed. although, if required, asynchronous messaging can be used too; if the remote computation executes `empty`, the computation never will return back. So it would be asynchronous.
 
-min 11:50  As in the case of Erlang/elixir,  there is a single socket connection among two nodes since wormhole connections reuse the same socket. A big message can force a delay for the rest of the messages.
+min 11:50  As in the case of Erlang/elixir, there is only a single socket connection among two nodes since wormhole connections reuse the same socket. A big message can force a delay for the rest of the messages.
 
 min 12:48 Since remote processes are created and destroyed on demand there is no need to discover already running processes in remote nodes. So no global registration service is necessary. 
 
@@ -49,24 +49,23 @@ With one exception: A process can be created permanently in another node, for ex
    text <- runAt remotenode $ local $ waitEvents   getLine
    localIO $ putStrLn text
 ```
-That program would read the standard input in the remote node and return back them to the calling node. `waitEvents` set a thread that execute `getLine` in endlessly in a loop. The second teleport of runAt transport each string back to the calling node.
+That program would read the standard input in the remote node and return back them to the calling node. `waitEvents` set a thread that execute `getLine` endlessly in a loop. The second teleport of runAt transport each string back to the calling node where it is printed.
 
-At some time  it would be necessary to kill this.  For this purpose a remote process can be named, and be identified by his name and the node in which it was executed with `setRemoteJob name node` and `killRemoteJob name`.  
+At some time  it would be necessary to kill this remote thread.  For this purpose a remote thread can be named and killed by `setRemoteJob name node` and `killRemoteJob name`.  
 
-If the remote proccess does not generate additional threads, this problem does not exist, since after the second teleport, the remote process dies and his data is garbage collected.
+If the remote process does not generate additional threads, this problem does not exist, since after the second teleport, the remote process dies and his data is garbage collected.
 
+min 14:08: Erlang uses monitors to guarantee that processes are alive, they also do the housekeeping when the processes fail, restart them etc. Since transient processes are created and (if necessary) killed on demand there is a lesser need of a third process in charge of monitoring. 
 
-min 14:08: Erlang uses monitors to guarantee that processes are alive, do the housekeeping when the processes fail etc. Since transient processes are created and (if necessary) killed on demand there is a lesser need of a third process in charge of monitoring. 
+If something fails in a remote node, transient has a unique feature called cloudExceptions: The programmer can set the program so that exceptions in remote nodes can be handled in the calling node, which can take the appropriate actions depending on the nature of the problem. The calling node is both the client and the monitor.  
 
-If something fails in a remote node, transient has a unique feature called cloudExceptions: The programmer can set the program so that exceptions in remote nodes can be handled in the calling node, which can take the appropriate actions depending on the nature of the problem, so that the callign node is both the client and the monitor.  
+However there is something additional. Erlang programs in different nodes are supposed to share the same code. Transient programs with completely different codebases can communicate using the "Transient.Move.Services" module. There is a  executable that is build with transient-universe called "monitorService" which is in charge of downloading/compiling/executing different services, that are transient executables. they my be demanded by other transient executables (using `callService`). 
 
-However there is something additional. Erlang programs in different nodes are supposed to share the same code. Transient programs with completely different codebases can communicate using the Transient.Move.Services module. There is a  executable build with transient-universe called "monitorService" which is in charge of downloading/compiling/executing different executables, they my be demanded by other transient executables running  (using `callService`). 
-
-"monitorService" is a program-level monitor, not a process-level monitor.
+Therefore, "monitorService" is a program-level monitor, not a process-level monitor.
 
 16:26:  In case of partitions/splits of the network, the registering of process names, necessary in Erlang, produce problems that are absent in transient. However an split of course may inherently produce  a loss of data in any distributed system. 
 
-In transient, a communication failure may produce an exception in both nodes that the programmer could handle depending on his particular use case, and he may know the node with which the connection failed.
+In transient, a communication failure may produce an exception in both nodes. The programmer could handle depending on his particular use case, and he may know the node with which the connection failed.
 
 19:30 pub-sub mechanism is used heavily in Erlang, since it is an asynchronous architecture. To produce the same behaviour, transient can broadcast to all the nodes and put in the mailbox of each node a message, followed by empty:
 
@@ -76,10 +75,10 @@ In transient, a communication failure may produce an exception in both nodes tha
   clustered $ do  local (putMailBox "hello" ; empty) 
 ```
 
-The first put "hello" in the mailbox for strings in two remote nodes. The second form send to all the nodes known by the local node. Since they use `empty`, it is asynchronous.
+The first put "hello" in the mailbox for the string type in two remote nodes. The second form send to all the nodes known by the local node. Since they use `empty`, it is asynchronous.
 
 
-There is a more optimized pubsub mechanism that is being developed, since transient networks consider web nodes as part of the cloud; If the program is compiled with GHCJS, the ghc-to-js compiler, the program can run in a web browser wich receives the program when it access the server node. So a single server can have hundred or thounsands of nodes connected via websockets. publish by indiscriminate broadcasting is not efficent in this case.
+There is a more optimized pubsub mechanism that is being developed. Since transient networks consider web nodes as part of the cloud, if the program is compiled with GHCJS - the ghc-to-js compiler- a web browser will receive a copy of the program when it access the server node. So a single server can have hundred or thousands of nodes connected via websockets. publish by indiscriminate broadcasting is not efficient in this case.
 
 21:40 There is work in progress to allow strong consistent solutions in transient, but in general, as Maciej Kaszubowski 
  says, this is a responsibility of the particular programmer for his particular trade-ofs.
