@@ -80,7 +80,7 @@ There is a more optimized pubsub mechanism that is being developed, since transi
 21:40 There is work in progress to allow strong consistent solutions in transient, but in general, as Maciej Kaszubowski 
  says, this is a responsibility of the particular programmer for his particular trade-ofs.
 
-26:47 Distributed systems in Transient are not necessarily about asynchronous messages. a distributed call like `runAt node todo` can be asynchronous (if it has `empty`, that means that it return 0 results) it can be synchronous (return a single result to the caller) or streamed (if it run a non-deterministic primitive like `waitEvents` in the remote node).
+26:47 Distributed systems in Transient are not necessarily about asynchronous messages. a distributed call like `runAt node todo` can be asynchronous if it has `empty`, that means that it return 0 results. It also can be synchronous if return a single result to the caller. And also can be streamed, if it run a non-deterministic primitive like `waitEvents` in the remote node.
 
 
 <><
