@@ -14,7 +14,7 @@ Transient connect only on demand and a node may route request to other destinati
 
 Transient uses a complete different mechanism. It does not use the concept of the process, considered as computation which run his own thread, which send and receive messages trough his mailbox. Although this can be simulated since transient-universe has mailboxes (see below),  Transient communications  are more like teleporting the computation from a node to another (in fact the primitive that does that is called `teleport`). what is transferred is not a message, but the local variables of the computation. In other words: the execution stack, the closure, the local variables or wathever you may want to call it. The remote node continue the execution until it executes another distributed primitive that translates this computation to some other node. 
 
-One of these primitives is `teleport` which translate the computation to the remote node most recently connected. Then, the second teleport return the computation back to the calling node.  `wormhole node` is used to connect to this node:
+The fundamental distributed primitive, is `teleport` which translate the computation to the remote node most recently connected. Then, the second teleport return the computation back to the calling node.  `wormhole node` is used to connect to a node. with both primitives any other distributed primitive can be made:
 
 To run a computation in a remote node and return back, `runAt` is defined as:
 
