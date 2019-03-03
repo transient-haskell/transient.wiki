@@ -40,9 +40,7 @@ All wiki pages so far
         <li class="Box-row">
           <strong><a class="d-block" href="/transient-haskell/transient/wiki/History-of-software-composability">History of software composability</a></strong>
         </li>
-        <li class="Box-row">
-          <strong><a class="d-block" href="/transient-haskell/transient/wiki/new-page">new page</a></strong>
-        </li>
+       
         <li class="Box-row">
           <strong><a class="d-block" href="/transient-haskell/transient/wiki/Performance">Performance</a></strong>
         </li>
