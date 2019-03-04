@@ -57,7 +57,7 @@ If the remote process does not generate additional threads, this problem does no
 
 min 14:08: Erlang uses monitors to guarantee that processes are alive, they also do the housekeeping when the processes fail, restart them etc. Since transient processes are created and (if necessary) killed on demand there is a lesser need of a third process in charge of monitoring. 
 
-If something fails in a remote node, transient has a unique feature called cloudExceptions: The programmer can set the program so that exceptions in remote nodes can be handled in the calling node, which can take the appropriate actions depending on the nature of the problem. The calling node is both the client and the monitor.  
+If something fails in a remote node, transient has a unique feature called "cloudExceptions": The programmer can set the program so that exceptions in remote nodes can be handled in the calling node, which can take the appropriate actions depending on the nature of the problem. The calling node is both the client and the monitor.  
 
 However there is something additional. Erlang programs in different nodes are supposed to share the same code. Transient programs with completely different codebases can communicate using the "Transient.Move.Services" module. There is a  executable that is build with transient-universe called "monitorService" which is in charge of downloading/compiling/executing different services, that are transient executables. they may be demanded by other transient executables (using `callService`). 
 
@@ -65,9 +65,9 @@ Therefore, "monitorService" is a program-level monitor, not a process-level moni
 
 16:26:  In case of partitions/splits of the network, the registering of process names, necessary in Erlang, produce problems that are absent in transient. However an split of course may inherently produce  a loss of data in any distributed system. 
 
-In transient, a communication failure may produce an exception in both nodes. The programmer could handle depending on his particular use case, and he may know the node with which the connection failed.
+In transient, a communication failure may produce an exception in both nodes. The programmer may know the node with which the connection failed and he could handle the problem depending on his particular use case.
 
-19:30 pub-sub mechanism is used heavily in Erlang, since it is an asynchronous architecture. To produce the same behaviour, transient can broadcast to all the nodes and put in the mailbox of each node a message, followed by empty:
+19:30 pub-sub mechanism is used heavily in Erlang, since it is an asynchronous architecture. To send the same message to many nodes asyncronously, transient can use `runAt` to update the mailbox of each node, followed by empty. Since they use `empty`, it is asynchronous and the alternative operator `<|>` execute both terms:
 
 ```
   runAt node1 do local (putMailBox "hello" ; empty) <|>  runAt node2 local (putMailBox "hello" ; empty)
@@ -75,15 +75,15 @@ In transient, a communication failure may produce an exception in both nodes. Th
   clustered $ do  local (putMailBox "hello" ; empty) 
 ```
 
-The first put "hello" in the mailbox for the string type in two remote nodes. The second form send to all the nodes known by the local node. Since they use `empty`, it is asynchronous.
+The first snippet above put "hello" in the mailbox for the string type in two remote nodes. There is a different mailbox for each datatype in a node. The second form does it for all the nodes known by the local node. 
 
 
-There is a more optimized pubsub mechanism that is being developed. Since transient networks consider web nodes as part of the cloud, if the program is compiled with GHCJS - the ghc-to-js compiler- a web browser will receive a copy of the program when it access the server node. So a single server can have hundred or thousands of nodes connected via websockets. publish by indiscriminate broadcasting is not efficient in this case.
+There is a more optimized pubsub mechanism that is being developed. Since transient networks consider web nodes as part of the cloud, if the program is compiled with GHCJS - the ghc-to-js compiler- a web browser will receive a copy of the program when clicking the URL of a transient node. So a single server can have hundred or thousands of nodes connected via websockets. publish by indiscriminate broadcasting is not efficient in this case. Also in transient, a node is not directly connected to all the rest of the nodes.
 
 21:40 There is work in progress to allow strong consistent solutions in transient, but in general, as Maciej Kaszubowski 
- says, this is a responsibility of the particular programmer for his particular trade-ofs.
+ says, this is a responsibility of the particular programmer of each particular application which has his own particular trade-ofs.
 
-26:47 Distributed systems in Transient are not necessarily about asynchronous messages. a distributed call like `runAt node todo` can be asynchronous if it has `empty`, that means that it return 0 results. It also can be synchronous if return a single result to the caller. And also can be streamed, if it run a non-deterministic primitive like `waitEvents` in the remote node.
+26:47 Erlang distributed computing as well as almost every other distributed computing architecture is asynchronous. Distributed systems in Transient are not necessarily about asynchronous messages. a distributed call like `runAt node todo` can be asynchronous if it has `empty`. That means that it return 0 results. It also can be synchronous if return a single result to the caller. And also can be streamed, if it run a non-deterministic primitive like `waitEvents` in the remote node.
 
 
 <><
