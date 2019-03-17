@@ -801,19 +801,20 @@ retry = forward ()
 
 Exception handling
 ------------------------------------
-In a heavily multithreaded program, exceptions are of little help since a number of other threads may need to receive it. This is hard to do with exceptions. Or at least with the exception mechanism.
+In a heavily multithreaded programs, exceptions are of little help since often the exceptions must be communicated between threads and typically in long running programs, for example in servers, the exception code makes programs hardly readable. This is because the exception mechanism makes the code imperative and non-composable.
 
-`onException` was added in the last release. it uses the backtracking mechanism and the data type are normal exceptions. the `liftIO` call is defined in the Transient Monad so that if the IO computation produce an exception, it triggers the backtracking mechansim described above, so any `onException` for that exception type will be executed in reverse sequence.
+`onException` uses the backtracking mechanism describe above, but yet uses the same exception definitions of `Control.Exception`.  If an IO computation produce an exception, it triggers the backtracking mechanism described above, so any handler that match the exception type will be executed in reverse order. There is also `throwt` that triggers an exception in the transient monad. The basic syntax is: 
 
 ```haskell
 onException $ \(e :: IOError) -> handler...
 rest of
 the code
+that is, the continuation
 ```
 
-Any exception in any thread of the continuation of type `IOError` will execucute the handler.
+In the example above, an exception of the type IOError in ANY THREAD of the continuation will execucute the handler.
 
-This pseudocode is used in Transient.Move to rise up a node in case it does not respond:
+This pseudocode is used in Transient. restart a node in case it does not respond:
 
 ```haskell
   do
@@ -826,7 +827,7 @@ This pseudocode is used in Transient.Move to rise up a node in case it does not 
 
 As always happens with backtracking, `onException` handlers can not escape the main execution flow. Once all exception handlers have been executed, if there is no `continue` in any of them, the thread stop. This is a guarantee that avoid exception hell. 
 
-Another nice feature is that it works with multithreading. It means that the continuation can spawn threads and all of them will backtrack.  Also the handler can initiate threads. 
+Another nice feature is that it works with multi-threading. It means that the continuation can spawn threads and all of them will backtrack.  Also a handler can spawn threads by calling other transient primitives. 
 
 The state is not rolled back when backtracking is done, so you have the state as was when the exception was raised:
 
@@ -853,19 +854,28 @@ main= keep' $ do
                           exit()
     
     setState "world"
-    liftIO $ print $ head ([] :: [String])
+    throwt  $ ErrorCall "error text" 
+     -- try the following instead of throwt, and see the difference: 
+     -- liftIO $ print $ head ([] :: [String])
     return ()
 ```
 
-This program would print  "world" and then "hello". If you want the backtracked state, put it in a variable and use it inside the handler, like `oldState`.
+This program would print  "world" and then "hello". If you want the previous state, put it in a variable and use it inside the handler, like `oldState`. The exception preserves the state of the computation when the exception was triggered. This allows performing sophisticated backtracking also with exceptions, like the case described in the previous paragraph.
 
-Note that:
-   -  `onException` from Control.Exception is hidden.
-   -  the expression that produces the error is inside `liftIO`. This latter set the exception handler, that trigger the backtracking when the exception is produced.
 
-to exit the execution flow  and execute an alternative one `catcht` was added in latter versions. It has the semantics of `catch` but it works in the Transient monad, so, like `onException` it works with multithreading and other transient effects. 
+Note that this is not the  `onException` from Control.Exception. It is a transient primitive.
 
-`throwt` was also added to trigger an exception. 
+
+to exit the execution flow  and execute an alternative branch `catcht` has the semantics of `catch` but it works in the Transient monad. So it works with multi-threading and other transient effects. 
+
+`throwt` trigger an exception in the transient monad.
+
+```haskell
+throwt :: Exception e => TransIO a
+```
+If the exception is triggered outside of the Transient monad, for example in pure code (like `head []`) or in the IO monad the handler is called but the state is not preserved. See [this discussion](https://gitter.im/Transient-Transient-Universe-HPlay/Lobby?at=5c8d8ada52c7a91455a80954) for details.
+
+If you throw the 
 
 Finalizations
 =============
