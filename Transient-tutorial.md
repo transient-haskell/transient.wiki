@@ -875,7 +875,6 @@ throwt :: Exception e => TransIO a
 ```
 If the exception is triggered outside of the Transient monad, for example in pure code (like `head []`) or in the IO monad the handler is called but the state is not preserved. See [this discussion](https://gitter.im/Transient-Transient-Universe-HPlay/Lobby?at=5c8d8ada52c7a91455a80954) for details.
 
-If you throw the 
 
 Finalizations
 =============
