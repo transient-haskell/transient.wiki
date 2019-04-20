@@ -90,6 +90,8 @@ main = keep $ do
 
 Now this is another story: this time `choose'` is a Transient primitive. It stops the current thread and launches a new thread for each of the elements in the list. Since the main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. This is why it is called `keep`. It prevents the program from exiting when the main thread dies. 
 
+This premature death of the main thread is one of the unique characteristics of transient. Usually a program "hang by a thread", the main thread, which is initiated at the beginning of the program and controls everything. It may schedule other threads and execute the backbone of the computation. In transient, the backbone is executed by many threads that are created and die along the computation.
+
 `exit` escapes the `keep` block:
 
 ``` haskell
