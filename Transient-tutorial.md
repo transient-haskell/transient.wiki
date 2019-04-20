@@ -693,8 +693,9 @@ State data does not pass trough node boundaries unless you use normal variables,
 
 do
     dat <- local $ getSData <|> myUserDataDefault
-    r <- runAt node ...
-    continuelocally dat r
+    r <- runAt node do
+              use dat
+          ...
     ....
 
 ```
@@ -702,12 +703,13 @@ do
 ```haskell
 do 
     copyData $ myUserDataDefault
-    r <- runAt node ....
+    r <- runAt node $ do
+          dat <- getSData
     continuelocally r
     .....
 ```
 
-This assures that the remote code has the user data. In the first case, it is a normal variable. In the second one, it stays as an state variable. 
+This assures that the remote code has the user data. In the first case, it is a normal variable. In the second one, it is copied in the remote node as an state variable. 
 
 De-inverting callbacks
 ----------------------
