@@ -1,5 +1,6 @@
+[Haskell](http://www.haskell.org) is not a conventional language. However, the basic elements of all languages are the same. Transient changes how the programmer do things in Haskell and other languages to make them, hopefully, simpler. To make things simpler and powerful, paradoxically, some of these things are done in a less conventional way than in haskell and other languages:
         
-- Do NOT use loops. Loops destroy composition. Use  streaming/ non determinism (multithreaded or not):
+- Do NOT use loops. Loops destroy composition. Use  streaming/non-determinism (multithreaded or not):
 ```haskell
 forM [1..10]  $ \i -> ...   use:   do i <- threads 0  $ choose [1..10] 
                                       ...   
