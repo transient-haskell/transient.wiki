@@ -1,7 +1,8 @@
         
 - Do NOT use loops. Loops destroy composition. Use  streaming/ non determinism (multithreaded or not):
 ```haskell
-forM [1..10]  $ \i -> ...   use:   i <- threads 0  $ choose [1..10]    
+forM [1..10]  $ \i -> ...   use:   do i <- threads 0  $ choose [1..10] 
+                                      ...   
                                    -- run in the current thread
 -- like for i = 1 to 10... 
 ```
