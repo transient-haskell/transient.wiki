@@ -3,6 +3,7 @@
 All Tutorial content
 ========
 | [How-to](https://github.com/transient-haskell/transient/wiki/Transient-execution-model)
+
 | [Intro](https://github.com/agocorona/transient/wiki/Transient-tutorial)
 
 | [Asynchronous primitives](https://github.com/agocorona/transient/wiki/Transient-tutorial#asynchronous-primitives)
