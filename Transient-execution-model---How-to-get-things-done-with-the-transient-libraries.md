@@ -13,16 +13,16 @@ myCallback event=                          continue event
         continue event
 ```
 
-- You can Avoid  IFs and be more modular (just like haskell parsers do)
+- You can Avoid  IFs and be more modular (just like Haskell parsers do)
 ```haskell
        if processableByThis 
           then this 
-          else that               use:     this' <|>  that
-                                           where 
-                                           this' = if not processableByThis then empty else this
+          else that          use:     this' <|>  that
+                                      where 
+                                      this' = if not processableByThis then empty else this
 ```
 
-- Do NOT fork threads with explicit concurrency use  asynchronous primitives and applicatives:
+- Do NOT fork threads with explicit concurrency. Use  asynchronous primitives and applicatives:
        forkIO job1;
        forkIO job2;                            use:     (,) <$> async job1 <*> job2
        wait for job1 and job2
@@ -35,16 +35,16 @@ main= do
   forkIO $ doThat          use:        main= async doThis <|>  async doThat <|>  more...
   more...
 ```
-Take care, since async creates a new thread, and every thread continue the execution until the end of the monad or `empty`:
+Take care, since async creates a new thread, and every thread continues the execution until the end of the monad or `empty`:
 
 ```haskell
 do                                       do
-  forkIO $ doThis >> continue              async doThis <|> async doThat 
-  forkIO $ doThat >> continue    use:      continue
+  forkIO $ doThis >> doOther              async doThis <|> async doThat 
+  forkIO $ doThat >> doOther    use:      doOther
                                              
 ```
 
-If you don't want them to continue.
+If you don't want them to continue:
 ```haskell
  func=do                                       do 
   forkIO $ doThis               use:             func= (async doThis >> empty) <|> (async doThat >> empty) <|> more
