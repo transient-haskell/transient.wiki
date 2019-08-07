@@ -5,7 +5,7 @@ All Tutorial content
 
 | [Intro](https://github.com/agocorona/transient/wiki/Transient-tutorial)
 
-| [How-to](https://github.com/transient-haskell/transient/wiki/Transient-execution-model-(How-to-get-things-done-with-the-transient-libraries))
+| [How-to](https://github.com/transient-haskell/transient/wiki/Transient-execution-model---How-to-get-things-done-with-the-transient-libraries)
 
 | [Asynchronous primitives](https://github.com/agocorona/transient/wiki/Transient-tutorial#asynchronous-primitives)
 
