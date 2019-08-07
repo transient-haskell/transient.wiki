@@ -4,6 +4,8 @@ Introduction
 ------------
 This is a quick guide for programmers who want to use Transient. For a description of the internals for haskellers, see the [README](https://github.com/agocorona/transient/blob/master/README.md)
 
+As an alternative tutorial read the[Transient execution model](https://github.com/transient-haskell/transient/wiki/Transient-execution-model) which is like a how-to-get-things-done with Transient libraries.
+
 Transient provides the heavy-lifting effects necessary for solving the problem at hand. Even a beginning Haskell programmer can concentrate on the problem. Without dealing with the Haskell language proper.
 
 For example the Haskell operator `<|>` is used to to manage optional values (`Maybe` types). In transient you can also use it to express parallel or distributed computations. You can use it also to compose widgets in a Web application. Or, in a console application, you can use this operator to compose programs that use console IO.
