@@ -8,7 +8,7 @@ forM [1..10]  $ \i -> ...   use:   do i <- threads 0  $ choose [1..10]
 ```
 - Do NOT use callbacks. De-invert callbacks with `react`:
 ```haskell
-onCallback wathever mycallback    use:     event <- react (onCallback wathever) (return())         
+onCallback wathever myCallback    use:     event <- react (onCallback wathever) (return())         
 myCallback event=                          continue event
         continue event
 ```
