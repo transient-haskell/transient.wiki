@@ -153,9 +153,9 @@ Axiom widgets are coherent with the transient model:
 
 ```haskell
 do
-   text <- inputString (Just "rewrite this text") `fire` OnChange ! atr "size" "80"
+   text <- local $ render $ inputString (Just "rewrite this text") `fire` OnChange ! atr "size" "80"
    response <- atServer $ accessDatabase text
-   rawHtml $ p $ show response
+   local $ render $ rawHtml $ p $ show response
    
    where
    
@@ -167,5 +167,5 @@ do
 #endif
 ```
 
-Conditional compilation, as seen above, can be used to compile different `local` code in browser and server.
-`inputString` for example, run `empty` in the server.
+The conditional compilation, as seen above, can be used to compile different `local` code in the browser and server.
+`inputString` for example, runs `empty` in the server. Its line renders a text box for 80 chars in the browser and stream responses to the server whenever the "OnChange" event is fired.
