@@ -116,7 +116,7 @@ If you don't want them to continue:
 Otherwise, without `empty`, `func` on the right would return three different results: the one of `doThis`, the one of `doThat` 
 and the one of `more`
 
-If you want to reduce parallelism, use thread pooling adding the `threads` modifier, without changing the program code:
+If you want to reduce parallelism, use thread pooling by adding the `threads` modifier, without changing the program code:
 ```haskell
 processing= do
   results <- poolLibrary(numberOfThreads,[dothis,dothat,doOther]) 
