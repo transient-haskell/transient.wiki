@@ -83,10 +83,12 @@ do
 would print  1 and 2 since `choose`will send 1 and 2 to the rest of the monadic sequence. But the state is pure and each of the two executions get `Sum 0` as initial state for `Sum`. If you repeat it with `setRState` and `getRState`, it will print 1 and 3.
 
 - Do NOT fork threads with explicit concurrency. Use  asynchronous primitives and applicatives:
+```haskell
        forkIO job1;
        forkIO job2;                            use:     (,) <$> async job1 <*> job2
        wait for job1 and job2
        return (result1,result2)
+```
 
 -  Do not fork threads for parallelism. Use alternative:
 ```haskell
@@ -121,6 +123,7 @@ processing= do
   mapM process results -- <- single threaded
     
     use: 
+
 processing'= do    
   eachResult <- threads numberOfThreads $ async doThis <|> async doThat <|> async doOther 
   process eachResult   -- <- still multithreaded
