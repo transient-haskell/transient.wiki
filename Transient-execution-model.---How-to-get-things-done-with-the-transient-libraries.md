@@ -176,11 +176,6 @@ do
 Exceptions propagate back (bubble up like JavaScript events) by default trough the monad until `continue`, which resume execution forward or `empty` which stop executing; it is not necessary to re-throw them. The code preserves monadic composition. This makes exceptions more useful.
 
 
-```haskell
-do
-  dothis
-```
-
 - Do NOT use the OOP patterns like  MVC or the Actor Model. Use functions:
 ```haskell
 Client:
