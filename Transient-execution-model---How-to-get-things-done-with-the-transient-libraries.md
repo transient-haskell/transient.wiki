@@ -156,6 +156,7 @@ do
    text <- local $ render $ inputString (Just "rewrite this text") 
                           `fire` OnChange 
                           ! atr "size" "80"
+
    response <- atServer $ accessDatabase text
    local $ render $ rawHtml $ p $ show response
    
