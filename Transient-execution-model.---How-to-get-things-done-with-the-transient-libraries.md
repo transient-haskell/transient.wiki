@@ -1,4 +1,4 @@
-[Haskell](http://www.haskell.org) is not a conventional language. However, the basic elements of all languages are the same. Transient changes how the programmer do things in Haskell and other languages to make them, hopefully, simpler. To make things simpler and powerful, paradoxically, some of these things are done in a less conventional way than in haskell and other languages:
+[Haskell](http://www.haskell.org) is not a conventional language. However, the basic elements of all languages are the same. Transient changes how the programmer does things in Haskell and other languages to make them, hopefully, simpler. To make things simpler and powerful, paradoxically, some of these things are done less conventionally than in Haskell and other languages. Here follow some practical guidelines about how to do some common tasks using transient
         
 - Do NOT use loops. Loops destroy composition. Use  streaming/non-determinism (multithreaded or not):
 ```haskell
@@ -22,6 +22,65 @@ myCallback event=                          continue event
                                       where 
                                       this' = if not processableByThis then empty else this
 ```
+
+- Don't use a global session state. As any global variable, that destroys composition and transient is focused on making modular software components that can be composed. 
+```haskell
+globalState= create mutable var
+
+do                                      do
+  v <- readGlobalState            use:    setRState initiaState
+  writeGlobalState v'                     (v :: MyType) <- getRState <|> error "no initialized state for this type??"   
+                                          setRState v'
+or, more Haskelly:
+
+main= runReader initialState $ do 
+  ...
+
+```
+Since the state is created inside the monadic function, it is modular and composable without further ado. The runReader alternative, very common in Haskell at the time I write this, is equivalent to a mutable global state.
+
+- Don't create big initial states, since you can create as many of them as you need at the moment you need them as long as they have a different type. 
+```haskell
+data Big= Big{
+    this :: This
+    that :: That                       do
+    ...                                  setRState (this .: This)
+}                             use:       use (this :: This)
+                                         more lines
+do                                       setRState (that :: That)
+  runReader bigstate $ do                use that
+      use this                           use this
+      more lines                         ...
+      use that
+      more lines
+      use this
+      ...
+```
+This also allows quite simple access and modification of fields without the need for lenses. 
+Use `newtype` keyword to assign different types to simple variables.
+
+- A pure (non-mutable) state can be defined and used the same way:
+```haskell
+runState state $ do...           use           do
+     v <- get                                     setState state
+     put v'                                       v <- getState <|> error "MyState not initialized??"
+     ...                                          setState v'
+                                                  ...
+```
+
+When modifying a pure state, the changes are only accessible to the statements that are after the modification. Since in transient there are no loops and iterations are done using non-determinism, this may be confusing:
+```haskell
+
+data Sum= Sum Int
+do
+  setSate $ Sum 0 
+  n <- threads 0 $ choose [1,2 :: Int] 
+  Sum sum  <- getState <|> error "no Sum??? I just initialized it two lines ago!!!"
+  setState . Sum $ sum+n 
+  Sum sum  <- getState
+  liftIO $ print sum
+```
+would print  1 and 2 since `choose`will send 1 and 2 to the rest of the monadic sequence. But the state is pure and each of the two executions get `Sum 0` as initial state for `Sum`. If you repeat it with `setRState` and `getRState`, it will print 1 and 3.
 
 - Do NOT fork threads with explicit concurrency. Use  asynchronous primitives and applicatives:
        forkIO job1;
@@ -66,7 +125,7 @@ processing'= do
   eachResult <- threads numberOfThreads $ async doThis <|> async doThat <|> async doOther 
   process eachResult   -- <- still multithreaded
 ```
-The first return a list of result while the second return different results in different threads to continue the parallelism.
+The first returns a list of results while the second return different results in different threads to continue the parallelism.
 Use `collect` if you want to collect the results and generate the list of result in a single thread:
 ```haskell
 processResults <- collect 0 processing'
@@ -111,7 +170,7 @@ do
    openThat `onException` $ \(e :: MyException) -> closeThat e
 ```
 
-Exceptions propagate back (bubble up like JavaScript events) by default trough the monad until `continue`, which resume execution forward or `empty` which stop executing; it is not necessary to re-throw them. The code preserve monadic composition. This makes exceptions more useful.
+Exceptions propagate back (bubble up like JavaScript events) by default trough the monad until `continue`, which resume execution forward or `empty` which stop executing; it is not necessary to re-throw them. The code preserves monadic composition. This makes exceptions more useful.
 
 
 ```haskell
@@ -119,7 +178,7 @@ do
   dothis
 ```
 
-- Do NOT  use  the OOP patterns like  MVC or the Actor Model. Use functions:
+- Do NOT use the OOP patterns like  MVC or the Actor Model. Use functions:
 ```haskell
 Client:
 do                                  do
@@ -147,7 +206,7 @@ Server:
    ...
  
 ```
-Browser-server communication use websockets.
+Browser-server communication uses WebSockets.
 
 Axiom widgets are coherent with the transient model:
 
