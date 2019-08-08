@@ -1,5 +1,11 @@
-[Haskell](http://www.haskell.org) is not a conventional language. However, the basic elements of all languages are the same. Transient changes how the programmer does things in Haskell and other languages to make them, hopefully, simpler. To make things simpler and powerful, paradoxically, some of these things are done less conventionally than in Haskell and other languages. Here follow some practical guidelines about how to do some common tasks using transient
-        
+[Haskell](http://www.haskell.org) is not a conventional language. However, the basic elements of all languages are the same. Transient changes how the programmer does things in Haskell and other languages to make them, hopefully, simpler. To make things simpler and powerful, paradoxically, some of these things are done less conventionally than in Haskell and other languages. 
+
+The way to program in transient is deeply influenced by the execution model, which is different from the implicit single-threaded, with explicit multithreading, explicit loops and explicit communications of any conventional way of programming, including the current one in Haskell. Transient uses techniques to perform implicit loops, implicitly multithreading and implicit communications with the purpose of making modular and composable what is usually not so much. 
+
+Rather than a long technical explanation, the best way to grasp it is through examples of practical usage cases. This why I mix here two apparent different topics: the execution model and how to do things in transient.
+
+Here follow some practical guidelines about how to do some common tasks using transient.
+
 - Do NOT use loops. Loops destroy composition. Use  streaming/non-determinism (multithreaded or not):
 ```haskell
 forM [1..10]  $ \i -> ...   use:   do i <- threads 0  $ choose [1..10] 
