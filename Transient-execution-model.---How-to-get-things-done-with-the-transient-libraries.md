@@ -18,6 +18,8 @@ forM [1..10]  $ \i -> ...   use:   do i <- threads 0  $ choose [1..10]
 onCallback wathever myCallback    use:     event <- react (onCallback wathever) (return())         
 myCallback event=                          continue event
         continue event
+
+So, if you use a framework with callbacks, which are inherently non composable, you can make composable code by de-inverting the callbacks, so you will create modular and readable code.
 ```
 
 - You can Avoid  IFs and be more modular (just like Haskell parsers do)
