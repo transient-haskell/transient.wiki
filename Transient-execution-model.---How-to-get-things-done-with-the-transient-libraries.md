@@ -19,7 +19,7 @@ onCallback wathever myCallback    use:     event <- react (onCallback wathever) 
 myCallback event=                          continue event
         continue event
 
-So, if you use a framework with callbacks, which are inherently non composable, you can make composable code by de-inverting the callbacks, so you will create modular and readable code.
+So, if you use a framework with callbacks, which are inherently non-composable, you can make composable code by de-inverting the callbacks, so you will create modular and readable code. this expression stop the computation and execute `continue event` whenever the callback is called.
 ```
 
 - You can Avoid  IFs and be more modular (just like Haskell parsers do)
@@ -183,6 +183,7 @@ do
 
 Exceptions propagate back (bubble up like JavaScript events) by default trough the monad until `continue`, which resume execution forward or `empty` which stop executing; it is not necessary to re-throw them. The code preserves monadic composition. This makes exceptions more useful.
 
+- You can compose freely expressions that contain `react` `async` and other asynchronous primitives (which stop the computation and return something in another thread) using alternatives and applicatives.
 
 - Do NOT use the OOP patterns like  MVC or the Actor Model. Use functions:
 ```haskell
