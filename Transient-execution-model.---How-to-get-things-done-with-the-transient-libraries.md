@@ -13,6 +13,14 @@ forM [1..10]  $ \i -> ...   use:   do i <- threads 0  $ choose [1..10]
                                    -- run in the current thread
 -- like for i = 1 to 10... 
 ```
+```haskel
+loop = do                                      do
+    name <- getLine           use instead:        name <- waitEvents getLine
+    liftIO $ print name                           liftIO $ print name
+    loop 
+```
+Although `getLine` does not compose with multithreading since two threads can not `getLine` nicely and transient is intended to compose everything. For console IO, it is convenient to use specific transient primitives which permits the redirection of console IO to different threads and allows the creation of menus, like [`option` or `input`](https://github.com/transient-haskell/transient/wiki/Transient-tutorial#console-inputoutput)
+
 - Do NOT use callbacks. De-invert callbacks with `react`:
 ```haskell
 onCallback wathever myCallback    use:     event <- react (onCallback wathever) (return())         
@@ -230,9 +238,9 @@ do
    
    accessDatabase text= local $ do
 #ifndef #ghcjs_HOST_OS
-            databaseCode text
+            databaseCode text     -- will be compiled only in the server node
 #else
-            empty
+            empty                 -- no server-side code in the browser
 #endif
 ```
 
