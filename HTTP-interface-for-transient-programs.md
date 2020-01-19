@@ -2,9 +2,7 @@
 
 This is a tutorial intended to learn to invoke any part of a [Transient](http://github.com/transient-haskell/transient)-universe program using HTTP requests. It is also very useful to understand the mechanism of serialization and remote execution of distributed transient programs.
 
-This is not the REST API that is also included in transient-universe. This API is shown in examples like  [api.hs](https://github.com/transient-haskell/transient-universe/blob/master/tests/api.hs) which is undocumented but I hope, may be self-explaining.  
-
-Note this is the [api.hs](https://github.com/transient-haskell/transient-universe/blob/new/tests/api.hs) version for the "new" branch which is being detailed here.
+This is not the REST API that is also included in transient-universe. This API is shown in examples like  [api.hs](https://github.com/transient-haskell/transient-universe/blob/master/tests/api.hs) which is undocumented but I hope, may be self-explaining.  Note: this is the [api.hs](https://github.com/transient-haskell/transient-universe/blob/new/tests/api.hs) version for the "new" branch which is being detailed here.
 
 Transient is a library for the language Haskell that allows high-level effects like parallelism, concurrency, asynchronicity, streaming and distributed computing and manage them without special constructions.
 
