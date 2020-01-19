@@ -82,7 +82,6 @@ And print the following in the terminal of the node:
 Limitations as is now:
 
 - No authentication
-- No proper HTTP responses. Just raw messages.
 - A undetermined number of response messages can be received, no total length and no chunked encoding as is now.
 
 To inhabilitate HTTP request in a branch of the computation or in the whole program you can use `noHTTP`:
