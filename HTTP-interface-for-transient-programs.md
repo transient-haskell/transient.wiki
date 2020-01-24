@@ -476,4 +476,10 @@ If we invoke the URL, we will see the messages that the remote node at port 8000
 
 Serialization  can be defined by the user so if your data is serlialized with the `Loggable` class in the module Transient.Logged. (To be detailed)
 
+Some other remarks about things not developed or not documented:
+- Serialization is defined by the user. The class is at [Loogged.hs](https://github.com/transient-haskell/transient/blob/new/src/Transient/Logged.hs#L103-L123). You can define it for your data. including JSON
+
+- It needs to make better use of closures created dynamically.
+
+- showURL can Allow the program to be self documenting by displaying entry points when initialized.
 
