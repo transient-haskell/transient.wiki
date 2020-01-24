@@ -35,7 +35,7 @@ That program initializes a server node and lets the user to input hosts and port
 
     > runghc program.hs -p start/localhost/8000/add/localhost/3000/n
 
-That initializes the node at  `localhost:3000` (read by initNode) and adds a node  `localhost:3000` to the list of nodes known by the node (this latter is processed by inputNodes). 
+That initializes the node at  `localhost:8000` (read by initNode) and adds a node  `localhost:3000` to the list of nodes known by the node (this latter is processed by inputNodes). 
 
 In the interactive mode the parameters are entered as menu options with a guided dialog: 
 
