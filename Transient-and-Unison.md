@@ -2,15 +2,7 @@
 
 Unison: https://github.com/unisonweb/unison
 
-In the other side, as far as I know,  unison is not reactive. this means that a  remote node can not stream events back to the calling node:
- ```haskell
-      event <- sendFromRemote
-      processLocal event
-      where
-      sendFromRemote nod = atNode nod $ choose [1..]
- ```
 
- That is very important because most distributed applications do stream events (data bursts,  messages, communications, events, name them as you like) instead of single results.
  
  Unison install procedures remotely and execute remote procedure calls (RPC),   while transient install whole programs and transport closures. the difference is:
  
@@ -26,9 +18,9 @@ In the other side, as far as I know,  unison is not reactive. this means that a 
       -- in unison
           x <- localProc
           y <- localProc'
-          z <- runAt remoteNode(x,y)
+          z <- runAt remoteNode remoteProc(x,y)
 
-    remotenode (x,y)= .... 
+    remoteProc (x,y)= .... 
  ```
  
  The former gives more freedom and composability. 
@@ -64,6 +56,16 @@ This can not be done in RPC
 
  In Transient, since only the data (local variables) of the closure are transported, not the code, the calling and the callee should share the same stack structure. In práctical terms, this means both should run the same program, although nodes may have different architectures (A Javascript node in a browser can communicate with the server). To communicate programs with completely different codebases, transient has an RPC mechanism, but this comes for free, since it uses the closure transport using something like a pseudo-closure.
 
+In the other side, as far as I know,  unison is not reactive. this means that a  remote node can not stream events back to the calling node:
+ ```haskell
+      event <- sendFromRemote
+      processLocal event
+      where
+      sendFromRemote nod = atNode nod $ choose [1..]
+ ```
+
+ That is very important because most distributed applications do stream events (data bursts,  messages, communications, events, name them as you like) instead of single results.
+ 
  closure transport allows more possibilities: while in Unison the basic distributed primitive is a remote function invocation similar to `runAt` , in Transient that primitive is a composition of two more basic ones: 
  
  ```haskell 
