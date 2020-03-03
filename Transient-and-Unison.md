@@ -65,7 +65,7 @@ In the other side, as far as I know,  unison is not reactive. this means that a 
  ```
 
  That is very important because most distributed applications do stream events (data bursts,  messages, communications, events, name them as you like) instead of single results.
- 
+
  closure transport allows more possibilities: while in Unison the basic distributed primitive is a remote function invocation similar to `runAt` , in Transient that primitive is a composition of two more basic ones: 
  
  ```haskell 
@@ -79,7 +79,7 @@ This is key for being reactive and streaming; `f` by the first `wormhole` is run
 
  Moving the whole execution state and continuing in other node is not possible using RPC. In transient it is indeed possible for a program to distribute his execution among many nodes with almost unlimited freedom. The `f` above has access to all the previous execution context that ran in the calling node. it is even possible to store the execution state and continue it at a later time. A system based on RPC can not do so "natively".
 
-execution states are lightweight because they include only the serialization of the variables that are actually on scope (an not the "dead" ones which are no longer in visible). Additionally, only the new variables are transported. In the above program, only the `r` value would be sent back, even if that is invoked locally in a complex context.
+execution states are lightweight because they include only the serialization of the variables that are actually on scope (an not the "dead" ones which are no longer visible). Additionally, only the new variables are transported. In the above program, only the `r` value would be sent back, even if that is invoked locally in a complex context.
 
  Since the `TransIO`computation can return zero, one or more responses and these responses can be managed by different threads, the `f` above could either never return anything,  be conventional and return a single result, but also can send back results (events, stream of results, call it as you like) to the calling node and the programmer can decide how many thread would handle these responses.
 
