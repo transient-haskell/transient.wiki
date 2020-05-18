@@ -1,3 +1,5 @@
+New features, bug fixes, conversations, versions and TODOs are reflected in the [Transient-Transient-Universe-HPlay/Lobby in gitter](https://gitter.im/Transient-Transient-Universe-HPlay/Lobby).  Search here for the topic you want to reserch.
+
 Transient is a revolutionary way to do almost anything and make it easy: from console to web programming to distributed computing to parallel and concurrent programming. Do it with less effort and with less code, we promise.
 
 Scared by the complexity of the Haskell language? Don't worry, Transient is designed to make you productive from the beginning, since it does things for you. Anyone with a little knowledge of Haskell can use it. 
