@@ -932,7 +932,9 @@ The above program print the message:
 
 it will run the node and re-execute `connect` if the first invocation failed.
 
-Note that the execution model of backtracking -used for exceptions and finalizations- is different from the normal treatment of exceptions in Haskell: it run across different threads transparently. It can be raised by any code that continues the execution, it backtrack to previous handlers automatically without the need of `throw` and this backtracking can be stopped and reversed.
+Note that the execution model of backtracking -used for exceptions and finalizations- is different from the normal treatment of exceptions in Haskell: it run across different threads transparently. It can be raised by any code that continues the execution, it backtracks to previous handlers automatically without the need of `throw` and this backtracking can be stopped and reversed.
+
+[this](https://gitter.im/Transient-Transient-Universe-HPlay/Lobby?at=5ef46626e0e5673398d33afb) has more information about backtracking.
 
 Multi-threaded non-determinism
 -----------------------------
