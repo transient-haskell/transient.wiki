@@ -67,7 +67,7 @@ In the other side, as far as I know,  unison as any RPC implementation, is not r
 
  That is very important because most distributed applications do stream events (data bursts,  messages, communications, events, name them as you like) instead of single results.
 
- closure transport allows more possibilities: while in Unison the basic distributed primitive is a remote function invocation similar to `runAt` , in Transient that primitive is a composition of two more basic ones: 
+closure transport allows more possibilities: while a typical RPC call is a remote function invocation similar to `runAt`, in Transient that primitive is a composition of two more basic ones: 
  
  ```haskell 
  runAt node f = wormhole node $ do 
