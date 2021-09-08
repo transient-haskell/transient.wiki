@@ -1381,7 +1381,7 @@ wormhole remotenode $ do
 
 startOrCancel :: Cloud String
 startOrCancel= local  $   (option "start"  "start")
-                      <|> (option "cancel" "start")
+                      <|> (option "cancel" "cancel")
                              
 ```
 
