@@ -739,7 +739,7 @@ I hope that the difference between pure and impure state may be illustrated by t
 ```
 if we excute job1, when we execute job2, it will print "hello" and `2`. The first has not been changed. the second has, because the String state is pure and the Int state is not.
 
-for connaaiseurs, impure state is equivalent to a STRef in a State monad. It is used when we want to communicate state upstream. Pure state only communicates state changes downstream.
+for connaaiseurs, impure state is equivalent to a STRef in a State monad. It is used when we want to communicate state upstream. Pure state only communicates state changes downstream. The session state of a given user in a web application is an example of impure state.
 
 newRState creates a brand new state for that type. If there was a previous one, it is overshadowed. setRState in the other side, only modify an existent state. Only creates it if does not exist.
 
