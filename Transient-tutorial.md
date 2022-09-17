@@ -713,6 +713,38 @@ do
 
 This assures that the remote code has the user data. In the first case, it is a normal variable. In the second one, it is copied in the remote node as an state variable. 
 
+Impure State
+------------
+Impure state is introduced with newRState, setRState and getRState.  
+
+I hope that the difference between pure and impure state may be illustrated by this example:
+
+```haskell
+    setState ("hello" :: String)
+    newRState (1 :: Int)
+    job1 <|> job2
+    where
+    job1= do
+       option "j1"  "execute job1"
+       setState ("world:: String
+       setRState (2 :: Int)
+
+    job2= do
+       option "j2" "execute job2"
+       s <- getState
+       liftIO $ print (s :: String)
+       i <- getRState
+       liftIO $ print (i :: Int)
+       
+```
+if we excute job1, when we execute job2, it will print "hello" and `2`. The first has not been changed. the second has, because the String state is pure and the Int state is not.
+
+for connaaiseurs, impure state is equivalent to a STRef in a State monad. It is used when we want to communicate state upstream. Pure state only communicates state changes downstream.
+
+newRState creates a brand new state for that type. If there was a previous one, it is overshadowed. setRState in the other side, only modify an existent state. Only creates it if does not exist.
+
+Technically a RState is just pure state with an IORef. You can recover the IORef if you want to.
+
 De-inverting callbacks
 ----------------------
 
