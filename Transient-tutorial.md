@@ -726,7 +726,7 @@ I hope that the difference between pure and impure state may be illustrated by t
     where
     job1= do
        option "j1"  "execute job1"
-       setState ("world:: String
+       setState ("world":: String
        setRState (2 :: Int)
 
     job2= do
