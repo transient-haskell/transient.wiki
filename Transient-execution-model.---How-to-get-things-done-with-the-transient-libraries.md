@@ -151,7 +151,7 @@ processResults <- collect 0 processing'
 ```
 0 as parameter forces `collect` to wait until there are no more threads active in `processing'`
 
-- Do not communicate threads (coroutines) with mutable variables using loops (loops are the end of composability) Use 
+- Do not communicate threads (coroutines) with mutable variables using loops (loops annihilate composability) Use 
 streaming/event vars:
 ```haskell
       someVar = new...
