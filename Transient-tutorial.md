@@ -4,7 +4,7 @@ Introduction
 ------------
 This is a quick guide for programmers who want to use Transient. For a description of the internals for haskellers, see the [README](https://github.com/agocorona/transient/blob/master/README.md)
 
-As an alternative tutorial read the[Transient execution model](https://gist.github.com/agocorona/a6cc533731de5b7bb6066d59fdcac8cb) which is like a how-to-get-things-done with Transient libraries.
+As an alternative tutorial read the[Transient execution model](https://github.com/transient-haskell/transient/wiki/Transient-execution-model.---How-to-get-things-done-with-the-transient-libraries) which is like a how-to-get-things-done with Transient libraries.
 
 Transient provides the heavy-lifting effects necessary for solving the problem at hand. Even a beginning Haskell programmer can concentrate on the problem. Without dealing with the Haskell language proper.
 
