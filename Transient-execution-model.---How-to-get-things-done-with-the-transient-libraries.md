@@ -193,7 +193,17 @@ Exceptions propagate back (bubble up like JavaScript events) by default trough t
 
 - You can compose freely expressions that contain `react` `async` and other asynchronous primitives (which stop the computation and return something in another thread) using alternatives and applicatives.
 
-- Do NOT use the OOP patterns like  MVC or the Actor Model. Use functions:
+Do NOT use single-threaded management of resources that may leak. Use finalizations:
+
+```haskell
+bracket openResource closeResource 
+         $ \handler -> code that uses the resource           use:  do handler <- openClose openResource closeResource
+                                                                   code that uses the resource
+```
+"openClose" uses finalizations. In the second example the code thar uses the resource can be multi-threaded and yet the resource will be closed well
+See more on finalizations [here](https://gitter.im/Transient-Transient-Universe-HPlay/Lobby?at=601156b59fa6765ef8dd77ce)
+
+- Do NOT use the OOP patterns like  MVC or the Actor Model for communications. Use functions:
 ```haskell
 Client:
 do                                  do
@@ -215,8 +225,9 @@ Browser:
                                                    -- compile with ghc and ghcjs
                                                    -- and run it both in browser and server
 Server:
+ -- routes:
  onRequest 
-   [(url, process )
+   [(url1, process1)
    ,(url2,process2)
    ...
  
@@ -227,11 +238,12 @@ Axiom widgets are coherent with the transient model:
 
 ```haskell
 do
-   text <- local $ render $ inputString (Just "rewrite this text") 
+   text <- local $ render $ inputString (Just "edit this text") 
                           `fire` OnChange 
                           ! atr "size" "80"
 
-   response <- atServer $ accessDatabase text
+   response <- atServer $ accessDatabase text  -- invoke execution on the server. 
+                                               -- response goes back to the browser
    local $ render $ rawHtml $ p $ show response
    
    where
@@ -246,3 +258,4 @@ do
 
 The conditional compilation, as seen above, can be used to compile different `local` code in the browser and server.
 `inputString` for example, runs `empty` in the server. Its line renders a text box for 80 chars in the browser and stream responses to the server whenever the "OnChange" event is fired.
+
