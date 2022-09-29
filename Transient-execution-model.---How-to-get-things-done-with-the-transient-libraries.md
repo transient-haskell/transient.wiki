@@ -191,14 +191,14 @@ do
 
 Exceptions propagate back (bubble up like JavaScript events) by default trough the monad until `continue`, which resume execution forward or `empty` which stop executing; it is not necessary to re-throw them. The code preserves monadic composition. This makes exceptions more useful.
 
-- You can compose freely expressions that contain `react` `async` and other asynchronous primitives (which stop the computation and return something in another thread) using alternatives and applicatives.
+You can compose freely expressions that contain `react` `async` and other asynchronous primitives (which stop the computation and return something in another thread) using alternatives and applicatives.
 
-Do NOT use single-threaded management of resources that may leak. Use finalizations:
+- Do NOT use single-threaded management of resources that may leak. Use finalizations:
 
 ```haskell
 bracket openResource closeResource 
-         $ \handler -> code that uses the resource           use:  do handler <- openClose openResource closeResource
-                                                                   code that uses the resource
+         $ \handler -> code that uses the resource     use:  do handler <- openClose openResource closeResource
+                                                                code that uses the resource
 ```
 "openClose" uses finalizations. In the second example the code thar uses the resource can be multi-threaded and yet the resource will be closed well
 See more on finalizations [here](https://gitter.im/Transient-Transient-Universe-HPlay/Lobby?at=601156b59fa6765ef8dd77ce)
