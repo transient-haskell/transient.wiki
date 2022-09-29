@@ -146,8 +146,8 @@ do                                       do
 
 If you don't want them to continue:
 ```haskell
- func=do                                       do 
-  forkIO $ doThis               use:             func= (async doThis >> empty) <|> (async doThat >> empty) <|> more
+ func=do                                       
+  forkIO $ doThis         use:      func= (async doThis >> empty) <|> (async doThat >> empty) <|> more
   forkIO $ doThat 
   more
 ```
