@@ -6,8 +6,11 @@ Rather than a long technical explanation, the best way to grasp it is through ex
 
 Here follow some practical guidelines about how to do some common tasks using transient.
 
-Do NOT use loops. Loops destroy composition. Use  streaming/non-determinism (multithreaded or not):
----------------------------------------------------------------------------------------------------
+Do NOT use loops. 
+-----------------
+
+Loops destroy composition. Use  streaming/non-determinism (either multithreaded or not):
+
 ```haskell
 forM [1..10]  $ \i -> ...   use:   do i <- threads 0  $ choose [1..10] 
                                       ...   
@@ -22,7 +25,10 @@ loop = do                                      do
 ```
 Although `getLine` does not compose with multithreading since two threads can not `getLine` nicely and transient is intended to compose everything. For console IO, it is convenient to use specific transient primitives which permits the redirection of console IO to different threads and allows the creation of menus, like [`option` or `input`](https://github.com/transient-haskell/transient/wiki/Transient-tutorial#console-inputoutput)
 
-- Do NOT use callbacks. De-invert callbacks with `react`:
+Do NOT use callbacks. 
+-----------------------
+
+De-invert callbacks with `react`:
 ```haskell
 onCallback wathever myCallback    use:     event <- react (onCallback wathever) (return())         
 myCallback event=                          continue event
@@ -31,7 +37,10 @@ myCallback event=                          continue event
 So, if you use a framework with callbacks, which are inherently non-composable, you can make composable code by de-inverting the callbacks, so you will create modular and readable code. this expression stop the computation and execute `continue event` whenever the callback is called.
 
 
-- You can Avoid  IFs and be more modular (just like Haskell parsers do)
+You can Avoid  IFs and be more modular 
+--------------------------------------
+
+(just like Haskell parsers do)
 ```haskell
        if processableByThis 
           then this 
@@ -40,7 +49,11 @@ So, if you use a framework with callbacks, which are inherently non-composable, 
                                       this' = if not processableByThis then empty else this
 ```
 
-- Don't use a global session state. As any global variable, that destroys composition and transient is focused on making modular software components that can be composed. 
+Don't use a global session state
+--------------------------------
+
+As any global variable, that destroys composition and transient is focused on making modular software components that can be composed. 
+
 ```haskell
 globalState= create mutable var
 
@@ -56,7 +69,11 @@ main= runReader initialState $ do
 ```
 Since the state is created inside the monadic function, it is modular and composable without further ado. The runReader alternative, very common in Haskell at the time I write this, is equivalent to a mutable global state.
 
-- Don't create big initial states, since you can create as many of them as you need at the moment you need them as long as they have a different type. 
+Don't use big initial states
+----------------------------
+
+Since you can create as many of them as you need at the moment you need them as long as they have different types.
+
 ```haskell
 data Big= Big{
     this :: This
@@ -76,7 +93,8 @@ do                                       setRState (that :: That)
 This also allows quite simple access and modification of fields without the need for lenses. 
 Use `newtype` keyword to assign different types to simple variables.
 
-- A pure (non-mutable) state can be defined and used the same way:
+A pure (non-mutable) state can be defined and used the same way:
+
 ```haskell
 runState state $ do...           use           do
      v <- get                                     setState state
@@ -99,7 +117,10 @@ do
 ```
 would print  1 and 2 since `choose`will send 1 and 2 to the rest of the monadic sequence. But the state is pure and each of the two executions get `Sum 0` as initial state for `Sum`. If you repeat it with `setRState` and `getRState`, it will print 1 and 3.
 
-- Do NOT fork threads with explicit concurrency. Use  asynchronous primitives and applicatives:
+Do NOT fork threads 
+-------------------
+do not use explicit concurrency. That destroy composition and modularity. Use asynchronous primitives and applicatives:
+
 ```haskell
        forkIO job1;
        forkIO job2;                            use:     (,) <$> async job1 <*> job2
@@ -152,21 +173,23 @@ processResults <- collect 0 processing'
 ```
 0 as parameter forces `collect` to wait until there are no more threads active in `processing'`
 
-- Do not communicate threads (coroutines) with mutable variables using loops (loops annihilate composability) Use 
-streaming/event vars:
+Do not communicate threads with mutable variables
+-------------------------------------------------
+
+That would need loops (loops annihilate composability) Use streaming/event vars:
+
 ```haskell
       someVar = new...
       forkIO $ loop1 someVar
-      forkIO $ loop2  someVar            evar <-  newEVar
+      forkIO $ loop2 someVar             evar <-  newEVar
       where                     use:     noloop1 evar <|> noloop2 evar
       loop1 var= do                      where
         r <- wait var                    noloop1 evar= do
-        process r                            r <- readEVar evar
-        loop1                                process r
-        ...                                  ...
+        process r                            r <- readEvar evar
+        ...                                  process r
+        loop1                                ...
+                                             
 ```
-
-
 
 
 Use transient exceptions to fix things and continue tasks without mixing exception code and application code
@@ -179,29 +202,31 @@ do                                       do
 
 ```haskell
 (do
-   openThis 
-   openThat `onException` $ \(e :: MyException) -> do closeThat; throwIO e)  
-             `onException` $ \(e :: MyException) -> do closeThis; throwIO e
+   initThis 
+   initThat) `onException` $ \(e :: MyException2) -> do handleThat; throwIO e 
+             `onException` $ \(e :: MyException1) -> do handleThis; throwIO e
 
 use:
 
 do 
-   openThis `onException` $ \(e :: MyException) -> closeThis e
-   openThat `onException` $ \(e :: MyException) -> closeThat e
+   initThis `onException'` $ \(e :: MyException1) -> handleThis e
+   initThat `onException'` $ \(e :: MyException2) -> handleThat e
 ```
 
-Exceptions propagate back (bubble up like JavaScript events) by default trough the monad until `continue`, which resume execution forward or `empty` which stop executing; it is not necessary to re-throw them. The code preserves monadic composition. This makes exceptions more useful.
+The above example uses `onException` from Control.Exception. The second uses `onException'` from Transient.Base. 'e' has the same type in both cases. They are standard Haskell exceptions, but `onException'` propagate back (bubble up like JavaScript events) by default trough the monad, and execute the handlers until `continue`, which resume execution forward or `empty` which stop executing handlers; it is not necessary to re-throw them. The code preserves monadic composition. This makes exceptions more useful.
 
 You can compose freely expressions that contain `react` `async` and other asynchronous primitives (which stop the computation and return something in another thread) using alternatives and applicatives.
 
-- Do NOT use single-threaded management of resources that may leak. Use finalizations:
+Do NOT use single-threaded management of resources
+--------------------------------------------------
+That may leak when new threads are spawned. Use finalizations:
 
 ```haskell
 bracket openResource closeResource 
          $ \handler -> code that uses the resource     use:  do handler <- openClose openResource closeResource
                                                                 code that uses the resource
 ```
-"openClose" uses finalizations. In the second example the code thar uses the resource can be multi-threaded and yet the resource will be closed well
+"openClose" uses finalizations. In the second example the code that uses the resource can be multi-threaded and yet the resource will be closed well.
 See more on finalizations [here](https://gitter.im/Transient-Transient-Universe-HPlay/Lobby?at=601156b59fa6765ef8dd77ce)
 
 - Do NOT use the OOP patterns like  MVC or the Actor Model for communications. Use functions:
