@@ -25,6 +25,13 @@ loop = do                                      do
 ```
 Although `getLine` does not compose with multithreading since two threads can not `getLine` nicely and transient is intended to compose everything. For console IO, it is convenient to use specific transient primitives which permits the redirection of console IO to different threads and allows the creation of menus, like [`option` or `input`](https://github.com/transient-haskell/transient/wiki/Transient-tutorial#console-inputoutput)
 
+``` haskell
+  do
+     option "g" "getLine program"
+     name <- input (const True) "enter name: " 
+     liftIO $ print name
+```
+
 Do NOT use callbacks. 
 -----------------------
 
@@ -34,7 +41,7 @@ onCallback wathever myCallback    use:     event <- react (onCallback wathever) 
 myCallback event=                          continue event
         continue event
 ```
-So, if you use a framework with callbacks, which are inherently non-composable, you can make composable code by de-inverting the callbacks, so you will create modular and readable code. this expression stop the computation and execute `continue event` whenever the callback is called.
+So, if you use a framework with callbacks, which are inherently non-composable, you can make composable code by de-inverting the callbacks, so you will create modular and readable code. this expression stop the computation and wait for invocations of the callback, and execute `continue event` whenever the callback is called.
 
 
 You can Avoid  IFs and be more modular 
@@ -78,7 +85,7 @@ Since you can create as many of them as you need at the moment you need them as 
 data Big= Big{
     this :: This
     that :: That                       do
-    ...                                  setRState (this .: This)
+    ...                                  setRState (this :: This)
 }                             use:       use (this :: This)
                                          more lines
 do                                       setRState (that :: That)
