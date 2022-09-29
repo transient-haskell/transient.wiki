@@ -207,7 +207,7 @@ do
    send result
 ```
 Node to node communications uses tcp.
-```
+```Haskell
 Browser: 
  ajaxRequest url params \result -> process  
                                             
