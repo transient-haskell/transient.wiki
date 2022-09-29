@@ -6,7 +6,8 @@ Rather than a long technical explanation, the best way to grasp it is through ex
 
 Here follow some practical guidelines about how to do some common tasks using transient.
 
-- Do NOT use loops. Loops destroy composition. Use  streaming/non-determinism (multithreaded or not):
+Do NOT use loops. Loops destroy composition. Use  streaming/non-determinism (multithreaded or not):
+---------------------------------------------------------------------------------------------------
 ```haskell
 forM [1..10]  $ \i -> ...   use:   do i <- threads 0  $ choose [1..10] 
                                       ...   
