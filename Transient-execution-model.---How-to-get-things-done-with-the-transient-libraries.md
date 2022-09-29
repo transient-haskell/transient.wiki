@@ -229,12 +229,16 @@ bracket openResource closeResource
 "openClose" uses finalizations. In the second example the code that uses the resource can be multi-threaded and yet the resource will be closed well.
 See more on finalizations [here](https://gitter.im/Transient-Transient-Universe-HPlay/Lobby?at=601156b59fa6765ef8dd77ce)
 
-- Do NOT use the OOP patterns like  MVC or the Actor Model for communications. Use functions:
+Do NOT use explicit communications
+----------------------------------
+
+Do not use the OOP patterns like  MVC or the Actor Model for communications. Use functions:
+
 ```haskell
 Client:
 do                                  do
    send node message         use:     result <- runAt node $ local process
-   result <- receive node           -- and run the program in both client and server
+   result <- receive node           -- and run this program in both client and server
 
 Server:
 do
@@ -242,7 +246,10 @@ do
    result <- process
    send result
 ```
+`runtAt` is the distributed communication primitive that support multithreading and streaming (multiple returns)
+
 Node to node communications uses tcp.
+
 ```Haskell
 Browser: 
  ajaxRequest url params \result -> process  
@@ -258,9 +265,10 @@ Server:
    ...
  
 ```
-Browser-server communication uses WebSockets.
+Browser-server communication uses WebSockets. `atServer` is one remote invocation primitive for browser-server communication.
+See tutorials about how to compile and set-up programs in the browser.
 
-Axiom widgets are coherent with the transient model:
+Axiom is the transient library for creating DOM interfaces in the browser. widgets are coherent with the transient model:
 
 ```haskell
 do
