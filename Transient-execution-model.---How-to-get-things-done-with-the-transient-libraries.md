@@ -68,7 +68,7 @@ do                                      do
   v <- readGlobalState            use:    setRState initiaState
   writeGlobalState v'                     (v :: MyType) <- getRState <|> error "no initialized state for this type??"   
                                           setRState v'
-or, more Haskelly:
+-- or, more Haskelly:
 
 main= runReader initialState $ do 
   ...
