@@ -17,7 +17,7 @@ forM [1..10]  $ \i -> ...   use:   do i <- threads 0  $ choose [1..10]
                                    -- run in the current thread
 -- like for i = 1 to 10... 
 ```
-```haskel
+```haskell
 loop = do                                      do
     name <- getLine           use instead:        name <- waitEvents getLine
     liftIO $ print name                           liftIO $ print name
