@@ -131,9 +131,10 @@ Do NOT fork threads
 do not use explicit concurrency. That destroy composition and modularity. Use asynchronous primitives and applicatives:
 
 ```haskell
-       forkIO job1;
-       forkIO job2;                            use:     (,) <$> async job1 <*> job2
-       wait for job1 and job2
+       ref <- newEmptyMVar
+       forkIO $ do r<-job1; writeMVar ref r
+       result2<- job2;                              use:     (,) <$> async job1 <*> job2
+       result1 <- readMvar ref
        return (result1,result2)
 ```
 
@@ -147,13 +148,13 @@ main= do
 Take care, since async creates a new thread, and every thread continues the execution until the end of the monad or `empty`:
 
 ```haskell
-do                                       do
-  forkIO $ doThis >> doOther              async doThis <|> async doThat 
-  forkIO $ doThat >> doOther    use:      doOther
+do                                             do
+  forkIO $ doThis >> doOther                     async doThis <|> async doThat 
+  forkIO $ doThat >> doOther    equivalent:      doOther
                                              
 ```
 
-If you don't want them to continue:
+If you don't want each fork to continue:
 ```haskell
  func=do                                       
   forkIO $ doThis         use:      func= (async doThis >> empty) <|> (async doThat >> empty) <|> more
@@ -164,6 +165,7 @@ Otherwise, without `empty`, `func` on the right would return three different res
 and the one of `more`
 
 If you want to reduce parallelism, use thread pooling by adding the `threads` modifier, without changing the program code:
+
 ```haskell
 processing= do
   results <- poolLibrary(numberOfThreads,[dothis,dothat,doOther]) 
@@ -177,23 +179,25 @@ processing'= do
 ```
 The first returns a list of results while the second return different results in different threads to continue the parallelism.
 Use `collect` if you want to collect the results and generate the list of result in a single thread:
+
 ```haskell
 processResults <- collect 0 processing'
 ```
+
 0 as parameter forces `collect` to wait until there are no more threads active in `processing'`
 
 Do not communicate threads with mutable variables
 -------------------------------------------------
 
-That would need loops (loops annihilate composability) Use streaming/event vars:
+That would need loops (loops annihilate composability) Use event vars (defined in Transient):
 
 ```haskell
-      someVar = new...
-      forkIO $ loop1 someVar
-      forkIO $ loop2 someVar             evar <-  newEVar
+      mvaar = newEmptyMVar
+      forkIO $ loop1 mvar
+      forkIO $ loop2 mvar                evar <-  newEVar
       where                     use:     noloop1 evar <|> noloop2 evar
       loop1 var= do                      where
-        r <- wait var                    noloop1 evar= do
+        r <- takeMVar var                noloop1 evar= do
         process r                            r <- readEvar evar
         ...                                  process r
         loop1                                ...
@@ -222,9 +226,9 @@ do
    initThat `onException'` $ \(e :: MyException2) -> handleThat e
 ```
 
-The above example uses `onException` from Control.Exception. The second uses `onException'` from Transient.Base. 'e' has the same type in both cases. They are standard Haskell exceptions, but `onException'` propagate back (bubble up like JavaScript events) by default trough the monad, and execute the handlers until `continue`, which resume execution forward or `empty` which stop executing handlers; it is not necessary to re-throw them. The code preserves monadic composition. This makes exceptions more useful.
+The above example uses `onException` from Control.Exception. The second uses `onException'` from Transient.Base. 'e' has the same type in both cases. They are standard Haskell exceptions, but `onException'` propagate back (bubble up like JavaScript events) by default trough the monad, and execute the handlers until `continue`, which resume execution forward or `empty` which stop executing further handlers; it is not necessary to re-throw them. The code preserves monadic composition. This makes exceptions more useful.
 
-You can compose freely expressions that contain `react` `async` and other asynchronous primitives (which stop the computation and return something in another thread) using alternatives and applicatives.
+You can compose freely expressions that contain `react` `async` and other asynchronous primitives (which stop the computation and return something in another thread) using alternatives (<|>) and applicative (<*>) combinators.
 
 Do NOT use single-threaded management of resources
 --------------------------------------------------
@@ -244,6 +248,7 @@ Do NOT use explicit communications
 Do not use the OOP patterns like  MVC or the Actor Model for communications. Use functions:
 
 ```haskell
+
 Client:
 do                                  do
    send node message         use:     result <- runAt node $ local process
@@ -274,8 +279,10 @@ Server:
    ...
  
 ```
-Browser-server communication uses WebSockets. `atServer` is one remote invocation primitive for browser-server communication.
+Browser-server communication uses WebSockets. `atServer` is one remote invocation primitive for browser-server and in general for nodes which have a connection opened already.
 See tutorials about how to compile and set-up programs in the browser.
+
+`runAt` and `atServer` and other communication primitives are based on [two basic deeper primitives](https://github.com/transient-haskell/transient/wiki/Transient-tutorial#remote-execution--the-cloud-monad): `wormhole` and `teleport`
 
 Axiom is the transient library for creating DOM interfaces in the browser. widgets are coherent with the transient model:
 
