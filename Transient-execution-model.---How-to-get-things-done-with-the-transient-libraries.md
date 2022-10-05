@@ -36,11 +36,13 @@ Do NOT use callbacks.
 -----------------------
 
 De-invert callbacks with `react`:
-```haskell
+
+```Haskell
 onCallback wathever myCallback    use:     event <- react (onCallback wathever) (return())         
 myCallback event=                          continue event
         continue event
 ```
+
 So, if you use a framework with callbacks, which are inherently non-composable, you can make composable code by de-inverting the callbacks, so you will create modular and readable code. this expression stop the computation and wait for invocations of the callback, and execute `continue event` whenever the callback is called.
 
 
