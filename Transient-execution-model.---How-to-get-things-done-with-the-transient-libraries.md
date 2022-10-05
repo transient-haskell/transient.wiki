@@ -268,7 +268,7 @@ Node to node communications uses tcp.
 Browser: 
  ajaxRequest url params \result -> process  
                                             
-                                            use:   result <- atServer $ local $ process params
+                                            use:   result <- atRemote $ local $ process params
                                                    -- compile with ghc and ghcjs
                                                    -- and run it both in browser and server
 Server:
@@ -279,10 +279,10 @@ Server:
    ...
  
 ```
-Browser-server communication uses WebSockets. `atServer` is one remote invocation primitive for browser-server and in general for nodes which have a connection opened already.
+Browser-server communication uses WebSockets. `atRemote` is one remote invocation primitive for browser-server and in general for nodes which have a connection opened already.
 See tutorials about how to compile and set-up programs in the browser.
 
-`runAt` and `atServer` and other communication primitives are based on [two basic deeper primitives](https://github.com/transient-haskell/transient/wiki/Transient-tutorial#remote-execution--the-cloud-monad): `wormhole` and `teleport`
+`runAt` and `atRemote` and other communication primitives are based on [two basic deeper primitives](https://github.com/transient-haskell/transient/wiki/Transient-tutorial#remote-execution--the-cloud-monad): `wormhole` and `teleport`
 
 Axiom is the transient library for creating DOM interfaces in the browser. widgets are coherent with the transient model:
 
