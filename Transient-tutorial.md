@@ -1,41 +1,92 @@
-![](http://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Orca_pod_southern_residents.jpg/300px-Orca_pod_southern_residents.jpg)
+![](https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Orca_pod_southern_residents.jpg/300px-Orca_pod_southern_residents.jpg)
 
-Introduction
-------------
-This is a quick guide for programmers who want to use Transient. For a description of the internals for haskellers, see the [README](https://github.com/agocorona/transient/blob/master/README.md)
+# Introduction
 
-As an alternative tutorial read the[Transient execution model](https://github.com/transient-haskell/transient/wiki/Transient-execution-model.---How-to-get-things-done-with-the-transient-libraries) which is like a how-to-get-things-done with Transient libraries.
+This is a quick guide for programmers who want to use Transient. 
 
-Transient provides the heavy-lifting effects necessary for solving the problem at hand. Even a beginning Haskell programmer can concentrate on the problem. Without dealing with the Haskell language proper.
+## Additional Resources
+- [README](https://github.com/agocorona/transient/blob/master/README.md) - For a description of the internals for Haskell programmers
+- [Transient Execution Model](https://github.com/transient-haskell/transient/wiki/Transient-execution-model.---How-to-get-things-done-with-the-transient-libraries) - Alternative tutorial on how to get things done with Transient libraries
 
-For example the Haskell operator `<|>` is used to to manage optional values (`Maybe` types). In transient you can also use it to express parallel or distributed computations. You can use it also to compose widgets in a Web application. Or, in a console application, you can use this operator to compose programs that use console IO.
+## Core Concepts
 
-<small>*Note: This does no mean that the nature of `<|>` has been changed. It only means that an appropriate behaviour has been added to the operator when there are multiple threads, nodes etc.*</small>
+Transient provides the heavy-lifting effects necessary for solving the problem at hand. Even a beginning Haskell programmer can concentrate on the problem without dealing with the Haskell language proper.
 
-Transient is general purpose. That means that front-end web programmers may feel weird that it includes the server side in the same program. The server-side web programmers would be puzzled by the presence of console input primitives and distributed computing. the DC people that are message oriented may be uncomfortable with the availability of distributed map-reduce. The console programmers may be surprised by the fact that multiple threads can get input from the same console input. All of them may find strange that a primitive may return not one, but zero or many result.
+### Operator Overloading
 
-But the applications of tomorrow and today need all these components. Just get the components that you need. If you would create a new Facebook, you will need all of them. But for an ordinary application you would need many of them. All these weird effects are necessary for reducing code complexity and creating the most compact and high level code ever. A requirements-specification language that actually run.
+The Haskell operator `<|>` is typically used to manage optional values (`Maybe` types). In Transient, it gains additional capabilities:
 
-All effects can be combined freely: multi-threading, distributed computing, event handling, early termination, state management, Web interfaces, console IO, backtracking. Other effects can be created.
+- Express parallel or distributed computations
+- Compose widgets in web applications
+- Combine console IO programs
 
-Finalizations are a kind of generalization of exceptions for multi-threaded programs. Lately, logging  execution state to files and recovery of execution state from the log has been implemented. 
+```haskell
+-- Example usage of <|> in Transient
+main = keep $ do
+    r <- async (return "hello") <|> async (return "world")
+    liftIO $ print r
+```
 
-Since Transient is not a domain specific language, it does not encapsulate effects to restrict the programmer to a single domain. It is general-purpose. However you can restrict it to generate your own EDSL using common Haskell techniques.
+> **Note**: This doesn't change the fundamental nature of `<|>`. Instead, it adds appropriate behaviors for multi-threaded and distributed contexts.
 
-Transient does not emphasize the purity of Haskell. It tries to fulfill the promise of Haskell as the finest imperative language. Ninety percent of computer engineering is about programming effects (except number crunching). Transient is for these kinds of problems (and for number crunching too).
+## General-Purpose Design
 
-Consider this program, written in Haskell:  (if you [have stack installed](https://haskell-lang.org/get-started), you can paste it to a file and execute it in the command line)
+Transient's general-purpose nature means it includes capabilities that might seem unusual to programmers from different domains:
+
+- **Front-end web developers** may find it strange to have server-side capabilities
+- **Server-side programmers** might be surprised by console input primitives and distributed computing
+- **Distributed computing experts** may be unfamiliar with built-in map-reduce
+- **Console application developers** might find multi-threaded console input unusual
+
+However, modern applications increasingly require all these components. While a Facebook-scale application might need everything, most applications will use a subset of these features.
+
+### Key Benefits
+
+1. **Code Complexity Reduction**: Transient's unified approach simplifies complex systems
+2. **Compact Code**: High-level abstractions lead to more concise implementations
+3. **Executable Specifications**: The language serves as both specification and implementation
+4. **Flexible Results**: Primitives can return zero, one, or many results as needed
+
+## Combining Effects
+
+Transient allows free combination of various effects:
+- Multi-threading
+- Distributed computing  
+- Event handling
+- Early termination
+- State management
+- Web interfaces
+- Console IO
+- Backtracking
+
+Additional effects can be created as needed.
+
+### Finalizations
+
+Finalizations generalize exceptions for multi-threaded programs. Recent implementations include:
+- Logging execution state to files
+- Recovery of execution state from logs
+
+### Language Design Philosophy
+
+1. **General-Purpose**: Transient isn't domain-specific, allowing unrestricted effect usage
+2. **Extensible**: Can be restricted to create domain-specific languages using standard Haskell techniques
+3. **Practical Focus**: Emphasizes Haskell's strengths as an imperative language rather than pure functional programming
+
+> "90% of computer engineering involves programming effects (excluding number crunching). Transient is designed for these practical problems - and number crunching too."
+
+Consider this program, written in Haskell: (if you [have stack installed](https://haskell-lang.org/get-started), you can paste it to a file and execute it in the command line)
 
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc  --package transient 
+-- stack --install-ghc --resolver lts-6.23 runghc --package transient
 import Control.Monad (forM_)
 
 main = do
     putStrLn "What is your name?"
     name <- getLine
-    forM_ [1..10 :: Int] $ \ n -> do
+    forM_ [1..10 :: Int] $ \n -> do
         print name
         print n
 ```
@@ -49,15 +100,16 @@ Let's look at how this program should look like using the Transient monad:
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
+-- stack --install-ghc --resolver lts-6.23 runghc --package transient
 import Control.Monad (forM_)
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 
+main :: IO ()
 main = keep $ do
     name <- input (const True) "What is your name? " :: TransIO String
-    forM_ [1..10 :: Int] $ \ n -> liftIO $ do
-        print name
+    forM_ [1..10 :: Int] $ \n -> liftIO $ do
+        putStrLn name
         print n
 ```
 
@@ -67,7 +119,7 @@ Almost exactly the same. Since the do block now run the Transient monad, I use `
 keep :: TransIO a -> IO a
 ```
 
-`input` is a Transient primitive for console IO. It uses a validation expression (`const True`), meaning that it accepts any string. You will read more about it later.
+`input` is a Transient primitive for console IO. It uses a validation expression (`const True`), meaning that it accepts any string. You could read more about it later.
 
 Since `print` and all the rest of the computations run in the IO monad, I must use `liftIO` to lift them to the Transient monad.
 
@@ -90,7 +142,7 @@ main = keep $ do
         print n
 ```
 
-Now this is another story: this time `choose'` is a Transient primitive. It stops the current thread and launches a new thread for each of the elements in the list. Since the main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. This is why it is called `keep`. It prevents the program from exiting when the main thread dies. 
+Now this is another story: this time `choose'` is a Transient primitive. It stops the current thread and launches a new thread for each of the elements in the list. Since the main thread dies, the computation could finish before the launched threads complete. This is the reason for the name "transient": because it manages transient threads. This is why `keep` is used. It prevents the program from exiting when the main thread dies. 
 
 This premature death of the main thread is one of the unique characteristics of transient. Usually a program "hang by a thread", the main thread, which is initiated at the beginning of the program and controls everything. It may schedule other threads and execute the backbone of the computation. In transient, the backbone is executed by many threads that are created and die along the computation.
 
@@ -115,7 +167,7 @@ How is `choose` defined?  It uses `async`.  To get an idea of what `async` does,
 
 ```haskell
 #!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
+-- stack --install-ghc --resolver lts-6.23 runghc --package transient
 import Control.Monad.IO.Class (liftIO)
 import Transient.Base
 import Control.Concurrent
@@ -126,7 +178,7 @@ main = keep $ do
     r <- async $ do
         threadDelay 1000000
         return "hello"
-    th' <- liftIO  myThreadId
+    th' <- liftIO myThreadId
     liftIO $ print th'
     liftIO $ print r
 ```
@@ -157,6 +209,14 @@ the `(,)` compose two operands and generate a 2-tuple. To give a simpler example
 ```
 since `return 2` is `2` within a monad constructor,  it can not be summed to itself with `(+)` directly, and this is the purpose of applicative operators: to allow it. 
 
+This can be expressed as  return 2 + return 2, since the trnasient monad is a instance of the class Number and the former is the definition of (+) in that class. Actually it can be expressed as 2+2, since the number instance convert any integer to the monad:
+
+```haskell
+result <- 2 + 2 :: TransIO Int
+liftIO $ print result
+```
+Any binary operator can be constructed with this combination of applicative operators. This means that any combination of binary operators that can be created in pure code, can be executed within the transient monad without any change. The huge advantage is that each term could be executed in parallel. More on that later.
+
 This is an example of how transient can express concurrency in a composable way.
 
 In this applicative expression, both `async` operations run in parallel, within different threads. When 2 finishes, it inspect the result of 3. If it has no result yet, the inspecting thread stores its result and dies. When 3 finishes, it sees the result of 2. Then, it completes the expression and prints the result. The computation brought to `async` runs in the IO monad:
@@ -183,7 +243,7 @@ main = keep $ do                                                    -- thread 1
 
 It produces the same result, but this time, the original thread (1) is the one that runs the IO computation of the second term. Since 1 find that the other operation has not finished, it dies in peace. When 2 finishes, it completes the applicative and print the result.
 
-Let's see what the difference with this other expression is:
+Let's see the difference of the former expression with this other expression:
 
 ```haskell
 #!/usr/bin/env stack
@@ -2093,5 +2153,3 @@ The only difference is how Applicative is executed in the Widget monad, which ha
 There is a fourth monad: `Perch`, used for rendering DOM elements. 
 
 `rawHtml` accept any expression in the Perch monad. Thee are also operators like `++>` and `<++`  in order to prepend and append short DOM expressions to widgets.
-
-
