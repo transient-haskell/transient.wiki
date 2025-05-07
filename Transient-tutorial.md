@@ -979,51 +979,63 @@ If the exception is triggered outside of the Transient monad, for example in pur
 Finalizations
 =============
 
-There is an special type of backtracking  triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when `finish` is called. It may be used to close resources after a process. It does not mean to be an error or an exception so it has separate interface to make the code more readable.
+There is an special type of backtracking  triggered with `finish` (for lack of better name) that is used for finalization purposes.  `onFinish` will subscribe a programmer-defined computation that will be called when a branch of execution finish, after all the other backtrackings including exceptions have been finished. The difference is that the finalization handler is in a thread that has no children threads and therefore, the resources defined below this point would never be used again. It may be used to close resources after a process. It does not mean to be an error or an exception so it has separate interface to make the code more readable.
 
-finalizations use the backtracking mechanism described above.
+finalizations use the backtracking mechanism described above. Finalization stacks are for Finish reason where reason is a string which describes the cause of the finalization. While the exception handler only triggers when the "subtype" of the exception match with the argument expected, the finalization handlers only triggers if the thread has zero siblings. This means that it is the last one.
 
-In the latest versions, finish has been defined in terms of exceptions:
+If the thread has more siblings then the handler will not be called and obviously, the other finalizations that are above it will not be needed to be checked. If the thread is the last, then it is executed and further finalizations in the stack are checked recursively.
+
+[see this](https://matrix.to/#/!kThWcanpHQZJuFHvcB:gitter.im/$omX5_Hyr5KXS_n0d5iy6GqmZCJoI19Ps4WfxwIsYPpM?via=gitter.im&via=matrix.org&via=matrix.freyachat.eu). 
+
+With this solution, the scope in which the resource is visible match the lifespan of the resource for all the duration of the threads that uses it. For example:
+
+```
+test=  do
+  result <-  do
+    onFinish1  $ \e -> liftIO $ print ("END", e) 
+
+    liftIO $ threadDelay 1000000
+    return "something"
+  liftIO $ print "use resource"
+```
+
+seems that if we imagine that `result` would be a file descriptor, it would escape the finalization, but that is not the case since the finalizer works for all the  execution flow which passed trough `onFinish` and the finalization is executed the last.
+
+```
+> runghc test
+"something"
+("END","ThreadId 80")
+```
+
+There is a binary version of onFinish that can be used to return a result
 
 ```haskell
-newtype Finish= Finish String deriving Show
-
-instance Exception Finish
-
-finish :: String -> TransIO ()
-finish reason= throwt $ Finish reason <|> return ()
+main=   keep' $ do
+    container <-  create some mutable container to gather results
+    results <- SomeProcessWith container `onFinish'` \_ -> return container
 ```
-After executing all the `onFinish` handlers, the execution resumes normally.
 
-`finish` is used internally by transient to release resources. You can invoke `onFinish` to finalize computations and free your own resources too. 
+It is used in some primitives that does exactly that, like  `collect`
 
-Unless you create a new and isolated finish event with `initFinish` your finalization logic will be called when the communication is finalized normally or anormally (The string parameter can carry on such information). 
+There is a Transient primitive `openClose` for opening and closing resources that composes all along using finalizations so we can write:
 
-`onFinish` handlers above `initFinish` will not be executed. So you can reuse  the finalization mechanism as much as you like for local treatments.
-
-``` haskell
-#!/usr/bin/env stack
--- stack --install-ghc --resolver lts-6.23 runghc   --package transient 
-import Control.Monad.IO.Class (liftIO)
-import Transient.Base
-import Transient.Backtrack
-
-main= keep $ do
-  onFinish $ \Finish reason -> liftIO $ print $ "finish called, reason: " ++ show reason
-  liftIO $ print "hello"
-  finish "ok"
-  return ()
+```haskell
+do
+    file <- choose["thisfile","thatfile"....]
+    handle <- openClose (openFile file ReadMode) hClose
+    computationWith handle
 ```
-The above program print the message:
-    "hello"
-    finish called, reason: "ok"
+The code above can be composed with any other piece of transient code using binary operators. However bracketed code used in programming to manage resources can not be composed.
 
-`finish` invoke any other  `onFinish` registered previously in reverse order. To isolate it, call `initFinish` before `onFinish`.
+openClose is defined as:
 
-`noFinish` would stop executing finalizations and will resume to normal execution from this point on. If in the previos example we insert `noFinish` in the `onFinish` parameter, the result will be an infinite loop where `doSomething` will be executed continuously.
-
-it will run the node and re-execute `connect` if the first invocation failed.
-
+```haskell
+openClose :: (TransIO a) (a -> TransIO ()) -> TransIO a
+openClose open close= tmask $ do
+                res <- open
+                onFinish $ \_ -> close res
+                return res
+```
 Note that the execution model of backtracking -used for exceptions and finalizations- is different from the normal treatment of exceptions in Haskell: it run across different threads transparently. It can be raised by any code that continues the execution, it backtracks to previous handlers automatically without the need of `throw` and this backtracking can be stopped and reversed.
 
 [this](https://gitter.im/Transient-Transient-Universe-HPlay/Lobby?at=5ef46626e0e5673398d33afb) has more information about backtracking.
@@ -1107,6 +1119,8 @@ Would print:
 What happens If i remove `empty` (== `stop`) from `comp2`?
 
 `EVars` are event vars. They allows the communication of two different branches of a transient computation. When an EVar is updated anywhere with `writeEVar`, all the branches that are reading that EVar -with `readEVar`- are executed. 
+
+EVars receive events once readEVar is executed. past events are not queued and therefore, are not received.
 
 `newEVar` will create a new EVar. All the EVar continuations are executed in parallel, unless the parallelism is limited with a `threads N` prefix. 
 
