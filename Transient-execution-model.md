@@ -153,7 +153,7 @@ Axiom widgets are coherent with the transient model:
 
 ```haskell
 do
-   text <- inputString (Just "rewrite this text") `fire` OnChange ! atr "
+   text <- inputString (Just "rewrite this text") `fire` OnChange 
    response <- atServer $ accessDatabase text
    rawHtml $ p $ show response
    
