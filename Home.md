@@ -24,7 +24,9 @@ For more detail, see the [Tutorial](https://github.com/agocorona/transient/wiki/
 
 You can visit the [Transient-Transient-Universe-HPlay/Lobby lobby in gitter](https://gitter.im/Transient-Transient-Universe-HPlay/Lobby) for questions and support
 
-All wiki pages so far
+All wiki pages so far:
+
+[Transient execution model](https://github.com/transient-haskell/transient/wiki/Transient-execution-model)
 
 <ul class="m-0 p-0 list-style-none" data-filterable-for="wiki-pages-filter" data-filterable-type="substring">
         <li class="Box-row">
