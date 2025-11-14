@@ -996,14 +996,14 @@ test=  do
 
     liftIO $ threadDelay 1000000
     return "something"
-  liftIO $ print "use resource"
+  liftIO $ putStrLn result
 ```
 
 seems that if we imagine that `result` would be a file descriptor, it would escape the finalization, but that is not the case since the finalizer works for all the  execution flow which passed trough `onFinish` and the finalization is executed the last.
 
 ```
 > runghc test
-"something"
+something
 ("END","ThreadId 80")
 ```
 
